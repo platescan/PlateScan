@@ -2,6 +2,15 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v23.8: Sarge got meaner (Nov 28, 2026)
+- Savage style: light swearing (damn, hell, crap, ass; no f-words) and "lazy" roasts across fight cues, win/lose lines, chat openers and Roast me. Smart answers get the same rule. Body, weight and looks stay off-limits.
+
+## v23.7: Coach Sarge, the savage coach (Nov 28, 2026)
+- New avatar Sarge and a Savage 🔥 coaching style: roasts effort, excuses and stats, then gives one real tip.
+- “🔥 Roast me” chat button (any coach) builds a roast from real stats; “📸 Share this roast” makes a 1080×1350 share card with your invite code.
+- Savage mode roasts bad reps and boss hits mid-fight, plus a line on win/lose screens.
+- Guardrails: never body, weight, looks, food amounts or identity; no swearing; turns kind on sad/stress words; crisis replies still come from the built-in safety check. Smart answers (Gemini) get the same rules.
+
 ## v23.6: Online search fixed, 300+ new foods (Nov 27, 2026)
 - Online search now tries Open Food Facts' new search (search.openfoodfacts.org), then the old `/cgi/search.pl` (limited to 10 requests a minute, so the app caps itself at 8), then USDA FoodData Central. Results are cached per search. If all fail, a Try again button shows.
 - USDA results fill in generic foods (parfaits, oats, bowls) with real portion sizes.
