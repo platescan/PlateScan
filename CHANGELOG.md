@@ -2,6 +2,23 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v24.2: More bosses (Nov 28, 2026)
+- 5 new bosses (21 unique). A boss still unlocks every 2 levels (`stageReq=1+2(s-1)`), now unique through level 41, then Ascended/Mythic variants.
+- Level list marks boss levels with ⚔️; the level-up screen shows a newly unlocked boss.
+
+## v24.1: Boss fight invite links (Nov 28, 2026)
+- Lobby button makes `#fight=<gid>.<code>.<rid>.<tok>` links. The joiner joins the group with its code (existing rule), then the fight. The token is stored on the raid (`inv`); a newer link replaces it. Links work while the raid is in the lobby or live (until `endsAt`). If a link is over or replaced, a new joiner is removed from the group again.
+- Team mode no longer needs a group; one is auto-created ("<name>'s boss squad"). Late joiners can enter live fights.
+- No rules change.
+
+## v24.0: Smart answers built in (Nov 28, 2026)
+- New `ai-proxy/worker.js` (Cloudflare Worker, free) holds the Gemini key as a secret. It checks the Firebase ID token (RS256, against Google's public keys) and the allowed origin, limits each user per hour, trims input, and falls back to lighter models on 429, 404 or 503.
+- App: if no personal key, signed-in users use the proxy link saved in `config/game.ai` (admin: Developer tools → Built-in smart answers, with Test). A personal key still takes priority. One-time privacy note on the first answer; users can turn it off in coach settings.
+
+## v23.9: Voice coach, faster high knees (Nov 28, 2026)
+- Voice coach (speech synthesis): setup guidance, start line, rep-fix callouts (max one every 2.6 s), attack warning at 5 s, speed-up, hits, win/lose. Male or female system voice per coach, with rate and pitch per style. Rep numbers are skipped while the coach is talking. Uses the existing voice toggle, now labeled Voice coach.
+- High knees: each lift ≤0.5 s (was 0.7), next knee within 0.3 s (was 0.6).
+
 ## v23.8: Sarge got meaner (Nov 28, 2026)
 - Savage style: light swearing (damn, hell, crap, ass; no f-words) and "lazy" roasts across fight cues, win/lose lines, chat openers and Roast me. Smart answers get the same rule. Body, weight and looks stay off-limits.
 

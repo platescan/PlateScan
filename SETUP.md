@@ -405,10 +405,13 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **All levels and ranks**: Quest tab, under the level card. 19 ranks up to level 100 (new tiers Ruby at 50, Obsidian at 70, Celestial at 90). Edit `RANKS` in index.html.
 - **Bosses**: 16 bosses per round (6 new), then Ascended, Mythic, Eternal, Cosmic and Godlike versions. Add more by pushing to `BOSSES`.
 - **Customization**: more frames, app themes, banners, hair and outfit colors, avatar backgrounds and pet habitats. They're plain lists (`FRAMES`, `SKINS`, `BANNERS`, `HAIRC`, `OCOLS`, `BGS`, `PHAB`), so prices are easy to change.
+- **Boss fight invite links (v24.1)**: the lobby's Invite anyone with a link button. A link works until the fight ends or a newer one is sent. People who join from a link become members of that fight's squad group. No rules change.
+- **Built-in smart answers (v24)**: see the section below. Your Gemini key stays on a free Cloudflare Worker (`ai-proxy/worker.js`), never in the app.
 - **Coach Sarge (v23.7)**: Savage style roasts effort and stats, with light swearing (no f-words) and "lazy" roasts. Never body, weight, food amounts or identity. Sad or stress words switch it off for that reply, and the safety check still runs first. “Roast me” always uses the built-in roast so the share card works.
 - **Online food search (v23.6)**: tries Open Food Facts' new search, then its old search (max 8 a minute per phone), then USDA FoodData Central with the public `DEMO_KEY` (about 30 searches an hour per phone). For more, get a free key at api.data.gov/signup and put it in `USDA_KEY` in index.html. It's a public lookup key, so it's fine in the code.
 - **Built-in foods (v23.6)**: 1,105 foods. Because the list grew, the food recognizer rebuilds its food list once: scan one photo as admin to republish `config/femb` so everyone else skips that step.
-- **High knees (v23.5)**: knees must alternate quickly (each lift ≤0.7 s, other knee up within 0.6 s); the first lift after a pause starts the chain.
+- **Voice coach (v23.9)**: uses the phone's built-in voices (free, offline); the iPhone mute switch can silence it.
+- **High knees (v23.9)**: knees must alternate quickly (each lift ≤0.5 s, other knee up within 0.3 s); the first lift after a pause starts the chain.
 - **Boss reward cap reset**: the 1-hour window starts at your first rewarded replay of a boss (a timer shows from the second replay). After 5 rewarded replays it pays nothing until the hour ends, then the count resets (`RC_RESET` in index.html). The app shows a pop-up when it resets. If the app is closed, `reminders/send.mjs` sends a push ("Boss rewards are back") on its next run, for players with reminders on, skipping 10 pm–7 am. Upload the new `reminders/send.mjs`, and set the schedule in `.github/workflows/reminders.yml` to `'*/5 * * * *'` so the push arrives within about 5 minutes (the repo's copy still runs hourly).
 - **Cap timer**: capped bosses show a countdown on the map and in the Rewards box. Existing caps are reset once per player (`boss.rcV`).
 - **Friend streak rewards** are saved in the player's account (`fsm`), so they can't pay twice.
@@ -442,6 +445,23 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Badge equipping**: Locker → **Badges** tab (Quest → Badges has a shortcut button). Three Equipped slots at the top; tap **Equip** on any earned badge (exercise or event badges). Tap a slot's × to remove. With nothing equipped, your best 3 show automatically. Equipped badges appear next to your name for friends.
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
+
+
+## Built-in smart answers (v24, free, about 10 minutes)
+This lets signed-in users get smart AI coach answers without their own key. Your Gemini key lives on a tiny free Cloudflare server, never in the app, so nobody can copy it from your site.
+
+1. **Make a Gemini key that can never cost money.** Go to aistudio.google.com and choose **Get API key → Create API key → in a new project**. Don't add billing to that project; without billing, Google can only ever say "limit reached", never charge you.
+2. **Create the Worker.** Sign up free at dash.cloudflare.com, then go to **Workers & Pages → Create → Create Worker**. Name it `platescan-ai` and choose **Deploy**. Then choose **Edit code**, delete everything, paste all of `ai-proxy/worker.js` from this zip, and choose **Deploy**.
+3. **Add the settings.** In the Worker, go to **Settings → Variables and secrets** and add:
+   - `GEMINI_KEY`: type **Secret**, your key from step 1
+   - `FB_PROJECT`: your Firebase project ID (it's `projectId` in your config.js)
+   - `ORIGIN`: `https://platescan.github.io`
+   - optional `PER_HOUR`: messages per person per hour (default 30)
+4. **Turn it on in the app.** Copy the Worker link (like `https://platescan-ai.yourname.workers.dev`). In PlateScan, go to **Settings → Help → Developer tools → Built-in smart answers**, paste the link, choose **Test**, then **Save for everyone**.
+
+How it stays safe: the Worker only answers requests from your site that carry a real PlateScan sign-in. It limits each person per hour, and it trims long messages. Guests keep the free built-in coach. Anyone who adds their own key uses that key first. The first smart answer tells users their question goes to Google's Gemini, and they can turn it off in coach settings (⚙). On Google's free tier, Google may use those messages to improve its products; the in-app note already says so.
+
+Free Gemini limits are per Google project per day. If many people use it, it says "limit reached" until the next day, and the coach falls back to its built-in answers.
 
 ## Potion bag and gold (v22.9)
 - **Potions**: Quest → Shop. Buying a potion puts it in your bag; it does not start on its own. Each potion card has **Buy** and a purple **Use ×N** button showing how many you hold. Use starts the boost today, or adds days if that potion is already running. Login-streak and monthly-boss potions also go to the bag. Potions you already bought before v22.9 that were active stay active.
