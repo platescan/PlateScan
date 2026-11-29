@@ -2,6 +2,9 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v24.6: No more talking during fights (Nov 29, 2026)
+- Speech removed: `voiceOn()` always returns false, so `sayRep` and `coachSay` never call `speechSynthesis`. The Voice coach toggle is gone from the fight setup, and `audioReset` no longer touches the speech engine. iOS `speechSynthesis.speak/cancel` blocked the main thread, freezing the camera and rep counter while it talked. Sounds (Web Audio) and on-screen cues are unchanged.
+
 ## v24.5: What's new pop-up for this update (Nov 29, 2026)
 - The "What's new" pop-up is back for this update only. It shows once after refreshing (existing users, not brand-new accounts) with a summary of v24.3 and v24.4: freeze-free fights, self-healing tracking, smoother app, better barcodes.
 - Fixed: Settings → Help → Patch notes listed old versions first (and opened v22.1). Notes are now sorted newest-first.

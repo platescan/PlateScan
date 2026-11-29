@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="24.5">
+<meta name="ps-version" content="24.6">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3437,7 +3437,7 @@ function renderSetup(){const {b,s}=BT,dummy=b.dummy,inv=S.inv,rw=dummy?null:rewa
   ${dummy?`<div class="rewardBox"><div class="muted sm">Every good rep counts toward your weekly challenge. Earn 1 gold for every 2 good reps (up to ${dCap()} a day${((S.boss||{}).dg||{}).d===ymd(Date.now())?`, ${S.boss.dg.g} earned today`:''}).</div></div>`:''}
   ${dummy?'':`<div class="lbl">Fight</div><div class="seg" id="modeSeg"><button data-mode="solo" class="${BT.mode!=='team'?'on':''}">Solo</button><button data-mode="team" class="${BT.mode==='team'?'on':''}">Team</button></div>
    ${BT.mode==='team'&&!SOC.groups.length?'<p class="muted sm" style="margin:-4px 0 8px">Open the lobby, then tap Invite anyone with a link to bring friends.</p>':''}${BT.mode==='team'&&SOC.groups.length?`<label class="f"><span>Group</span><select id="raidGroup">${SOC.groups.map(g=>`<option value="${g.id}" ${g.id===BT.gid?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label><p class="muted sm" style="margin:-4px 0 8px">Everyone in the lobby fights the same boss from their own phone. Each extra fighter adds 75% HP, and everyone gets 25% bonus rewards.</p>`:BT.mode==='team'?'':`<p class="muted sm" style="margin:-4px 0 8px">Solo: just you against the boss at normal HP.</p>`}`}
-  <label class="row between voiceRow"><span><b>Voice coach</b><span class="muted sm"> counts reps and tells you what to fix</span></span><input type="checkbox" id="voiceTog" ${voiceOn()?'checked':''} style="width:22px;min-height:22px;flex:none"></label>
+  
   <div class="seg" id="camSeg" style="margin-top:10px"><button data-cam="user" class="${BT.cam==='user'?'on':''}">Front camera</button><button data-cam="environment" class="${BT.cam!=='user'?'on':''}">Back camera</button></div><p class="muted sm" style="margin:6px 0 0">Need to fit more of your body? Tap <b>.5×</b> during the fight. It shows up on cameras that can zoom out: the back ultra-wide on most phones, and the front camera on phones that have a wide selfie lens.</p>
   <p class="muted sm">Video stays on your phone. Rep tracking runs on-device and nothing is recorded or uploaded.</p></div>
   <div class="btFoot"><button class="wide red big" id="btGo">${dummy?'Start workout':BT.mode==='team'?'Open team lobby':'Fight!'}</button></div>`);
@@ -3741,7 +3741,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='24.5'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='24.6'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -3942,7 +3942,9 @@ $('battle').addEventListener('click',async e=>{const t=e.target;if(!BT)return;
 document.addEventListener('change',e=>{if(e.target.id==='raidGroup'&&BT)BT.gid=e.target.value});
 document.addEventListener('click',e=>{const j=e.target.closest('[data-raid]');if(j){const [g,r]=j.dataset.raid.split('/');joinRaid(g,r)}});
 // voice rep counting + screen wake lock
-const voiceOn=()=>lsGet('platescan.voice')!=='0';
+// v24.6: no spoken voice lines or spoken rep numbers. On iPhone, speaking froze the fight while it talked.
+// Reps still get the instant hit sound.
+const voiceOn=()=>false;
 function sayRep(n){if(!voiceOn()||!('speechSynthesis' in window))return;setTimeout(()=>{try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(String(n));u.rate=1.2;u.volume=1;ss.speak(u)}catch(e){}},0)}
 async function wake(on){try{if(on&&'wakeLock' in navigator){BT.wl=await navigator.wakeLock.request('screen')}else if(!on&&BT&&BT.wl){BT.wl.release();BT.wl=null}}catch(e){}}
 function knockOut(){BT.phase='ko';const f=FB.fs,ref=raidRef(BT.raid.gid,BT.raid.rid);sfx('defeat');$('cue').textContent='💫 Knocked out! Your team is still fighting…';
@@ -5607,6 +5609,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'24.6',d:'Nov 29, 2026',t:'No more talking during fights',items:['Removed the voice coach and spoken rep numbers. On iPhone, the app froze for a moment every time it talked, which stalled the camera and the rep counter. Reps still play the hit sound, and all tips still show on screen.']});
 CHANGELOG.unshift({v:'24.5',d:'Nov 29, 2026',t:'Smoother, freeze-free boss fights',items:['Boss fights don’t freeze anymore. The app no longer switches body trackers in the middle of a fight, which could freeze iPhones.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t lose a heart for a freeze.','Smoother everywhere: the camera view stays steady, reps count instantly, and the app uses less battery while it’s open.','Barcode scanning finds more products and never gets stuck on “Looking up…”.','Lots of small fixes. See Settings → Help → Patch notes for everything.','Fixed: Patch notes now list the newest update first.']});
 CHANGELOG.unshift({v:'24.4',d:'Nov 29, 2026',t:'Boss fights don’t freeze',items:['Fixed boss fights freezing. The app no longer switches body trackers in the middle of a fight (that could freeze iPhones). Slower phones get the fast tracker from the next fight instead.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t get hit for a freeze. A short hiccup no longer restarts the camera.']});
 CHANGELOG.unshift({v:'24.3',d:'Nov 28, 2026',t:'Smoother, faster, fewer bugs',items:['Faster everywhere: the app does about half as much work while it’s open, starts faster, and switching tabs is quicker. Animations you can’t see now pause instead of running in the background, which also saves battery.','Smoother boss fights: the camera view stays steady instead of stuttering, and the rep counter updates instantly. Phones that can’t keep up with the detailed body tracker switch to the fast one right away instead of on the next fight.','Voice coach: rep numbers are spoken right after the screen updates.','Barcode scanning uses less battery, never gets stuck on “Looking up…”, and finds more US products by also checking the USDA database.','Online search: an older search can’t replace newer results anymore, and “Search online” from a food’s details opens the search right away.','Fixed: the admin Built-in smart answers box didn’t show up.','Fixed: invite links failed for people already in your group when the app opened from the link. Each person’s boss fight link now stays valid until they send a new one.','Fixed: asking the coach about roast beef or roasted veggies started a roast.','Fixed: the Daily chest reward slider did nothing. The Daily chest (login reward) slider covers it, the chest shows the right amounts, and invite and race prize texts follow the reward settings.','Fixed: “New boss unlocked” now only shows when that boss is really your next fight. Tap a ⚔️ level in All levels to see its boss.','Fixed: the waving hand in tips didn’t wave, the streak flame squashed instead of flickering, and the Friends page could slide sideways.']});
@@ -6237,11 +6240,16 @@ function lastActive(g){let d=g&&g.lastLogDay||'';const up=k=>{if(k&&k>d&&k<=ymd(
   for(const [k,v] of Object.entries(S.water||{}))if(v>0)up(k);for(const w of S.weights||[])up(w.d||w.date);return d||null}
 // update notes stay in Settings → Help → Patch notes. The "What's new" pop-up only shows for versions listed in NEWS_POP
 // (the owner asks for it per update); every other update stays quiet.
-const NEWS_POP=['24.5'];
+const NEWS_POP=['24.5','24.6'];
 // patch notes are added in many places in the file, so put them newest-first before showing them
 function clSort(){const n=v=>String(v).split('.').map(Number);CHANGELOG.sort((a,b)=>{const x=n(a.v),y=n(b.v);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}
 setTimeout(clSort,0);
-{const _sn=showNews;showNews=function(){clSort();_sn()}}{const _sc=showChangelog;showChangelog=function(){clSort();_sc()}}
+{const _sn=showNews;showNews=function(){clSort();_sn();
+  // show every update since the last one this phone saw (up to 3), not just the newest
+  const pv=NEWS_PREV,n=v=>String(v||'0').split('.').map(Number),gt=(x,y)=>{x=n(x);y=n(y);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+  const list=CHANGELOG.filter(c=>!pv||gt(c.v,pv)).slice(0,3);if(list.length<2)return;
+  $('newsList').innerHTML=list.map(c=>`<p class="muted sm" style="text-align:center;margin:6px 0 6px">Version ${esc(c.v)} · ${esc(c.d)} · ${esc(c.t)}</p>`+c.items.map((d,i)=>`<div class="news" style="--i:${i}"><span class="nb">${i+1}</span><div class="sm">${esc(d)}</div></div>`).join('')).join('')}}
+let NEWS_PREV='';{const _mn2=maybeNews;maybeNews=function(){NEWS_PREV=lsGet('platescan.seen')||'';_mn2()}}{const _sc=showChangelog;showChangelog=function(){clSort();_sc()}}
 {const _mn=maybeNews;maybeNews=function(){if(NEWS_POP.includes(APP_VERSION))return _mn();lsSet('platescan.seen',APP_VERSION)}}
 
 // ================= v22.7: mythic hatch cutscene =================
@@ -6320,7 +6328,7 @@ function audioKeep(){try{if(navigator.audioSession)navigator.audioSession.type=r
 {const _ac=ac;ac=function(){const fresh=!AC;if(fresh)audioKeep();const a=_ac();if(a&&fresh){a.onstatechange=()=>{if(a===AC&&a.state!=='running'&&a.state!=='closed'&&sndOn()&&!document.hidden)setTimeout(()=>a.resume().catch(()=>{}),250)}}return a}}
 // leaving the app: shut the sound engine down cleanly and start a fresh one when you come back.
 // iPhones can hand back a damaged audio session after the app was in the background (crackles, wrong pitch, or silence).
-function audioReset(){try{if(AC&&AC.state!=='closed'){AC.onstatechange=null;AC.close().catch(()=>{})}}catch(e){}AC=null;MG=null;try{speechSynthesis.cancel()}catch(e){}}
+function audioReset(){try{if(AC&&AC.state!=='closed'){AC.onstatechange=null;AC.close().catch(()=>{})}}catch(e){}AC=null;MG=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audioReset()});
 addEventListener('pagehide',audioReset);
 addEventListener('pageshow',e=>{if(e.persisted)audioReset()});
