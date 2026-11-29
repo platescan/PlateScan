@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="24.2">
+<meta name="ps-version" content="24.3">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -321,7 +321,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @keyframes bob{50%{transform:translateY(-5px)}}
 .cav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none}.cav svg{width:100%;height:100%}
 .cav.fabav{width:52px;height:52px}.cav.sm{width:42px;height:42px}.cav.xs{width:30px;height:30px}
-.cav .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.cav .eye{transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .cav.talk{animation:talk .5s ease-in-out infinite}@keyframes talk{50%{transform:translateY(-2px) rotate(-4deg)}}
 .coachCard{display:flex;gap:12px;align-items:center;cursor:pointer;background:linear-gradient(120deg,var(--tGreen),var(--card) 70%)}
@@ -353,7 +353,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @keyframes dotPulse{50%{transform:scale(1.35)}}
 .pseg{margin-bottom:10px}
 .emblem{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22))}
-.emblem .shine{animation:emShine 3.6s 1s infinite}@keyframes emShine{0%{transform:skewX(-20deg) translateX(0)}35%,100%{transform:skewX(-20deg) translateX(130px)}}
+.emblem .shine{animation:emShine 3.6s 1s 3}@keyframes emShine{0%{transform:skewX(-20deg) translateX(0)}35%,100%{transform:skewX(-20deg) translateX(130px)}}
 .emblem.float{animation:emFloat 3.2s ease-in-out infinite}@keyframes emFloat{50%{transform:translateY(-4px) rotate(-1.5deg)}}
 .emblem.t-mythic .wing,.emblem.t-diamond .wing,.emblem.t-ruby .wing,.emblem.t-obsidian .wing,.emblem.t-celestial .wing{animation:wing 2s ease-in-out infinite;transform-origin:32px 34px}@keyframes wing{50%{transform:scaleX(1.06)}}
 .emblem.tiny{display:inline-block;width:14px;vertical-align:-3px;filter:none}
@@ -378,7 +378,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .node .nb .bossSvg{width:46px;height:46px}.node .nl{font-size:12px;font-weight:800}
 .node.beat .nb{border-color:#f2c230;background:var(--tLemon)}.node.beat .bossSvg{filter:grayscale(.6);opacity:.75}
 .node .ok{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#2f8a5e;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center;border:2px solid var(--card)}
-.node.cur .nb{width:64px;height:64px;border-color:var(--tomato);background:var(--tTomato);animation:nodePulse 1.8s infinite}.node.cur .bossSvg{width:58px;height:58px}.node.cur .nl{color:var(--tomato)}
+.node.cur .nb{animation-iteration-count:6!important;width:64px;height:64px;border-color:var(--tomato);background:var(--tTomato);animation:nodePulse 1.8s infinite}.node.cur .bossSvg{width:58px;height:58px}.node.cur .nl{color:var(--tomato)}
 .node.lvl.cur .nb{border-color:var(--mute);background:var(--sunk);animation:none}
 @keyframes nodePulse{0%{box-shadow:0 0 0 0 rgba(229,67,45,.45)}100%{box-shadow:0 0 0 14px rgba(229,67,45,0)}}
 .node.nope .nb{animation:nope .4s}@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -387,7 +387,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .bossCard .bn{font-size:18px;line-height:1.15;display:block}.bossPic{width:96px;flex:none}.bossPic .bossSvg{width:96px;height:96px}
 .bossSvg{overflow:visible}.bossSvg.idle{animation:bossIdle 2.6s ease-in-out infinite;transform-origin:50% 95%}
 @keyframes bossIdle{50%{transform:translateY(-6px) scaleY(1.03)}}
-.bossSvg .bEye{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bossSvg .bEye{transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .bossSvg .zz{animation:zz 2.4s infinite}.bossSvg .z2{animation-delay:.8s}@keyframes zz{0%{opacity:0;transform:translate(0,6px)}50%{opacity:1}100%{opacity:0;transform:translate(8px,-10px)}}
 .bossSvg .hand{animation:spin 6s linear infinite;transform-origin:100px 104px}.bossSvg .hand2{animation:spin 30s linear infinite;transform-origin:100px 104px}@keyframes spin{to{transform:rotate(360deg)}}
 .bossSvg .tongue{animation:tongue 1.4s infinite}@keyframes tongue{0%,60%,100%{transform:scaleY(1)}70%{transform:scaleY(.2)}}
@@ -439,10 +439,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #bossWrap.die{animation:die 1.2s forwards}@keyframes die{20%{transform:scale(1.1) rotate(-4deg);filter:brightness(2)}60%{transform:scale(1.25) rotate(6deg);filter:brightness(3) blur(1px);opacity:.8}100%{transform:scale(.1) rotate(40deg);opacity:0;filter:brightness(4) blur(6px)}}
 #dmgL{position:absolute;inset:0;pointer-events:none}.dmg{position:absolute;top:30%;font-size:28px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #b8321f;text-shadow:0 3px 0 #b8321f;animation:dmgUp 1.05s var(--ease) forwards}
 .dmg.crit{font-size:36px;color:#ffe58a;-webkit-text-stroke:1.5px #a8730a;text-shadow:0 3px 0 #a8730a}@keyframes dmgUp{0%{transform:translate(-50%,10px) scale(.4);opacity:0}20%{transform:translate(-50%,-10px) scale(1.25);opacity:1}100%{transform:translate(-50%,-80px) scale(1);opacity:0}}
-.atk{margin:6px 18px 0;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.atk i{display:block;height:100%;width:100%;background:#7fd6a4;border-radius:inherit;transition:width .1s linear}.atk i.warn{background:#ff4d5e;animation:warnBlink .5s infinite}@keyframes warnBlink{50%{opacity:.4}}
+.atk{margin:6px 18px 0;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.atk i{display:block;height:100%;width:100%;background:#7fd6a4;border-radius:inherit;transform-origin:left center;transition:transform .1s linear;will-change:transform}.atk i.warn{background:#ff4d5e;animation:warnBlink .5s infinite}@keyframes warnBlink{50%{opacity:.4}}
 .repBox{margin-top:auto;text-align:center;padding-bottom:4px}.repN{font-size:64px;font-weight:900;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}.repN.bump{animation:bump .35s var(--spring)}@keyframes bump{40%{transform:scale(1.35);color:#ffe58a}}
 .repL{font-size:13px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.1em}
-.cue{margin:6px 16px calc(14px + env(safe-area-inset-bottom));align-self:center;background:rgba(0,0,0,.55);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;text-align:center;max-width:92%;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .3s}
+.cue{margin:6px 16px calc(14px + env(safe-area-inset-bottom));align-self:center;background:rgba(0,0,0,.66);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;text-align:center;max-width:92%;transition:background .3s}
 .cue.good{background:rgba(47,138,94,.85)}.cue.bad{animation:cueBad .5s}@keyframes cueBad{0%{background:rgba(229,67,45,.95)}30%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
 .cdn{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:96px;font-weight:900;color:#ffe58a;-webkit-text-stroke:3px #a8730a;pointer-events:none}.cdn.pop{animation:cdPop .85s var(--ease) forwards}@keyframes cdPop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.7);opacity:0}}
 .result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:calc(20px + env(safe-area-inset-top))}
@@ -649,7 +649,7 @@ html,body,button,a,input,select,label{touch-action:manipulation}input,select,tex
 .urow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.urow .amt{width:64px;min-height:34px;padding:4px 8px}.urow select{width:auto;min-height:34px;padding:4px 8px}.szs{display:flex;gap:3px}.szs .chip{min-height:30px;padding:2px 9px;font-size:12px}.rec{font-size:12px;color:#7d5bb0;font-weight:700;width:100%}
 .wRow{display:flex;align-items:center;gap:14px;margin-top:10px}.wBottle{position:relative;width:56px;height:84px;border-radius:14px 14px 18px 18px;border:3px solid #9fd0f5;overflow:hidden;background:var(--sunk);flex:none}
 .wBottle::before{content:'';position:absolute;top:-3px;left:16px;right:16px;height:8px;background:#9fd0f5;border-radius:0 0 4px 4px}.wBottle i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#7cc8ff,#2f8ad8);transition:height .6s var(--spring)}
-.wBottle i::before{content:'';position:absolute;top:-5px;left:-10%;width:120%;height:10px;background:radial-gradient(ellipse at center,#9fd8ff 40%,transparent 41%) 0 0/16px 10px repeat-x;animation:wave 2s linear infinite}@keyframes wave{to{background-position:16px 0}}
+.wBottle i::before{content:'';position:absolute;top:-5px;left:-16px;width:calc(100% + 32px);height:10px;background:radial-gradient(ellipse at center,#9fd8ff 40%,transparent 41%) 0 0/16px 10px repeat-x;animation:bottleWave 2s linear infinite;will-change:transform}@keyframes bottleWave{to{transform:translateX(16px)}}
 .wBottle span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;color:#14324a;z-index:1}.wBottle.full{border-color:#2f8ad8;box-shadow:0 0 0 4px rgba(47,138,216,.15)}
 .wCtl{flex:1;display:flex;flex-direction:column;gap:6px}.wadd{min-height:48px;font-size:17px;background:linear-gradient(135deg,#2f8ad8,#5ab0f0)!important}.wCtl .ghost{align-self:flex-start;min-width:44px}
 .wSizes{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.wSizes::-webkit-scrollbar{display:none}.wSizes .chip{flex:none;font-size:12px}
@@ -871,7 +871,7 @@ nav#sideNav .snSet{font-size:14px;min-height:42px}
 .sbxBar{position:fixed;top:0;left:0;right:0;z-index:300;background:#7a3cff;color:#fff;font-size:13px;font-weight:700;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;gap:8px;align-items:center;justify-content:center}
 .sbxBar button{min-height:0;padding:4px 10px;font-size:12px;background:#fff!important;color:#7a3cff!important;border-radius:999px}
 body.sbx header{margin-top:30px}
-.liveP{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap;z-index:5;display:flex;align-items:center;gap:6px}
+.liveP{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap;z-index:5;display:flex;align-items:center;gap:6px}
 .liveP b{color:#ffe58a}
 .dotL{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:dotL 1.4s infinite;flex:none}
 @keyframes dotL{0%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}70%{box-shadow:0 0 0 8px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
@@ -969,8 +969,8 @@ body.sbx header{margin-top:30px}
 @keyframes gBob{50%{transform:translateY(-3px)}}
 .gymSvg .spk{animation:twinkle 1.8s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.25}}
-.gymSvg .flm{animation:flick .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
-@keyframes flick{to{transform:scaleY(.8)}}
+.gymSvg .flm{animation:gFlick .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes gFlick{to{transform:scaleY(.8)}}
 .gymSvg .neonT{animation:neonB 3s infinite}
 @keyframes neonB{0%,92%,100%{opacity:1}94%{opacity:.4}96%{opacity:1}97%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.gymSvg *{animation:none!important}}
@@ -1053,10 +1053,19 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
 .fr-rainbow::after{border:3px solid transparent;background:conic-gradient(#ff3d3d,#ffb300,#f2ff3d,#3dff7a,#3df5ff,#3d6fff,#c03dff,#ff3d3d) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite}
 .fr-obsidian::after{border:4px solid transparent;background:conic-gradient(#0d0d14,#5b5b7a,#0d0d14,#8a2be2,#0d0d14) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:0 0 10px rgba(138,43,226,.5)}
 .fr-celestial::after{border:3px solid transparent;background:conic-gradient(#fffbe0,#ffcf3f,#ff6a00,#fff,#8fd8ff,#ffcf3f,#fffbe0) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;filter:drop-shadow(0 0 6px #ffcf3f)}
-.petPerk{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:flex-start}.petGiftB{background:linear-gradient(135deg,#f2c230,#ff8a66);color:#3a1d00;border:0;font-weight:800;animation:giftBob 1.6s ease-in-out infinite}@keyframes giftBob{50%{transform:translateY(-2px) rotate(-1deg)}}.lk-locker #sideNav [data-go=locker],.lk-pets #sideNav [data-go=pets],.lk-gym #sideNav [data-go=gym],.lk-shop #sub-level [data-sv=shop],.lk-badges #sub-level [data-sv=badges],.lk-duels #sub-friends [data-sv=duels],.lk-groups #sub-friends [data-sv=groups],.lk-monthly #evCard{display:none!important}.flNext{border:1.5px dashed var(--line);background:transparent}.flNext .linkBtn{background:none;border:0;padding:6px 0 0;color:var(--mute);text-decoration:underline;font-weight:600;min-height:0}.lk-pets #heroCard [data-heroTab=pet]{display:none}.shareLv{display:block;margin:0 auto 10px}.refR{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.refR:first-of-type{border-top:0}.refN{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--soft,#f1f1f4);color:var(--mute);flex:none}.refR.got .refN{background:#2f9e5b;color:#fff}.refR .fmid{display:flex;flex-direction:column}.taSteps{padding-left:20px;margin:8px 0}.taSteps li{margin-bottom:12px;font-size:14px;line-height:1.4}.taRow{display:flex;gap:6px;margin-top:6px}.taRow input{flex:1;min-width:0;font-size:13px}.fdCard{border:2px solid #2f9e5b22}.fdBar{height:8px;border-radius:6px;background:var(--line);margin:8px 0 4px;overflow:hidden}.fdBar i{display:block;height:100%;background:linear-gradient(90deg,#2f9e5b,#7fd6a4);border-radius:6px;transition:width .5s}.fdIt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;min-height:0;color:inherit;font:inherit}.fdIt:first-of-type{border-top:0}.fdIt .fmid{display:flex;flex-direction:column;flex:1;min-width:0}.fdCk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;flex:none}.fdIt.ok .fdCk{background:#2f9e5b;border-color:#2f9e5b;color:#fff}.fdIt.ok b{text-decoration:line-through;opacity:.6}.fdG{font-weight:800;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:3px}.fdCard .linkBtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:6px 0 0;min-height:0}.bugIt{border-top:1px solid var(--line);padding:8px 0}.bugIt summary{display:flex;flex-direction:column;gap:2px;cursor:pointer}.bugIt pre{white-space:pre-wrap;font-size:11px;background:var(--soft,#f4f4f6);padding:8px;border-radius:8px;max-height:200px;overflow:auto}.raceBox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.raceR{display:flex;align-items:center;gap:10px;padding:6px 0}.raceR .fmid{display:flex;flex-direction:column;min-width:0}.raceP{font-weight:900;min-width:58px}.raceR:not(.got) b{color:#c9961a}.fr-champion::after{border:4px solid transparent;background:conic-gradient(#ffd700,#ff6a00,#e0263b,#ffd700,#fff3b0,#ffd700) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite;filter:drop-shadow(0 0 7px #ffb300)}header .t{flex:1;min-width:0}header .t h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .goldpill,header .bell,header .lvpill,header .avatar{flex:none}@media (max-width:420px){header .t h1{font-size:20px;letter-spacing:-.3px}header .goldpill{padding-left:7px;padding-right:8px;gap:4px}header{gap:6px;padding-left:12px;padding-right:12px}}.evCard .raceBox .lbl{color:rgba(255,255,255,.85)}.evCard .raceBox{border-top-color:rgba(255,255,255,.25)}.finfoB{min-width:30px;font-size:16px;color:var(--mute)}.item .nm+.finfoB{vertical-align:middle;margin-left:2px;min-height:0;padding:2px 6px}.nf{border:2px solid var(--ink,#111);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}.nfT{font-weight:900;font-size:24px;line-height:1;border-bottom:1px solid var(--ink,#111);padding-bottom:4px}.nfS{font-size:13px;padding:4px 0;border-bottom:7px solid var(--ink,#111)}.nfC{display:flex;justify-content:space-between;font-size:22px;padding:4px 0;border-bottom:4px solid var(--ink,#111)}.nfDV{text-align:right;font-size:11px;font-weight:700;padding:3px 0;border-bottom:1px solid var(--line)}.nfR{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}.nfR.sub{padding-left:16px}.nfR span:last-child{font-weight:800}.nfN{font-size:10.5px;color:var(--mute);padding-top:5px}.algRow{display:flex;flex-wrap:wrap;gap:6px}.alg{background:#fff1e0;color:#8a4b00;border:1px solid #ffd2a1;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.finfo .linkBtn{background:none;border:0;padding:4px 0;text-decoration:underline;color:var(--mute)}.roastLine{font-weight:800;color:#ffb199;margin:6px 0 10px;line-height:1.35}.lvC.lvBoss{box-shadow:inset 0 0 0 2px #e5432d}.lvSw{position:absolute;top:-6px;right:-5px;font-size:11px}.lvC{position:relative}.luBoss{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px auto 0;font-weight:700}.luBoss .bossSvg{width:46px;height:46px}</style>
+.petPerk{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:flex-start}.petGiftB{background:linear-gradient(135deg,#f2c230,#ff8a66);color:#3a1d00;border:0;font-weight:800;animation:giftBob 1.6s ease-in-out infinite}@keyframes giftBob{50%{transform:translateY(-2px) rotate(-1deg)}}.lk-locker #sideNav [data-go=locker],.lk-pets #sideNav [data-go=pets],.lk-gym #sideNav [data-go=gym],.lk-shop #sub-level [data-sv=shop],.lk-badges #sub-level [data-sv=badges],.lk-duels #sub-friends [data-sv=duels],.lk-groups #sub-friends [data-sv=groups],.lk-monthly #evCard{display:none!important}.flNext{border:1.5px dashed var(--line);background:transparent}.flNext .linkBtn{background:none;border:0;padding:6px 0 0;color:var(--mute);text-decoration:underline;font-weight:600;min-height:0}.lk-pets #heroCard [data-heroTab=pet]{display:none}.shareLv{display:block;margin:0 auto 10px}.refR{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.refR:first-of-type{border-top:0}.refN{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--soft,#f1f1f4);color:var(--mute);flex:none}.refR.got .refN{background:#2f9e5b;color:#fff}.refR .fmid{display:flex;flex-direction:column}.taSteps{padding-left:20px;margin:8px 0}.taSteps li{margin-bottom:12px;font-size:14px;line-height:1.4}.taRow{display:flex;gap:6px;margin-top:6px}.taRow input{flex:1;min-width:0;font-size:13px}.fdCard{border:2px solid #2f9e5b22}.fdBar{height:8px;border-radius:6px;background:var(--line);margin:8px 0 4px;overflow:hidden}.fdBar i{display:block;height:100%;background:linear-gradient(90deg,#2f9e5b,#7fd6a4);border-radius:6px;transition:width .5s}.fdIt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;min-height:0;color:inherit;font:inherit}.fdIt:first-of-type{border-top:0}.fdIt .fmid{display:flex;flex-direction:column;flex:1;min-width:0}.fdCk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;flex:none}.fdIt.ok .fdCk{background:#2f9e5b;border-color:#2f9e5b;color:#fff}.fdIt.ok b{text-decoration:line-through;opacity:.6}.fdG{font-weight:800;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:3px}.fdCard .linkBtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:6px 0 0;min-height:0}.bugIt{border-top:1px solid var(--line);padding:8px 0}.bugIt summary{display:flex;flex-direction:column;gap:2px;cursor:pointer}.bugIt pre{white-space:pre-wrap;font-size:11px;background:var(--soft,#f4f4f6);padding:8px;border-radius:8px;max-height:200px;overflow:auto}.raceBox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.raceR{display:flex;align-items:center;gap:10px;padding:6px 0}.raceR .fmid{display:flex;flex-direction:column;min-width:0}.raceP{font-weight:900;min-width:58px}.raceR:not(.got) b{color:#c9961a}.fr-champion::after{border:4px solid transparent;background:conic-gradient(#ffd700,#ff6a00,#e0263b,#ffd700,#fff3b0,#ffd700) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite;filter:drop-shadow(0 0 7px #ffb300)}header .t{flex:1;min-width:0}header .t h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .goldpill,header .bell,header .lvpill,header .avatar{flex:none}@media (max-width:420px){header .t h1{font-size:20px;letter-spacing:-.3px}header .goldpill{padding-left:7px;padding-right:8px;gap:4px}header{gap:6px;padding-left:12px;padding-right:12px}}.evCard .raceBox .lbl{color:rgba(255,255,255,.85)}.evCard .raceBox{border-top-color:rgba(255,255,255,.25)}.finfoB{min-width:30px;font-size:16px;color:var(--mute)}.item .nm+.finfoB{vertical-align:middle;margin-left:2px;min-height:0;padding:2px 6px}.nf{border:2px solid var(--ink,#111);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}.nfT{font-weight:900;font-size:24px;line-height:1;border-bottom:1px solid var(--ink,#111);padding-bottom:4px}.nfS{font-size:13px;padding:4px 0;border-bottom:7px solid var(--ink,#111)}.nfC{display:flex;justify-content:space-between;font-size:22px;padding:4px 0;border-bottom:4px solid var(--ink,#111)}.nfDV{text-align:right;font-size:11px;font-weight:700;padding:3px 0;border-bottom:1px solid var(--line)}.nfR{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}.nfR.sub{padding-left:16px}.nfR span:last-child{font-weight:800}.nfN{font-size:10.5px;color:var(--mute);padding-top:5px}.algRow{display:flex;flex-wrap:wrap;gap:6px}.alg{background:#fff1e0;color:#8a4b00;border:1px solid #ffd2a1;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.finfo .linkBtn{background:none;border:0;padding:4px 0;text-decoration:underline;color:var(--mute)}.roastLine{font-weight:800;color:#ffb199;margin:6px 0 10px;line-height:1.35}.lvC.lvBoss{box-shadow:inset 0 0 0 2px #e5432d}.lvSw{position:absolute;top:-6px;right:-5px;font-size:11px}.lvC{position:relative}.luBoss{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px auto 0;font-weight:700}.luBoss .bossSvg{width:46px;height:46px}
+/* v24.3: smoother and lighter. Animations pause when you can't see them, blinking happens now and then,
+   and nothing can make a page slide sideways */
+.sheet:not(.on) *,.sheet:not(.on) *::before,.sheet:not(.on) *::after,.pmodal:not(.on) *,.pmodal:not(.on) *::before,.pmodal:not(.on) *::after,#lvup:not(.on) *,#lvup:not(.on) *::before,#lvup:not(.on) *::after,#tour:not(.on) *,#tour:not(.on) *::before,#tour:not(.on) *::after,.offv,.offv::before,.offv::after,.offv *,.offv *::before,.offv *::after{animation-play-state:paused!important}
+.blk .eye,.blk .bEye{animation:blinkOnce .22s ease-in-out}@keyframes blinkOnce{50%{transform:scaleY(.1)}}
+.nofx *,.nofx *::before,.nofx *::after{animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important}.spin{animation-iteration-count:infinite!important}}
+.nofx .spin{animation-iteration-count:infinite!important}
+@supports (overflow:clip){main{overflow-x:clip}}
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2c230"/><stop offset="1" stop-color="#a8730a"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="camo" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#5d6b3a"/><path d="M0 4q4-4 8 0t8 0v4q-4 4-8 0t-8 0z" fill="#3f4a26"/><circle cx="12" cy="12" r="3" fill="#8a7a4a"/></pattern><linearGradient id="hgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2c230"/><stop offset="1" stop-color="#a8730a"/></linearGradient></defs></svg>
 <header>
   <button class="menuBtn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
   <div class="t"><h1>PlateScan</h1><p id="sub"></p></div>
@@ -1206,7 +1215,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
       <button class="small ghost wide" id="ctPick" style="display:none;margin-bottom:8px">📇 Choose from contacts</button>
       <div class="row" style="gap:6px"><input id="ctNum" type="tel" inputmode="tel" placeholder="Or type a phone number" autocomplete="tel"><button class="small" data-via="num" style="flex:none">Text</button></div>
       <div id="ctList"></div><div class="sm muted" id="refInfo" style="margin-top:6px"></div><div id="refLadder"></div><button class="small ghost wide" data-sharecard="profile" style="margin-top:10px">📸 Share my progress card</button></div>
-    <div class="card refCard" data-sp="hidden"><div class="refGift"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z"/></svg></div><div style="flex:1"><b>Invite a friend, you both win</b><div class="sm">When they create an account with your link, you each get <b>250 gold + 300 XP</b>.</div><div class="sm muted" id="refInfo0"></div></div><button class="small" data-invite>Invite</button></div>
+    <div class="card refCard" data-sp="hidden"><div class="refGift"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z"/></svg></div><div style="flex:1"><b>Invite a friend, you both win</b><div class="sm">When they create an account with your link, you each get <b class="refAmt">250 gold + 300 XP</b>.</div><div class="sm muted" id="refInfo0"></div></div><button class="small" data-invite>Invite</button></div>
     <div class="card" data-sp="people" id="reqCard" style="display:none"><h3 style="margin:0 0 4px">Friend requests</h3><div id="reqList"></div></div>
     <div class="card" data-sp="people" id="pymkCard" style="display:none"><div class="row between"><h3 style="margin:0">People you may know</h3><span class="muted sm">friends of friends</span></div><div id="pymk" style="margin-top:6px"></div></div>
     <div class="card" data-sp="people"><div class="row between"><h3 style="margin:0">Friends</h3><button class="small" id="inviteBtn">+ Invite</button></div><div id="frList" style="margin-top:8px"></div></div>
@@ -2055,7 +2064,7 @@ const NAVI={today:0,log:1,stats:1,body:1,plan:1,level:3,friends:4,locker:5,pets:
 function moveInd(){$('navInd').style.transform=`translateX(${(NAVI[view]||0)*100}%)`}
 function go(v){if(v!==view)sfx('tap');const back=(NAVI[v]??0)<(NAVI[view]??0)||(v in PORD&&view in PORD&&PORD[v]<PORD[view]);view=v;animNext=true;document.querySelectorAll('main section').forEach(s=>{s.classList.remove('on','from-l');if(s.id==='v-'+v){void s.offsetWidth;s.classList.add('on');if(back)s.classList.add('from-l')}});moveInd();document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',NAVI[b.dataset.go]===NAVI[v]));window.scrollTo(0,scrollMem[v]||0);render()}
 function openSheet(id){$(id).classList.add('on');document.body.classList.add('lock');requestAnimationFrame(segAll)}
-function segInd(seg){segMeasure([seg])}
+function segInd(seg){const q=segInd.q||(segInd.q=new Set());q.add(seg);if(!segInd.r)segInd.r=requestAnimationFrame(()=>{segInd.r=0;const l=[...q];q.clear();segMeasure(l)})}
 function segHidden(seg){return !!seg.closest('main section:not(.on), .sheet:not(.on), [hidden]')||seg.closest('[style*="display:none"],[style*="display: none"]')}
 function segMeasure(list){const work=[];for(const seg of list){if(!seg.isConnected)continue;let si=seg.querySelector(':scope>.si');if(!si){si=document.createElement('span');si.className='si';seg.prepend(si)}work.push([seg,si,seg.querySelector('button.on')])}
   const m=work.map(([seg,si,b])=>b?[b.offsetWidth,b.offsetLeft]:null);work.forEach(([seg,si,b],i)=>{const v=m[i];if(!v||!v[0]){si.style.opacity=0;return}si.style.opacity=1;si.style.width=v[0]+'px';si.style.transform=`translateX(${v[1]}px)`})}
@@ -2685,7 +2694,7 @@ function confettiBurst(){const b=document.createElement('div');b.className='burs
 
 // ================= barcode scanning (Open Food Facts) =================
 const ZX='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/iife/reader/index.js';
-const BC_OPTS={formats:['EAN13','EAN8','UPCA','UPCE'],tryHarder:true,maxNumberOfSymbols:1};
+const BC_OPTS={formats:['EAN13','EAN8','UPCA','UPCE'],tryHarder:true,maxNumberOfSymbols:1},BC_FAST={...BC_OPTS,tryHarder:false};let bcN=0;
 let zxP=null,bcStream=null,bcTimer=null,bcBusy=false;const bcCanvas=document.createElement('canvas');
 function loadZX(){return zxP||(zxP=new Promise((res,rej)=>{if(window.ZXingWASM)return res(window.ZXingWASM);const sc=document.createElement('script');sc.src=ZX;sc.onload=()=>res(window.ZXingWASM);sc.onerror=()=>{zxP=null;rej(new Error('load'))};document.head.appendChild(sc)}))}
 async function openBarcode(){openSheet('bcSheet');$('bcResult').innerHTML='';$('bcCode').value='';$('bcView').style.display='';$('bcMsg').textContent='Starting camera…';
@@ -2695,8 +2704,8 @@ async function openBarcode(){openSheet('bcSheet');$('bcResult').innerHTML='';$('
 function stopBarcode(){clearTimeout(bcTimer);bcTimer=null;if(bcStream){bcStream.getTracks().forEach(t=>t.stop());bcStream=null}}
 function closeBarcode(){stopBarcode();closeSheet('bcSheet')}
 async function bcLoop(){if(!bcStream)return;const v=$('bcVideo');
-  if(v.videoWidth&&!bcBusy){bcBusy=true;try{const w=Math.min(960,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);bcCanvas.width=w;bcCanvas.height=h;const cx=bcCanvas.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
-    const r=await window.ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),BC_OPTS);if(r.length&&r[0].text){bcBusy=false;stopBarcode();if(navigator.vibrate)navigator.vibrate(40);return lookup(r[0].text)}}catch(e){}bcBusy=false}
+  if(v.videoWidth&&!bcBusy){bcBusy=true;try{const w=Math.min(720,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);bcCanvas.width=w;bcCanvas.height=h;const cx=bcCanvas.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
+    const r=await window.ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),(++bcN%3)?BC_FAST:BC_OPTS);if(r.length&&r[0].text){bcBusy=false;stopBarcode();if(navigator.vibrate)navigator.vibrate(40);return lookup(r[0].text)}}catch(e){}bcBusy=false}
   bcTimer=setTimeout(bcLoop,220)}
 $('bcBtn').onclick=openBarcode;$('bcClose').onclick=closeBarcode;
 $('bcPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('bcMsg').textContent='Reading barcode…';
@@ -2706,8 +2715,8 @@ $('bcCode').addEventListener('keydown',e=>{if(e.key==='Enter')lookup($('bcCode')
 async function lookup(code){code=String(code||'').replace(/\D/g,'');if(code.length<8){$('bcMsg').textContent='That number looks too short. Barcodes are usually 8–13 digits.';return}
   stopBarcode();$('bcView').style.display='none';$('bcCode').value=code;$('bcMsg').textContent='Looking up '+code+'…';$('bcResult').innerHTML='';
   const mine=(S.myFoods||[]).find(f=>f[6]===code);if(mine)return showProduct(mine,true);
-  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity,ingredients_text,ingredients_text_en,allergens_tags`);const j=await r.json();
-    if(j.status!==1||!j.product)return notFound(code,'');
+  try{let j=null;try{const r=await fetchT(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity,ingredients_text,ingredients_text_en,allergens_tags`,9000);j=await r.json()}catch(e){j=null}
+    if(!j||j.status!==1||!j.product){const u=await usdaByCode(code);if(u)return showProduct(u,false);if(!j)throw new Error('net');return notFound(code,'')}
     const p=j.product,n=p.nutriments||{},num=k=>n[k]!=null&&n[k]!==''?+n[k]:null;
     const name=([p.brands&&String(p.brands).split(',')[0].trim(),p.product_name].filter(Boolean).join(' ')||'Item '+code).slice(0,60);
     const k100=num('energy-kcal_100g')??(num('energy_100g')!=null?num('energy_100g')/4.184:null),sq=+p.serving_quantity||0;let per,k,pr,f,c;
@@ -2865,7 +2874,7 @@ function sfx(n){if(!sndOn())return;try{SFX[n]&&SFX[n]()}catch(e){}}
 
 // ================= visual effects =================
 const fxc=document.createElement('canvas');fxc.id='fxc';document.body.appendChild(fxc);const fx2=fxc.getContext('2d');let P=[],fxRaf=0;
-function fxSize(){const d=devicePixelRatio||1;fxc.width=innerWidth*d;fxc.height=innerHeight*d;fx2.setTransform(d,0,0,d,0,0)}fxSize();addEventListener('resize',fxSize);
+function fxSize(){const d=Math.min(2,devicePixelRatio||1);fxc.width=innerWidth*d;fxc.height=innerHeight*d;fx2.setTransform(d,0,0,d,0,0)}fxSize();addEventListener('resize',fxSize);
 function fxLoop(){fx2.clearRect(0,0,innerWidth,innerHeight);
   for(const p of P){p.vy+=p.g;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=p.decay;fx2.globalAlpha=Math.max(0,Math.min(1,p.life*1.4));fx2.fillStyle=p.c;fx2.strokeStyle=p.c;
     fx2.save();fx2.translate(p.x,p.y);fx2.rotate(p.rot);
@@ -2875,7 +2884,7 @@ function fxLoop(){fx2.clearRect(0,0,innerWidth,innerHeight);
     else{fx2.beginPath();fx2.arc(0,0,p.r,0,7);fx2.fill()}
     fx2.restore()}
   fx2.globalAlpha=1;P=P.filter(p=>p.life>0&&p.y<innerHeight+40);fxRaf=P.length?requestAnimationFrame(fxLoop):(fx2.clearRect(0,0,innerWidth,innerHeight),0)}
-function burst(x,y,o={}){if(!fxOn())return;const n=o.n||26,cols=o.colors||['#e5432d','#f2c230','#4f9d74','#7fd6a4','#ff8a66','#ffe58a'];
+function burst(x,y,o={}){if(!fxOn())return;let inF=false;try{inF=!!(BT&&BT.phase==='fight')}catch(e){}const n=Math.max(1,Math.round((o.n||26)*(inF?.5:1))),cols=o.colors||['#e5432d','#f2c230','#4f9d74','#7fd6a4','#ff8a66','#ffe58a'];
   for(let i=0;i<n;i++){const a=o.spread!=null?(-Math.PI/2+(Math.random()-.5)*o.spread):Math.random()*Math.PI*2,sp=(o.speed||5)*(.35+Math.random()*.9);
     P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(o.up||1.5),g:o.g??.16,life:1,decay:o.decay||(.012+Math.random()*.018),r:o.size||(2+Math.random()*3.2),c:cols[i%cols.length],shape:o.shape||(i%3?'circle':'rect'),rot:Math.random()*6,vr:(Math.random()-.5)*.3})}
   if(!fxRaf)fxRaf=requestAnimationFrame(fxLoop)}
@@ -3019,7 +3028,7 @@ let asking=false;
 async function ask(text){text=(text||'').trim();if(!text||asking)return;asking=true;const hist=chat.slice(-12);chat.push({r:'u',t:text});renderChat();sfx('send');$('chIn').value='';
   $('chat').insertAdjacentHTML('beforeend',`<div class="msg c" id="typing">${avHTML(coachCfg().av,'xs talk')}<div class="bub typing"><i></i><i></i><i></i></div></div>`);$('chatBody').scrollTo({top:$('chatBody').scrollHeight,behavior:'smooth'});
   const t0=Date.now();let reply;const L=text.toLowerCase();
-  try{reply=safety(L);if(!reply&&/roast/.test(L))reply=localAnswer(L);if(!reply){if(aiKey()||aiBuiltIn()){try{reply={t:await askAI(text,hist)}}catch(e){const loc=localAnswer(L);reply=loc?{t:loc.t+`\n_(${aiErr(e)})_`,acts:loc.acts}:{t:aiErr(e)+' Meanwhile, try one of the suggestions below.'}}}else reply=localAnswer(L)||{t:`I’m not sure about that one yet. I can help with today’s numbers, meal ideas, your weekly progress, streaks and food lookups. Try a suggestion below!\n_Tip: turn on Smart answers in my settings (⚙) and I can answer almost anything._`}}}
+  try{reply=safety(L);if(!reply&&ROAST_RE.test(L))reply=localAnswer(L);if(!reply){if(aiKey()||aiBuiltIn()){try{reply={t:await askAI(text,hist)}}catch(e){const loc=localAnswer(L);reply=loc?{t:loc.t+`\n_(${aiErr(e)})_`,acts:loc.acts}:{t:aiErr(e)+' Meanwhile, try one of the suggestions below.'}}}else reply=localAnswer(L)||{t:`I’m not sure about that one yet. I can help with today’s numbers, meal ideas, your weekly progress, streaks and food lookups. Try a suggestion below!\n_Tip: turn on Smart answers in my settings (⚙) and I can answer almost anything._`}}}
   catch(e){console.error(e);reply={t:'Oops, I got tangled up. Try asking another way?'}}
   await wait(Math.max(0,650-(Date.now()-t0)));const tp=$('typing');if(tp)tp.remove();reply.t=reply.t.replace(/_\((.+?)\)_/g,'($1)').replace(/(^|\n)_(.+)_$/g,'$1$2');
   chat.push({r:'c',t:reply.t,acts:reply.acts});saveChat();renderChat();sfx('coach');asking=false}
@@ -3165,8 +3174,8 @@ function makeCounter(ex,opt={}){
       // Knee at hip height or higher is a perfect rep (a crit).
       const hy=(lm[LM.lh].y+lm[LM.rh].y)/2,dL=lm[LM.lk].y-hy,dR=lm[LM.rk].y-hy;KN.th=Math.max(KN.th*.997,dL,dR,.04);
       const uL=1-dL/KN.th,uR=1-dR/KN.th;
-      // v23.4: knees must ALTERNATE QUICKLY. Each lift has to be fast (up and down in 0.7 s) and the other knee has to come up
-      // within 0.6 s of the last one coming down. The first lift after a pause only starts the chain; slow or one-leg lifts never count.
+      // v23.9: knees must ALTERNATE QUICKLY. Each lift has to be fast (up and down in 0.5 s) and the other knee has to come up
+      // within 0.3 s of the last one coming down. The first lift after a pause only starts the chain; slow or one-leg lifts never count.
       if(!KN.up){const hi=Math.max(uL,uR);if(hi>=.25){KN.up=uL>=uR?'L':'R';KN.side=KN.up;KN.t0=t;KN.pk=hi}else{if(KN.tEnd&&t-KN.tEnd>300)KN.last=null;cue=reps?'Keep driving!':'Run in place: drive each knee up to hip height'}}
       else{const cur=KN.up==='L'?uL:uR;KN.pk=Math.max(KN.pk,cur);
         if(cur<.15){const dur=t-KN.t0,pk=KN.pk,gap=KN.tEnd?KN.t0-KN.tEnd:1e9,chain=KN.last&&KN.last!==KN.side&&gap<=300;KN.up=null;
@@ -3360,7 +3369,7 @@ document.addEventListener('click',e=>{
 
 // ================= boss battles (camera rep tracking) =================
 const MPV='1.2.0',MPB=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}`,POSE_LITE='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',POSE_FULL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',POSE_MODEL=lsGet('platescan.poseLite')?POSE_LITE:POSE_FULL;
-let poseP=null;
+let poseP=null,POSE_CUR='',POSE_MK=null;
 // v23: steadier tracking. Smooths every joint (fast moves stay sharp, jitter is removed), ignores one-frame jumps,
 // keeps lines from flickering on and off, and holds the skeleton briefly if the tracker drops a frame.
 const OEa=(fc,dt)=>1/(1+1/(2*Math.PI*fc*dt));
@@ -3375,7 +3384,10 @@ function lmSmooth(raw,now){if(!BT)return raw;const st=BT.sm||(BT.sm={p:[],t:0,mi
       if(v>=.5){q.sh=true;q.low=0}else if(v<.3){if(!q.low)q.low=now;if(now-q.low>220)q.sh=false}}
     out[i]={x:q.x,y:q.y,z:q.z,visibility:held?Math.min(v,.4):v,sh:q.sh}}
   return out}
-function poseSpeed(ms){if(!BT)return;BT.ps=(BT.ps||[]).concat(ms).slice(-90);if(BT.ps.length===90&&POSE_MODEL===POSE_FULL&&!lsGet('platescan.poseLite')){const avg=BT.ps.reduce((a,b)=>a+b,0)/90;if(avg>55)lsSet('platescan.poseLite','1')}}
+function poseSpeed(ms){if(!BT)return;const a=BT.ps||(BT.ps=[]);a.push(ms);if(a.length>60)a.shift();
+  // v24.3: if this phone can't run the detailed tracker at about 30 frames a second, switch to the fast tracker right away and remember it
+  if(a.length>=36&&!BT.liteSwap&&POSE_CUR&&POSE_CUR!==POSE_LITE&&POSE_MK){const med=[...a].sort((x,y)=>x-y)[a.length>>1];if(med>32){BT.liteSwap=1;lsSet('platescan.poseLite','1');
+    (async()=>{for(const d of ['GPU','CPU']){try{const l=await POSE_MK(d,POSE_LITE);if(!BT){try{l.close()}catch(e){}return}const old=BT.lmk;BT.lmk=l;BT.ps=[];POSE_CUR=POSE_LITE;poseP=Promise.resolve(l);if(old&&old!==l)setTimeout(()=>{try{old.close()}catch(e){}},600);return}catch(e){}}})()}}}
 // v23: the camera survives phone calls, FaceTime, Siri and switching apps. If the picture freezes or the camera is taken away,
 // the fight pauses (no boss attacks), the camera reconnects by itself and the fight picks up where you left off.
 function camWatch(){if(!BT||!BT.stream)return;const tr=BT.stream.getVideoTracks()[0],v=$('btV');if(tr){tr.onended=()=>{if(BT&&BT.stream&&BT.stream.getVideoTracks()[0]===tr)camRecover()};tr.onmute=()=>{if(BT)BT.mutedAt=performance.now()};tr.onunmute=()=>{if(!BT)return;BT.mutedAt=0;if(v)v.play().catch(()=>{})}}
@@ -3400,7 +3412,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BT&&BT.st
 function loadPose(){return poseP||(poseP=(async()=>{const V=await import(MPB+'/vision_bundle.mjs');const fsr=await V.FilesetResolver.forVisionTasks(MPB+'/wasm');
   // v23: the more accurate 'full' model; slow phones switch to 'lite' automatically
   const mk=(d,m)=>V.PoseLandmarker.createFromOptions(fsr,{baseOptions:{modelAssetPath:m,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.6,minTrackingConfidence:.6});
-  for(const [d,m] of [['GPU',POSE_MODEL],['CPU',POSE_MODEL],['GPU',POSE_LITE],['CPU',POSE_LITE]]){try{return await mk(d,m)}catch(e){}}throw new Error('pose')})().catch(e=>{poseP=null;throw e}))}
+  for(const [d,m] of [['GPU',POSE_MODEL],['CPU',POSE_MODEL],['GPU',POSE_LITE],['CPU',POSE_LITE]]){try{const l=await mk(d,m);POSE_CUR=m;POSE_MK=mk;return l}catch(e){}}throw new Error('pose')})().catch(e=>{poseP=null;throw e}))}
 let BT=null;
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function btEl(h){$('battle').innerHTML=h}
@@ -3469,33 +3481,34 @@ async function startFight(){const {b}=BT;BT.phase='load';
   BT.hearts=3+(BT.useShield?1:0);if(BT.raid&&BT.rd){BT.max=BT.rd.max;BT.hp=BT.rd.hp}else if(BT.mb){const m=mbNow(),p=m.pid&&MBP;BT.max=p?p.max:m.max;BT.hp=p?p.hp:m.hp;BT.hearts=heartsNow().n;BT.hmax=HEART_MAX;BT.sess=0}else{BT.max=hpFor(b,BT.diff);BT.hp=BT.max}paintHud();renderRaidBoard();wake(true);loop();
 }
 function paintHud(){if(BT.b.dummy)return;const p=Math.max(0,BT.hp/BT.max*100);$('hpI').style.width=p+'%';setTimeout(()=>{const g=$('hpG');if(g)g.style.width=p+'%'},450);$('hpT').textContent=`${Math.max(0,Math.ceil(BT.hp))} / ${BT.max}`;
-  $('hearts').innerHTML=Array.from({length:BT.hmax||Math.max(BT.hearts,3+(BT.useShield?1:0))},(_,i)=>`<svg class="ht${i<BT.hearts?'':' lost'}${i>=3&&!BT.hmax?' sh':''}" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>`).join('')}
-function drawPose(lm){const c=$('btC'),v=$('btV');if(!c||!v)return;const W=c.width=v.videoWidth,H=c.height=v.videoHeight,x=c.getContext('2d');x.clearRect(0,0,W,H);if(!lm)return;
-  x.lineWidth=Math.max(3,W/120);x.lineCap='round';const ok=BT.flash&&performance.now()-BT.flash<300;x.strokeStyle=ok?'#f2c230':'rgba(127,214,164,.95)';
-  for(const [a,b] of BONES){const p=lm[a],q=lm[b];if(!(p.sh??(p.visibility??1)>=.4)||!(q.sh??(q.visibility??1)>=.4))continue;x.beginPath();x.moveTo(p.x*W,p.y*H);x.lineTo(q.x*W,q.y*H);x.stroke()}
-  x.fillStyle='#fff';for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if(!(p.sh??(p.visibility??1)>=.4))continue;x.beginPath();x.arc(p.x*W,p.y*H,W/90,0,7);x.fill()}}
+  {const hz=$('hearts'),hk=[BT.hmax||0,BT.hearts,BT.useShield?1:0].join();if(hz.dataset.k===hk)return;hz.dataset.k=hk}$('hearts').innerHTML=Array.from({length:BT.hmax||Math.max(BT.hearts,3+(BT.useShield?1:0))},(_,i)=>`<svg class="ht${i<BT.hearts?'':' lost'}${i>=3&&!BT.hmax?' sh':''}" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>`).join('')}
+function drawPose(lm){const c=$('btC'),v=$('btV');if(!c||!v)return;const W=v.videoWidth||640,H=v.videoHeight||480;if(c.width!==W)c.width=W;if(c.height!==H)c.height=H;const x=c.getContext('2d');
+  if(!lm){if(BT.drew){x.clearRect(0,0,W,H);BT.drew=0}return}x.clearRect(0,0,W,H);BT.drew=1;
+  const on=p=>p&&(p.sh??(p.visibility??1)>=.4);x.lineWidth=Math.max(3,W/120);x.lineCap='round';x.lineJoin='round';x.strokeStyle=BT.flash&&performance.now()-BT.flash<300?'#f2c230':'rgba(127,214,164,.95)';
+  x.beginPath();for(const [a,b] of BONES){const p=lm[a],q=lm[b];if(!on(p)||!on(q))continue;x.moveTo(p.x*W,p.y*H);x.lineTo(q.x*W,q.y*H)}x.stroke();
+  const r=W/90;x.fillStyle='#fff';x.beginPath();for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if(!on(p))continue;x.moveTo(p.x*W+r,p.y*H);x.arc(p.x*W,p.y*H,r,0,6.2832)}x.fill()}
 function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);const v=$('btV');if(!v||v.readyState<2)return;const now=performance.now();if(now-BT.lastTs<33)return;BT.lastTs=now;
   let lm=null;const t1=performance.now();try{const r=BT.lmk.detectForVideo(v,now);lm=r&&r.landmarks&&r.landmarks[0]||null}catch(e){}poseSpeed(performance.now()-t1);if(BT.recov)return;lm=lmSmooth(lm,now);
   drawPose(lm);liveTick(lm);const asp=(v.videoWidth||4)/(v.videoHeight||3);
   if(BT.phase==='cal'){const ids={squat:[23,25,27],lunge:[23,25,27],pushup:[11,13,15,23],plank:[11,23,27],situp:[11,23,25],pullup:[11,12,15,16],jacks:[0,15,16,27,28],highknees:[23,24,25,26],climbers:[11,23,25],bridge:[11,23,25],wallsit:[23,25,27],burpee:[11,23]}[BT.ex]||[23,25,27];const sideIds=BT.ex==='pullup'||BT.ex==='jacks'||BT.ex==='highknees'?[ids]:[ids,ids.map(i=>i+1)];
     const seen=lm&&sideIds.some(set=>set.every(i=>(lm[i].visibility??1)>=.55));BT.okFrames=seen?BT.okFrames+1:0;
-    $('cue').textContent=seen?'Hold still…':(lm?EX[BT.ex].tip:'Step into view of the camera');{const ct=$('cue').textContent;if(ct!==VC.setup&&Date.now()-VC.last>4500){VC.setup=ct;coachSay(ct)}}$('cue').classList.toggle('good',!!seen);
+    {const ce=$('cue'),ct=seen?'Hold still…':(lm?EX[BT.ex].tip:'Step into view of the camera');if(ce.textContent!==ct)ce.textContent=ct;if(ct!==VC.setup&&Date.now()-VC.last>4500){VC.setup=ct;coachSay(ct)}}$('cue').classList.toggle('good',!!seen);
     if(BT.okFrames>=20){BT.phase='cd';countdown()}return}
   if(BT.phase!=='fight')return;
-  if(BT.pausedAt)return;if(BT.duel)duelTick(now);if(!BT||BT.phase!=='fight')return;const ev=BT.counter.frame(lm,now,asp);$('cue').textContent=BT.rq&&now<BT.rq.u?BT.rq.t:BT.counter.cue;$('cue').classList.remove('good');
+  if(BT.pausedAt)return;if(BT.duel)duelTick(now);if(!BT||BT.phase!=='fight')return;const ev=BT.counter.frame(lm,now,asp);{const ce=$('cue'),ct=BT.rq&&now<BT.rq.u?BT.rq.t:BT.counter.cue;if(ce.textContent!==ct)ce.textContent=ct;if(ce.classList.contains('good'))ce.classList.remove('good')}
   if(ev&&ev.type==='rep')onRep(ev);else if(ev&&(ev.type==='partial'||ev.type==='fast')){BT.partials++;if(Math.random()<.45)roastCue(ev.type==='fast'?'fast':BT.ex==='highknees'?'knee':'partial');coachSay(BT.rq&&now<BT.rq.u?BT.rq.t:BT.counter.cue);sfx('miss');const c=$('cue');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad')}
   if(BT.raid&&BT.rd&&BT.rd.status==='live'&&Date.now()>BT.rd.endsAt&&!BT.lostSent){BT.lostSent=1;FB.fs.updateDoc(raidRef(BT.raid.gid,BT.raid.rid),{status:'lost'}).catch(()=>{})}
-  if(!BT.b.dummy&&BT.phase==='fight'&&!BT.pausedAt){const left=BT.atkAt-now,tot=BT.atkTot||DIFF[BT.diff].atk*1000;const a=$('atkI');if(a){a.style.width=Math.max(0,left/tot*100)+'%';a.classList.toggle('warn',left<5000);if(left<5000&&!BT.vw){BT.vw=1;coachSay(savage()?'Attack coming, move your lazy butt!':'Attack coming! Rep faster!')}else if(left>=5000)BT.vw=0}if(left<=0)bossAttack();if(!BT.duel)chargeTick(now)}}
+  if(!BT.b.dummy&&BT.phase==='fight'&&!BT.pausedAt){const left=BT.atkAt-now,tot=BT.atkTot||DIFF[BT.diff].atk*1000;const a=$('atkI');if(a){const pw=Math.max(0,Math.min(1,left/tot));if(Math.abs(pw-(BT.aw??-1))>.004){BT.aw=pw;a.style.transform='scaleX('+pw.toFixed(3)+')'}a.classList.toggle('warn',left<5000);if(left<5000&&!BT.vw){BT.vw=1;coachSay(savage()?'Attack coming, move your lazy butt!':'Attack coming! Rep faster!')}else if(left>=5000)BT.vw=0}if(left<=0)bossAttack();if(!BT.duel)chargeTick(now)}}
 function countdown(){let n=3;const cd=$('cd');const tick=()=>{cd.textContent=n||'FIGHT!';if(!n)coachSay(vcStart(),1);cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');sfx(n?'count':'go');
   if(!n){clearInterval(BT.cdT);setTimeout(()=>{if(!BT)return;cd.textContent='';BT.phase='fight';if(BT.duel)BT.duelEnd=performance.now()+DUEL_S*1000;if(BT.plan){BT.seg=0;BT.segN=0;BT.logged=0;segProgress()}BT.t0=Date.now();BT.atkAt=performance.now()+atkWin();
     if(!BT.b.dummy){const inv=S.inv;if(BT.useShield&&inv.shield>0)inv.shield--;if(BT.useGloves&&inv.gloves>0)inv.gloves--;store.saveMeta()}},700)}n--};tick();BT.cdT=setInterval(tick,900)}
-function onRep(ev){BT.reps++;BT.flash=performance.now();sayRep(BT.reps);if(navigator.vibrate)navigator.vibrate(30);const rn=$('repN');rn.textContent=BT.reps;rn.classList.remove('bump');void rn.offsetWidth;rn.classList.add('bump');
-  if(BT.b.dummy){if(BT.plan)circuitRep();sfx('hit');const w=$('bossWrap');w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');dmgNum(ev.perfect?'PERFECT':'+1',ev.perfect);if(ev.perfect)BT.crits++;return}
+function onRep(ev){BT.reps++;BT.flash=performance.now();sayRep(BT.reps);if(navigator.vibrate)navigator.vibrate(30);const rn=$('repN');rn.textContent=BT.reps;retrig(rn,'bump');
+  if(BT.b.dummy){if(BT.plan)circuitRep();sfx('hit');retrig($('bossWrap'),'hit');dmgNum(ev.perfect?'PERFECT':'+1',ev.perfect);if(ev.perfect)BT.crits++;return}
   const dd=DIFF[BT.diff],crit=!!ev.perfect,dmg=dd.dmg*EX[BT.ex].mult*(BT.useGloves?1.2:1)*(crit?1.5:1)*cheerMult();if(crit)BT.crits++;if(BT.mb){mbRep(dmg);BT.sess+=dmg;const r=mbNow().reps[ymd(Date.now())],I=mbInfo();if(I&&r===I.rec){toast('Recommended reps done for today ✅ Keep going to get ahead!');sfx('ach')}}
   BT.hp-=dmg;BT.atkAt=performance.now()+atkWin();sfx(crit?'crit':'hit');
   if(BT.raid){const f=FB.fs,u='m.'+user.uid;f.updateDoc(raidRef(BT.raid.gid,BT.raid.rid),{hp:f.increment(-dmg),[u+'.dmg']:f.increment(dmg),[u+'.reps']:f.increment(1),[u+'.crits']:f.increment(crit?1:0)}).catch(()=>{})}
-  const w=$('bossWrap');w.classList.remove('hit','crit');void w.offsetWidth;w.classList.add(crit?'crit':'hit');dmgNum((crit?'CRIT ':'-')+Math.round(dmg),crit);
-  const r=w.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,{n:crit?26:12,speed:crit?7:4.5,colors:crit?['#f2c230','#fff','#ff8a66']:['#ffffff','#ffe58a'],shape:crit?'star':'circle'});
+  const w=$('bossWrap');w.classList.remove('hit','crit');requestAnimationFrame(()=>w.classList.add(crit?'crit':'hit'));dmgNum((crit?'CRIT ':'-')+Math.round(dmg),crit);
+  const r=BT.wr||(BT.wr=w.getBoundingClientRect());burst(r.left+r.width/2,r.top+r.height*.45,{n:crit?26:12,speed:crit?7:4.5,colors:crit?['#f2c230','#fff','#ff8a66']:['#ffffff','#ffe58a'],shape:crit?'star':'circle'});
   paintHud();if(BT.hp<=0)endFight(true)}
 function dmgNum(t,crit){const d=document.createElement('div');d.className='dmg'+(crit?' crit':'');d.textContent=t;d.style.left=(35+Math.random()*30)+'%';$('dmgL').appendChild(d);setTimeout(()=>d.remove(),1100)}
 function bossAttack(){BT.hearts--;if(BT.mb){heartsAdd(-1);if(BT.hearts<=0){setTimeout(()=>BT&&mbSession('Out of hearts! One comes back every 45 minutes, or grab one in the Shop.'),600)}}BT.atkAt=performance.now()+atkWin();sfx('bossAtk');const w=$('bossWrap');w.classList.remove('lunge');void w.offsetWidth;w.classList.add('lunge');
@@ -3584,13 +3597,13 @@ async function processInvites(){let p=null;try{p=JSON.parse(lsGet('platescan.pen
       await fs.setDoc(fs.doc(FB.db,'friendships',fid),{members:[me,p.id].sort(),by:p.id,code:p.code,ts:Date.now()});
       if(justSignedUp){justSignedUp=false;await claimReferral(p.id,p.code)}
       goSub('friends','people');enqueue({type:'ach',k:'New friend',name:`You and ${nm} are now friends!`});sfx('ach')}
-    else if(p.k==='fight'){const was=SOC.groups.some(g=>g.id===p.id);if(!was)await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{members:fs.arrayUnion(me),joinCode:p.code});
+    else if(p.k==='fight'){const was=await isMember(p.id);if(!was)await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{members:fs.arrayUnion(me),joinCode:p.code});
       // links last until the fight ends or the host sends a newer one
-      const d=await fs.getDoc(raidRef(p.id,p.rid)).catch(()=>null),r=d&&d.exists()?d.data():null,over=!r||r.status==='won'||r.status==='lost'||(r.status==='live'&&r.endsAt&&Date.now()>r.endsAt),old=r&&r.inv&&r.inv!==p.tok;
+      const d=await fs.getDoc(raidRef(p.id,p.rid)).catch(()=>null),r=d&&d.exists()?d.data():null,over=!r||!(r.status==='lobby'||(r.status==='live'&&r.endsAt&&Date.now()<r.endsAt)),old=!over&&r.inv&&!(typeof r.inv==='string'?r.inv===p.tok:Object.values(r.inv).includes(p.tok));
       if(over||old){if(!was)await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{members:fs.arrayRemove(me)}).catch(()=>{});toast(over?'That boss fight is over. Ask for a new link!':'That link was replaced by a newer one. Ask your friend for the latest link.');return}
       if(!was)await fs.addDoc(fs.collection(FB.db,'groups',p.id,'messages'),{uid:me,name:S.name||'Friend',t:`${S.name||'A friend'} joined from a fight link ⚔️`,k:'sys',ts:Date.now()}).catch(()=>{});
       setTimeout(()=>joinRaid(p.id,p.rid),700)}
-    else{await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{members:fs.arrayUnion(me),joinCode:p.code});go('friends');
+    else{if(await isMember(p.id)){go('friends');toast('You’re already in this group.');setTimeout(()=>openGroup(p.id),600);return}await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{members:fs.arrayUnion(me),joinCode:p.code});go('friends');
       await fs.addDoc(fs.collection(FB.db,'groups',p.id,'messages'),{uid:me,name:S.name||'Friend',t:`${S.name||'A friend'} joined the group 👋`,k:'sys',ts:Date.now()}).catch(()=>{});
       await fs.updateDoc(fs.doc(FB.db,'groups',p.id),{last:{t:`${S.name||'A friend'} joined`,n:'',ts:Date.now()}}).catch(()=>{});
       enqueue({type:'ach',k:'Group joined',name:'You’re in! Say hi in the chat.'});setTimeout(()=>openGroup(p.id),900)}
@@ -3717,7 +3730,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='24.2'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='24.3'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -3867,7 +3880,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-evfight]'))open
 const FRAMES={bronze:{n:'Bronze ring',g:300},flame:{n:'Flame',g:900},neon:{n:'Neon',g:1500},galaxy:{n:'Galaxy',g:3000},laurel:{n:'Golden laurel',g:6000}};
 const SKINS={forest:{n:'Forest',g:0,c:['#1d4a37','#2a6849']},ocean:{n:'Ocean',g:700,c:['#0b4f7a','#1b7bb5']},sunset:{n:'Sunset',g:700,c:['#a8321f','#e5732d']},grape:{n:'Grape',g:700,c:['#4b1fa8','#7d5bb0']},midnight:{n:'Midnight',g:1200,c:['#111827','#374151']},rose:{n:'Rose gold',g:2000,c:['#9d4b5e','#d48a7a']}};
 let styleTab='frames';
-function applySkin(){const k=SKINS[S.skin]?S.skin:'forest',c=SKINS[k].c,r=document.documentElement;if(k==='forest'){r.removeAttribute('data-skin');r.style.removeProperty('--skA');r.style.removeProperty('--skB')}else{r.dataset.skin=k;r.style.setProperty('--skA',c[0]);r.style.setProperty('--skB',c[1])}
+function applySkin(){const k=SKINS[S.skin]?S.skin:'forest',c=SKINS[k].c,r=document.documentElement;if(applySkin.k===k)return;applySkin.k=k;if(k==='forest'){r.removeAttribute('data-skin');r.style.removeProperty('--skA');r.style.removeProperty('--skB')}else{r.dataset.skin=k;r.style.setProperty('--skA',c[0]);r.style.setProperty('--skB',c[1])}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c[0]}
 const frameCls=f=>FRAMES[f]?' fr-'+f:'';
 function renderStyle(){const box=$('styleShop');if(!box)return;const own=new Set(S.owned||[]);$('styleTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.st===styleTab));
@@ -3919,7 +3932,7 @@ document.addEventListener('change',e=>{if(e.target.id==='raidGroup'&&BT)BT.gid=e
 document.addEventListener('click',e=>{const j=e.target.closest('[data-raid]');if(j){const [g,r]=j.dataset.raid.split('/');joinRaid(g,r)}});
 // voice rep counting + screen wake lock
 const voiceOn=()=>lsGet('platescan.voice')!=='0';
-function sayRep(n){if(!voiceOn()||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(n));u.rate=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function sayRep(n){if(!voiceOn()||!('speechSynthesis' in window))return;setTimeout(()=>{try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(String(n));u.rate=1.2;u.volume=1;ss.speak(u)}catch(e){}},0)}
 async function wake(on){try{if(on&&'wakeLock' in navigator){BT.wl=await navigator.wakeLock.request('screen')}else if(!on&&BT&&BT.wl){BT.wl.release();BT.wl=null}}catch(e){}}
 function knockOut(){BT.phase='ko';const f=FB.fs,ref=raidRef(BT.raid.gid,BT.raid.rid);sfx('defeat');$('cue').textContent='💫 Knocked out! Your team is still fighting…';
   f.updateDoc(ref,{[`m.${user.uid}.ko`]:true}).then(()=>{const r=BT&&BT.rd;if(r&&!Object.entries(r.m).some(([id,m])=>id!==user.uid&&!m.ko))f.updateDoc(ref,{status:'lost'}).catch(()=>{})}).catch(()=>{})}
@@ -4057,7 +4070,7 @@ function chestReady(){return loginState().ready}
 const coinTile='<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#a8730a" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff3b0" stroke-width="1.4"/></svg>';
 function renderLogin(claimed){const st=loginState(),day=st.day;
   $('lgDays').innerHTML=LOGIN.map((r,i)=>{const d=i+1,done=claimed?d<=day:(st.ready?d<day:d<=day),now=d===day;
-    return `<div class="ld${done?' done':''}${now&&!done?' now':''}${d===7?' big':''}" style="--i:${i}"><span class="dn">Day ${d}</span>${d===7?potionSVG('#5fd1b0'):coinTile}<b>${r.g}</b>${done?'<i class="ldc">✓</i>':''}</div>`}).join('');
+    return `<div class="ld${done?' done':''}${now&&!done?' now':''}${d===7?' big':''}" style="--i:${i}"><span class="dn">Day ${d}</span>${d===7?potionSVG('#5fd1b0'):coinTile}<b>${Math.round(r.g*rwm('login'))}</b>${done?'<i class="ldc">✓</i>':''}</div>`}).join('');
   $('lgSub').textContent=st.ready?(st.reset?'Welcome back! Your login streak starts again.':`Day ${day} of 7. Open PlateScan every day for bigger rewards.`):`Come back tomorrow for day ${day%7+1}.`;
   const b=$('lgClaim');b.textContent=st.ready?`Claim ${Math.round(LOGIN[day-1].g*rwm('login'))} gold${LOGIN[day-1].p?' + XP potion':''}`:'Done';b.classList.toggle('red',st.ready)}
 function openLogin(){lsSet('platescan.loginShown',ymd(Date.now()));renderLogin();$('loginSheet').classList.add('on');sfx('pop')}
@@ -4066,7 +4079,7 @@ $('lgClaim').onclick=()=>{const st=loginState();if(!st.ready)return closeLogin()
   S.login={last:today,n:st.day,total:(st.total||0)+1};S.gold=(S.gold||0)+Math.round(r.g*rwm('login'));
   if(r.p){S.inv=Object.assign({shield:0,gloves:0},S.inv);S.inv[r.p]=(S.inv[r.p]||0)+1}
   store.saveMeta();renderLogin(true);sfx('chest');const t=$('lgDays').querySelector('.ld:nth-child('+st.day+')');if(t){t.classList.add('pop');burstAt(t,{n:30,speed:6,shape:'circle',colors:['#f2c230','#ffe58a','#a8730a']})}
-  floatText($('lgClaim'),`+${r.g} gold`,'#e0a800');setTimeout(()=>{sfx('coin');render()},500)};
+  floatText($('lgClaim'),`+${Math.round(r.g*rwm('login'))} gold`,'#e0a800');setTimeout(()=>{sfx('coin');render()},500)};
 $('lgLater').onclick=closeLogin;
 let loginTries=0;
 function maybeLogin(){if(mode==='cloud'&&!cloudOK){if(loginTries++<8)setTimeout(maybeLogin,2500);return}if(!lsGet(obKey())||!loginState().ready||lsGet('platescan.loginShown')===ymd(Date.now()))return setTimeout(maybePrompt,20000);
@@ -4079,7 +4092,7 @@ const subOf=v=>sessionStorage.getItem('platescan.sub.'+v)||SUBS[v][0][0];
 function applySub(v){if(!SUBS[v])return;const cur=subOf(v),bar=$('sub-'+v);if(!bar)return;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sv===cur));segInd(bar);
   document.querySelectorAll(`#v-${v} [data-sp]`).forEach(el=>{el.style.display=el.dataset.sp.split(' ').includes(cur)&&!el.dataset.off?'':'none'})}
 document.addEventListener('click',e=>{const b=e.target.closest('.subseg [data-sv]');if(!b)return;const v=b.closest('.subseg').dataset.view;sessionStorage.setItem('platescan.sub.'+v,b.dataset.sv);sfx('tap');applySub(v);
-  document.querySelectorAll(`#v-${v} [data-sp]`).forEach(el=>{if(el.style.display===''){el.classList.remove('subIn');void el.offsetWidth;el.classList.add('subIn')}});if(scrollY>120)window.scrollTo({top:0,behavior:'smooth'})});
+  {const els=[...document.querySelectorAll(`#v-${v} [data-sp]`)].filter(el=>el.style.display==='');els.forEach(el=>el.classList.remove('subIn'));if(els.length)void els[0].offsetWidth;els.forEach(el=>el.classList.add('subIn'))}if(scrollY>120)window.scrollTo({top:0,behavior:'smooth'})});
 function goSub(v,sv){sessionStorage.setItem('platescan.sub.'+v,sv);go(v)}
 
 // ================= gentle prompts: install + notifications (max one a day) =================
@@ -4170,7 +4183,7 @@ function renderDuels(){const box=$('duelList');if(!box)return;const me=user&&use
     return `<div class="fr"><span class="gav">${pAv(SOC.profiles[d.mine?d.b:d.a]||{})}</span><div class="fmid"><b>${esc(opp)}</b> <span class="pill gp">${d.stake*2}g</span><div class="sm muted">${esc(EX[d.ex]?EX[d.ex].name:'')} · ${st}</div></div><div class="row" style="gap:4px">${act}</div></div>`}).join(''):`<p class="muted sm" style="margin:0">No duels yet. Tap a friend and choose <b>Duel</b> to bet gold on who can do more reps in 60 seconds.</p>`}
 
 // ================= invite from your contacts =================
-const inviteText=()=>`${S.name||'I'} invited you to PlateScan, the free food scanner with boss battles. Join with my link and we both get 250 gold, 300 XP and a free egg: ${appURL()}#add=${user.uid}.${myInvite()}`;
+const inviteText=()=>`${S.name||'I'} invited you to PlateScan, the free food scanner with boss battles. Join with my link and we both get ${Math.round(REF_GOLD*rwm('refer'))} gold, ${Math.round(REF_XP*rwm('refer'))} XP and a free egg: ${appURL()}#add=${user.uid}.${myInvite()}`;
 function smsHref(num,body){return `sms:${num||''}${isIOS?'&':'?'}body=${encodeURIComponent(body)}`}
 let picked=JSON.parse(lsGet('platescan.picked')||'[]');
 function renderContacts(){const box=$('ctList');if(!box)return;const api='contacts' in navigator&&'select' in (navigator.contacts||{});
@@ -4305,7 +4318,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-finfo-food]')){e.stopPropagation();const f=(b.dataset.mine?(S.myFoods||[]):FOODS).find(f=>f[0]===b.dataset.finfoFood);if(f)openFoodInfo(toItem(f),{save:ex=>{if(b.dataset.mine){f[7]=ex;store.saveMeta()}}});return}
   if(b=t.closest('[data-finfo-off]')){e.stopPropagation();const f=OFF_RES[+b.dataset.finfoOff];if(f)openFoodInfo(toItem(f));return}
   if(t.closest('[data-finfo-bc]')){if(BC_FOOD)openFoodInfo(toItem(BC_FOOD));return}
-  if(b=t.closest('[data-finfo-search]')){closeSheet('finfoSheet');$('search').value=b.dataset.finfoSearch;offSearch(b.dataset.finfoSearch);return}},true);
+  if(b=t.closest('[data-finfo-search]')){const q=b.dataset.finfoSearch;if($('finfoSheet'))closeSheet('finfoSheet');if(!$('scanSheet').classList.contains('on'))openScan();const inp=$('search');inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{if($('offRes'))offSearch(q.trim().toLowerCase())},60);return}},true);
 // v23.6: online search tries 3 free sources in order, caches results and never spams them:
 // 1) Open Food Facts' new search (fast), 2) Open Food Facts' old search (limited to 10 a minute), 3) USDA FoodData Central (great for everyday foods like parfaits).
 const USDA_KEY='DEMO_KEY',OFFC=new Map(),OFFT=[];
@@ -4329,13 +4342,14 @@ async function srcUsda(q){const r=await fetchT(`https://api.nal.usda.gov/fdc/v1/
     const tc=t=>t.toLowerCase().replace(/(^|[\s,(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());const br=f.brandName||f.brandOwner||'',name=((br&&f.dataType==='Branded'?tc(br)+' ':'')+tc(f.description||'')).slice(0,60);
     const ex=offExtras({ingredients_text:f.ingredients||''},k=>({fiber:v(1079,'291'),sugars:v(2000,'269'),'saturated-fat':v(1258,'606'),sodium:v(1093,'307')!=null?v(1093,'307')/1000:null})[k],mul);
     const r1=x=>Math.round((x||0)*mul*10)/10;return [name,serv,Math.round(kc*mul),r1(v(1003,'203')),r1(v(1004,'204')),r1(v(1005,'205')),f.gtinUpc?String(f.gtinUpc):'',ex]}).filter(Boolean)}
-async function offFind(q){const key=q.toLowerCase();if(OFFC.has(key))return OFFC.get(key);let out=[],src='',ok=false;
+const OFFP=new Map();function offFind(q){const key=q.toLowerCase();if(OFFC.has(key))return Promise.resolve(OFFC.get(key));if(!OFFP.has(key))OFFP.set(key,offFind0(q,key).finally(()=>OFFP.delete(key)));return OFFP.get(key)}
+async function offFind0(q,key){let out=[],src='',ok=false;
   for(const [fn,nm] of [[srcNew,'Open Food Facts'],[srcOld,'Open Food Facts'],[srcUsda,'USDA FoodData Central']]){try{const r=await fn(q);ok=true;if(r.length){out=r;src=nm;break}}catch(e){}}
   // generic foods (like "parfait") are often better in USDA: add a few if the product search found little
   if(ok&&out.length<5&&src!=='USDA FoodData Central'){try{const u=await srcUsda(q);if(u.length){out=[...out,...u];src=src?src+' and USDA':'USDA FoodData Central'}}catch(e){}}
   const res={ok,src,list:out.slice(0,15)};if(ok)OFFC.set(key,res);return res}
 async function offSearch(q){const box=$('offRes');if(!box||!q)return;box.innerHTML='<div class="aiLoad"><span class="spin"></span>Searching millions of foods…</div>';
-  const res=await offFind(q);if(($('search').value.trim().toLowerCase()!==q.toLowerCase())&&!box.isConnected)return;OFF_RES=res.list;
+  const res=await offFind(q);if($('search').value.trim().toLowerCase()!==q.toLowerCase()||!box.isConnected)return;OFF_RES=res.list;
   box.innerHTML=OFF_RES.length?OFF_RES.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px"><button class="x finfoB" data-finfo-off="${i}" aria-label="Nutrition details">ⓘ</button><button class="small" data-offadd="${i}">Add</button></div></div>`).join('')+`<p class="muted sm" style="margin:4px 0 0">From ${res.src}. Check the label if numbers look off.</p>`
    :res.ok?'<p class="muted sm">Nothing found online either. Try fewer words, or add it as a custom food.</p>':'<p class="muted sm">The online food databases are busy right now. Try again in a minute, or add it as a custom food.</p><button class="small ghost" data-offsearch>Try again</button>'}
 
@@ -5566,7 +5580,7 @@ recapImage=async function(r){const c=document.createElement('canvas');c.width=10
     x.fillStyle='rgba(255,255,255,.75)';x.font=`500 27px ${F}`;let sl=s;while(x.measureText(sl).width>420&&sl.length>4)sl=sl.slice(0,-2);x.fillText(sl,cx+28,cy+122)});
   const wins=recapWins(r);let wy=1150;x.font=`600 30px ${F}`;wins.forEach(([e,t])=>{x.fillStyle='#fff';let tt=t;while(x.measureText(tt).width>780&&tt.length>4)tt=tt.slice(0,-2);x.fillText(e+'  '+tt,80,wy);wy+=46});
   if(S.pet){const pi=await svgImg(petSVG(S.pet.k,(petState()||{}).mood||70,S.pet.acc));if(pi)x.drawImage(pi,870,1120,170,156)}
-  x.fillStyle='#f2c230';x.font=`700 30px ${F}`;x.fillText(S.tag?`Join me on PlateScan · code ${S.tag} · we both get 250 gold`:'Snap your plate. Hit your numbers.',80,1300);
+  x.fillStyle='#f2c230';x.font=`700 30px ${F}`;x.fillText(S.tag?`Join me on PlateScan · code ${S.tag} · we both get ${Math.round(REF_GOLD*rwm('refer'))} gold`:'Snap your plate. Hit your numbers.',80,1300);
   return new Promise(res=>c.toBlob(res,'image/png'))};
 let recapURL=null;
 openRecap=async function(g){const r=lastRecap=recapData(g);lsSet(recapKey(),'1');$('rc').innerHTML='<div class="rcLoad">Making your card…</div>';openSheet('recapSheet');showRecapCard(g);
@@ -5582,6 +5596,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'24.3',d:'Nov 28, 2026',t:'Smoother, faster, fewer bugs',items:['Faster everywhere: the app does about half as much work while it’s open, starts faster, and switching tabs is quicker. Animations you can’t see now pause instead of running in the background, which also saves battery.','Smoother boss fights: the camera view stays steady instead of stuttering, and the rep counter updates instantly. Phones that can’t keep up with the detailed body tracker switch to the fast one right away instead of on the next fight.','Voice coach: rep numbers are spoken right after the screen updates.','Barcode scanning uses less battery, never gets stuck on “Looking up…”, and finds more US products by also checking the USDA database.','Online search: an older search can’t replace newer results anymore, and “Search online” from a food’s details opens the search right away.','Fixed: the admin Built-in smart answers box didn’t show up.','Fixed: invite links failed for people already in your group when the app opened from the link. Each person’s boss fight link now stays valid until they send a new one.','Fixed: asking the coach about roast beef or roasted veggies started a roast.','Fixed: the Daily chest reward slider did nothing. The Daily chest (login reward) slider covers it, the chest shows the right amounts, and invite and race prize texts follow the reward settings.','Fixed: “New boss unlocked” now only shows when that boss is really your next fight. Tap a ⚔️ level in All levels to see its boss.','Fixed: the waving hand in tips didn’t wave, the streak flame squashed instead of flickering, and the Friends page could slide sideways.']});
 CHANGELOG.unshift({v:'24.2',d:'Nov 28, 2026',t:'More bosses',items:['5 new bosses: Couch Behemoth, Skip-Day Specter, Salt Baron, Cheat Meal Chimera and Gravity Goliath. There are now 21 different bosses, so you meet a brand-new one every 2 levels all the way to level 41 before the Ascended versions start.','The All levels list marks every level that unlocks a boss with ⚔️ (tap and hold a level to see which boss).','Leveling up now tells you when a new boss is ready to fight.']});
 CHANGELOG.unshift({v:'24.1',d:'Nov 28, 2026',t:'Boss fight invite links',items:['Team boss fights: tap “🔗 Invite anyone with a link” in the lobby and send it anywhere (text, Instagram, Snapchat). Friends tap it, sign in, and land right in your fight.','Links keep working until the fight ends, so people can even jump in after it starts. Sending a new link turns off the old one.','You don’t need a group for team fights anymore. If you don’t have one, PlateScan makes a boss squad for you.']});
 CHANGELOG.unshift({v:'24.0',d:'Nov 28, 2026',t:'Smart answers built in',items:['Smart coach answers can now be built in: signed-in users get them with no AI key once the owner turns them on. Your messages go through PlateScan’s private server to Google’s Gemini; the key never touches your phone.','Your own key still works, and it’s used first if you’ve added one.','Admins: new Built-in smart answers box in Developer tools, with Save for everyone and a Test button.']});
@@ -5813,24 +5828,38 @@ function gaFlow(o){const manual=!!(o&&o.manual),st=needGetApp(),and=/Android/i.t
       go:()=>{done();if(iosWeb){openSettings('remind');setTimeout(()=>{const c=$('calCard');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},400)}else if(mode!=='cloud')showAuth('signup');else{const sw=$('remOn');sw.checked=true;sw.dispatchEvent(new Event('change',{bubbles:true}))}},skip:()=>{snooze('notif');done()}})};
   next()}
 openGetApp=gaFlow;
+// ---- v24.3: bug fixes and speed ----
+function retrig(el,c){if(!el)return;el.classList.remove(c);requestAnimationFrame(()=>el.classList.add(c))}
+addEventListener('resize',()=>{try{if(BT)BT.wr=null}catch(e){}});
+async function isMember(gid){if(SOC.groups.some(g=>g.id===gid))return true;try{const d=await FB.fs.getDoc(FB.fs.doc(FB.db,'groups',gid));return d.exists()&&(d.data().members||[]).includes(user.uid)}catch(e){return false}}
+const racePrize=r=>r.prize.replace(/^[\d,]+ gold/,fmt(Math.round(r.g*rwm('race')))+' gold');
+async function usdaByCode(code){try{const z=x=>String(x||'').replace(/^0+/,''),list=await srcUsda(code);return list.find(f=>f[6]&&z(f[6])===z(code))||null}catch(e){return null}}
+document.addEventListener('click',e=>{const c=e.target.closest('.lvBoss[data-lvb]');if(c)toast(c.dataset.lvb)});
+// eyes blink every few seconds, only on things you can see
+setInterval(()=>{if(document.hidden||!fxOn())return;const H=innerHeight;for(const el of document.querySelectorAll('.cav,.bossSvg')){if(Math.random()<.55)continue;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>H)continue;el.classList.add('blk');setTimeout(()=>el.classList.remove('blk'),260)}},2300);
+// cards scrolled out of view pause their animations
+const offIO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('offv',!e.isIntersecting)},{rootMargin:'160px 0px'}):null;
+function offWatch(){if(!offIO)return;for(const el of document.querySelectorAll('main section>.card,main section>details,main section>div,header,#coachFab')){if(el.dataset.ow)continue;el.dataset.ow='1';offIO.observe(el)}}
+{const _rn=render;render=function(){_rn();document.body.classList.toggle('nofx',!fxOn());offWatch();const rt=`${Math.round(REF_GOLD*rwm('refer'))} gold + ${Math.round(REF_XP*rwm('refer'))} XP`;document.querySelectorAll('.refAmt').forEach(e=>{if(e.textContent!==rt)e.textContent=rt})}}
+
 // v24.2: level-up screen says when a new boss unlocks (every 2 levels)
 {const _sl=showLevel;showLevel=function(ev){_sl(ev);let el=$('luBoss');if(!el){$('luTitle').insertAdjacentHTML('afterend','<div id="luBoss" class="luBoss"></div>');el=$('luBoss')}
-  const L=ev.L,from=ev.from||L-1;let st=0;for(let n=from+1;n<=L;n++)if((n-1)%2===0)st=(n-1)/2+1;
-  if(st>1){const b=bossFor(st);el.innerHTML=`${bossArt(b,'mini')}<span>⚔️ New boss unlocked: <b>${esc(b.n)}</b></span>`;el.style.display=''}else el.style.display='none'}}
+  const L=ev.L,from=ev.from||L-1,nb=((S.boss||{}).beat||0)+1,req=stageReq(nb);
+  if(nb>1&&req>from&&req<=L){const b=bossFor(nb);el.innerHTML=`${bossArt(b,'mini')}<span>⚔️ New boss unlocked: <b>${esc(b.n)}</b></span>`;el.style.display=''}else el.style.display='none'}}
 
 // ---- v24.1: invite anyone to a team boss fight with a link ----
 document.addEventListener('click',async e=>{if(!e.target.closest('#raidLink')||!BT||!BT.raid)return;const {gid,rid}=BT.raid;let g=SOC.groups.find(x=>x.id===gid);
   if(!g||!g.code){try{const d=await FB.fs.getDoc(FB.fs.doc(FB.db,'groups',gid));if(d.exists())g={id:gid,...d.data()}}catch(er){}}if(!g||!g.code)return toast('Couldn’t make a link for this fight');
-  const tok=randTok().slice(0,8);try{await FB.fs.updateDoc(raidRef(gid,rid),{inv:tok})}catch(er){return toast('Couldn’t make a link for this fight')}const b=BT.b,u=`${appURL()}#fight=${gid}.${g.code}.${rid}.${tok}`;shareLink(u,'Join my boss fight',`⚔️ Help me beat ${b.n} on PlateScan! ${DIFF[BT.diff]?DIFF[BT.diff].n+' mode. ':''}Tap to join my team fight (free). The link works until the fight ends:`)});
+  const tok=randTok().slice(0,8);try{await FB.fs.updateDoc(raidRef(gid,rid),{['inv.'+user.uid]:tok})}catch(er){return toast('Couldn’t make a link for this fight')}const b=BT.b,u=`${appURL()}#fight=${gid}.${g.code}.${rid}.${tok}`;shareLink(u,'Join my boss fight',`⚔️ Help me beat ${b.n} on PlateScan! ${DIFF[BT.diff]?DIFF[BT.diff].n+' mode. ':''}Tap to join my team fight (free). The link works until the fight ends:`)});
 
 {const _rcc=renderCoachCfg;renderCoachCfg=function(){_rcc();const st=$('aiState');if(!st)return;let b=$('aibiTog');if(GCFG&&GCFG.ai&&!aiKey()){if(!b){st.insertAdjacentHTML('afterend','<button class="small ghost" id="aibiTog" style="margin-top:6px"></button>');b=$('aibiTog')}b.textContent=lsGet('platescan.aibi')==='0'?'Turn built-in smart answers on':'Turn built-in smart answers off'}else if(b)b.remove()}}
 document.addEventListener('click',e=>{if(e.target.closest('#aibiTog')){lsSet('platescan.aibi',lsGet('platescan.aibi')==='0'?'1':'0');renderCoachCfg();renderCoachUI()}});
 
 // ---- v24: built-in smart answers through the owner's private AI proxy (no key on the phone) ----
 function aiBuiltIn(){return !!(GCFG&&GCFG.ai&&mode==='cloud'&&FB&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.getIdToken&&lsGet('platescan.aibi')!=='0')}
-function aiHTML(){return `<div class="devBox" id="aiBox" data-cl="ai"><h3 style="margin:0 0 4px">Built-in smart answers</h3><p class="muted sm" style="margin:0 0 8px">Paste your AI proxy link (see SETUP.md). Signed-in users then get smart coach answers with no key. Leave empty to turn off.</p>
+function aiHTML(){return `<div class="devBox" id="aiProxyBox" data-cl="ai"><h3 style="margin:0 0 4px">Built-in smart answers</h3><p class="muted sm" style="margin:0 0 8px">Paste your AI proxy link (see SETUP.md). Signed-in users then get smart coach answers with no key. Leave empty to turn off.</p>
  <input id="aiUrl" placeholder="https://platescan-ai.yourname.workers.dev" value="${esc(GCFG.ai||'')}"><div class="row" style="gap:8px;margin-top:8px"><button class="small red" id="aiUrlSave">Save for everyone</button><button class="small ghost" id="aiUrlTest">Test</button></div><p class="muted sm" id="aiUrlMsg" style="margin:6px 0 0"></p></div>`}
-{const _rd4=renderDev;renderDev=function(){_rd4();const d=$('devTools'),r=$('rwBox');if(d&&!$('aiBox')){r?r.insertAdjacentHTML('afterend',aiHTML()):d.insertAdjacentHTML('afterbegin',aiHTML());clOne($('aiBox'))}}}
+{const _rd4=renderDev;renderDev=function(){_rd4();const d=$('devTools'),r=$('rwBox');if(d&&!$('aiProxyBox')){r?r.insertAdjacentHTML('afterend',aiHTML()):d.insertAdjacentHTML('afterbegin',aiHTML());clOne($('aiProxyBox'))}}}
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#aiUrlSave')){if(!isAdmin)return;const u=$('aiUrl').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){$('aiUrlMsg').textContent='That doesn’t look like an https:// link.';return}
   try{await FB.fs.setDoc(FB.fs.doc(FB.db,'config','game'),{ai:u,aiby:user.uid,aits:Date.now()},{merge:true});$('aiUrlMsg').textContent=u?'Saved. Smart answers are on for signed-in users.':'Turned off.';toast('Saved')}catch(er){$('aiUrlMsg').textContent='Couldn’t save: '+(er.code||'error')}}
@@ -5859,6 +5888,7 @@ STYLES.savage={l:'Savage 🔥',d:'Roasts you into shape. Mean, funny, out of poc
 PH.savage={good:['Wow. You actually did something. I’m shocked and slightly impressed.','Look at you, acting like someone with goals.'],ok:['Mid as hell. Step it up.','Mid. Painfully mid. Like a sandwich with no sauce.','You’re doing okay, which is the participation trophy of fitness.'],low:['Today went sideways. Cool. Next meal, act like you have a damn plan.','Rough day? Shake it off. Your excuses don’t burn calories.','Stop being lazy about logging. It takes 5 seconds, come on.'],cheer:['Okay fine, that streak is kinda legendary. Don’t let it go to your head.','Consistency? From YOU? Screenshot this.'],nudge:'Now stop scrolling and:'};
 AV.sarge={name:'Sarge',bg:'#ffd9cf',style:'savage',svg:'<path d="M12 100 Q14 74 50 72 Q86 74 88 100Z" fill="#3d4a2a"/><path d="M38 73 L50 86 L62 73" fill="#2b3420"/><rect x="43" y="59" width="14" height="16" rx="6" fill="#c98b62"/><ellipse cx="30.5" cy="47" rx="3.8" ry="5.2" fill="#c98b62"/><ellipse cx="69.5" cy="47" rx="3.8" ry="5.2" fill="#c98b62"/><path d="M31 46 Q31 22 50 22 Q69 22 69 46 Q70 66 50 68 Q30 66 31 46Z" fill="#d99a70"/><path d="M31.5 40 Q32 21 50 21 Q68 21 68.5 40 Q66 30 50 29.5 Q34 30 31.5 40Z" fill="#3a2a1e" opacity=".85"/><rect x="30" y="33" width="40" height="5" rx="2" fill="#e5483a"/><path d="M36 44 h11 a2 2 0 0 1 2 2 v3 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4 v-3 a2 2 0 0 1 2 -2Z M53 44 h11 a2 2 0 0 1 2 2 v3 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4 v-3 a2 2 0 0 1 2 -2Z" fill="#14161a"/><path d="M49 46 h2" stroke="#14161a" stroke-width="2"/><path d="M38.5 46.5 l3 -1.5" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M42 60 Q50 57 58 61" stroke="#7a3b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M40 40 L47 42 M60 40 L53 42" stroke="#2a1d14" stroke-width="2.4" stroke-linecap="round"/>'};
 const savage=()=>coachCfg().style==='savage';
+const ROAST_RE=/(^|[^a-z])roast (me|my|us)\b|^\W*roast\W*$/;
 const SOFT_RE=/(sad|depress|anxi|stress|crying|cry\b|lonely|alone|ugly|\bfat\b|hate (myself|me|my)|bad day|upset|insecure|worthless|grief|died|passed away|sick|injur|hurt|pain|tired of everything)/;
 const RQ={
  partial:['Lazy-ass half rep. Go all the way down.','What the hell was that? Do it again, properly.','You call that a rep? My damn phone charger bends further.','Stop being lazy and touch some depth, for crying out loud.','That rep was so shallow it needs a life jacket.','Was that a rep or did you just sneeze?','Half reps get half a life. Go deeper.','I’ve seen loading screens with more effort.','The boss is embarrassed FOR you.','My grandma goes lower picking up her TV remote.','That wasn’t a rep. That was a rumor.','Full range! This isn’t a free trial.'],
@@ -5886,8 +5916,8 @@ function roastMe(){const c=cctx(),g=c.g,t=c.t||{},td=c.td||{},lines=[],nm=first(
   lines.push(`Now get off your lazy butt and ${fix}. I roast because I believe in you. Barely.`);return lines.join('\n')}
 let LAST_ROAST='';
 {const _la=localAnswer;localAnswer=function(L){const soft=SOFT_RE.test(L);
-  if(/roast/.test(L)){if(soft)return {t:'Not today. No roasting when you’re going through something. Talk to me: what’s going on?'};LAST_ROAST=roastMe();return {t:LAST_ROAST,acts:[{l:'📸 Share this roast',a:'roastshare'},{l:'🔥 Roast me again',a:'roastagain'}]}}
-  const r=_la(L);if(!savage()||!r||soft)return r;if(r&&r.t&&!/988|helpline/.test(r.t)){r.t=['Ugh. Fine. I’ll help.','You again? Okay, listen up.','Wow, asking for help. Growth.','Sit down, I’m about to fix your life.'][Math.floor(Math.random()*4)]+'\n'+r.t}return r}}
+  if(ROAST_RE.test(L)){if(soft)return {t:'Not today. No roasting when you’re going through something. Talk to me: what’s going on?'};LAST_ROAST=roastMe();return {t:LAST_ROAST,acts:[{l:'📸 Share this roast',a:'roastshare'},{l:'🔥 Roast me again',a:'roastagain'}]}}
+  const r=_la(L);if(!savage()||!r||soft)return r;if(r&&r.t&&!/988|helpline/.test(r.t))return Object.assign({},r,{t:['Ugh. Fine. I’ll help.','You again? Okay, listen up.','Wow, asking for help. Growth.','Sit down, I’m about to fix your life.'][Math.floor(Math.random()*4)]+'\n'+r.t});return r}}
 {const _sys=aiSystem;aiSystem=function(){let t=_sys();if(!savage())return t;return t.replace('the friendly coach','a savage roast coach').replace('Be supportive, specific and brief','Be a savage, hilarious roast-comic drill sergeant: insult the user’s effort, excuses, habits and stats in a mean but funny way, then give one genuinely useful tip. Keep it specific and brief').replace('Never shame or guilt the user.','NEVER mock their body, weight, looks, food amounts, health or identity. No slurs and no f-words, but light swearing (damn, hell, crap, ass) is fine, and calling them lazy is fine. Roast effort, laziness and excuses only. If the user seems sad, stressed, insecure or mentions eating struggles or self-harm, drop the roast completely and be kind and supportive.')}}
 if(!SUGG.includes('🔥 Roast me'))SUGG.unshift('🔥 Roast me');
 $('chat').addEventListener('click',e=>{const b=e.target.closest('[data-cact]');if(!b)return;const [i,k]=b.dataset.cact.split(':').map(Number),a=chat[i]&&chat[i].acts&&chat[i].acts[k];if(!a)return;
@@ -5905,10 +5935,10 @@ $('chat').addEventListener('click',e=>{const b=e.target.closest('[data-cact]');i
   shareFooter(x,W,H);return new Promise(res=>c.toBlob(res,'image/png'))}}
 
 // ---- reward control (admins), v23.4 ----
-const RW=[['bossXp','Boss XP',m=>`boss 1 Normal ${fmt(Math.round(105*m))} XP`],['bossGold','Boss gold',m=>`boss 1 Normal ${Math.round(65*m)} gold`],
+const RW=[['bossXp','Boss XP',m=>`boss 1 on Normal: ${fmt(Math.round(105*DIFF.normal.mult*m))} XP`],['bossGold','Boss gold',m=>`boss 1 on Normal: ${Math.round(65*DIFF.normal.mult*m)} gold`],
  ['mbXp','Monthly boss XP',m=>'Legend '+fmt(Math.round(MB_REW.legend.xp*m))+' XP'],['mbGold','Monthly boss gold',m=>'Legend '+fmt(Math.round(MB_REW.legend.g*m))+' gold'],
- ['event','Event boss (XP + gold)',m=>`Normal ${Math.round(300*m)} gold`],['dummy','Training dummy gold',m=>`cap ${Math.round(DUMMY_BASE*m)} a day`],
- ['login','Daily login gold',m=>'day 1 '+Math.round(LOGIN[0].g*m)+' · day 7 '+Math.round(LOGIN[6].g*m)],['chest','Daily chest gold',m=>`${Math.round(30*m)}–${Math.round(100*m)}`],
+ ['event','Event boss (XP + gold)',m=>`Normal: ${Math.round(300*DIFF.normal.mult*m)} gold`],['dummy','Training dummy gold',m=>`cap ${Math.round(DUMMY_BASE*m)} a day`],
+ ['login','Daily chest (login reward)',m=>'day 1 '+Math.round(LOGIN[0].g*m)+' · day 7 '+Math.round(LOGIN[6].g*m)+' gold'],
  ['pet','Pet gift gold',m=>`${Math.round(10*m)}–${Math.round(60*m)}`],['race','Monthly race prizes',m=>RACE.map(r=>Math.round(r.g*m)).join(' / ')+' gold'],['refer','Referral reward',m=>`${Math.round(REF_GOLD*m)} gold + ${Math.round(REF_XP*m)} XP`]];
 const rwp=k=>Math.round(rwm(k)*100);
 function rwHTML(){return `<div class="devBox" id="rwBox" data-cl="rw"><h3 style="margin:0 0 4px">Rewards</h3><p class="muted sm" style="margin:0 0 8px">XP and gold for everyone, applied within seconds. 100% is normal.</p>
@@ -5932,7 +5962,7 @@ function raceStart(){if(raceUnsub){raceUnsub();raceUnsub=null}if(mode!=='cloud'|
   raceUnsub=FB.fs.onSnapshot(FB.fs.query(FB.fs.collection(FB.db,'firsts'),FB.fs.where('m','==',mk)),q=>{RACEV.slots={};for(const d of q.docs){const x=d.data();RACEV.slots[x.place]=x}raceShare();try{if(view==='level')render()}catch(e){}},e=>{})}
 function raceGive(place,why){const mk=monthKey();S.firsts=Object.assign({},S.firsts);if(S.firsts[mk])return;S.firsts[mk]=place;const r=RACE[place-1];
   S.gold=(S.gold||0)+Math.round(r.g*rwm('race'));S.eggs=Object.assign({basic:0,gym:0,gold:0},S.eggs);S.eggs[r.egg]++;if(r.fr)S.owned=[...new Set([...(S.owned||[]),'fr:champion'])];store.saveMeta();sfx('ach');
-  enqueue({type:'ach',k:`${r.t} place in the monthly boss race! 🏆`,name:`${why} You won ${r.prize}.`});postEvent('race:'+mk+':'+place,`finished ${['1st','2nd','3rd'][place-1]} in the monthly boss race 🏆`);render()}
+  enqueue({type:'ach',k:`${r.t} place in the monthly boss race! 🏆`,name:`${why} You won ${racePrize(r)}.`});postEvent('race:'+mk+':'+place,`finished ${['1st','2nd','3rd'][place-1]} in the monthly boss race 🏆`);render()}
 // party members share their party's spot
 function raceShare(){const m=mbNow();if(!m||!m.won||m.replay||!user)return;const mk=monthKey();if((S.firsts||{})[mk])return;for(const p of [1,2,3]){const x=RACEV.slots[p];if(x&&x.m===mk&&((x.uid===user.uid)||(x.pid&&x.pid===m.pid)))return raceGive(p,x.uid===user.uid?'':'Your party finished together!')}}
 async function raceClaim(){const m=mbNow();if(mode!=='cloud'||!user||!m||!m.won||m.replay)return;const mk=monthKey();if((S.firsts||{})[mk])return;const f=FB.fs;
@@ -5943,7 +5973,7 @@ async function raceClaim(){const m=mbNow();if(mode!=='cloud'||!user||!m||!m.won|
 {const _mw=mbWin;mbWin=function(silent){const r=_mw(silent);if(r)setTimeout(raceClaim,600);return r}}
 {const _ou=onUser;onUser=async function(...a){const r=await _ou.apply(this,a);try{raceStart()}catch(e){}return r}}
 function raceHTML(){if(mode!=='cloud')return '';const mk=monthKey();if(RACEV.m!==mk)raceStart();const sl=RACEV.slots;
-  return `<div class="raceBox"><div class="lbl" style="margin:0 0 6px">🏆 Monthly boss race · first 3 to beat it win</div>${RACE.map((r,i)=>{const x=sl[i+1];return `<div class="raceR${x?' got':''}"><span class="raceP">${r.t}</span><span class="fmid">${x?`<b>${esc(x.name)}</b><span class="muted sm">${DIFF[x.diff]?DIFF[x.diff].n+' · ':''}${agoT(x.ts)}${x.pid?' · with their party':''}</span>`:`<b>Up for grabs</b><span class="muted sm">${esc(r.prize)}</span>`}</span></div>`}).join('')}</div>`}
+  return `<div class="raceBox"><div class="lbl" style="margin:0 0 6px">🏆 Monthly boss race · first 3 to beat it win</div>${RACE.map((r,i)=>{const x=sl[i+1];return `<div class="raceR${x?' got':''}"><span class="raceP">${r.t}</span><span class="fmid">${x?`<b>${esc(x.name)}</b><span class="muted sm">${DIFF[x.diff]?DIFF[x.diff].n+' · ':''}${agoT(x.ts)}${x.pid?' · with their party':''}</span>`:`<b>Up for grabs</b><span class="muted sm">${esc(racePrize(r))}</span>`}</span></div>`}).join('')}</div>`}
 {const _re=renderMB;renderMB=function(...a){const o=_re.apply(this,a);try{const c=$('evCard');if(c&&c.innerHTML&&!c.querySelector('.raceBox')&&!document.body.classList.contains('lk-monthly'))c.insertAdjacentHTML('beforeend',raceHTML())}catch(e){}return o}}
 
 // ================= v23: automatic bug reports (admins see them in Developer tools) =================
@@ -6014,7 +6044,7 @@ function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);els
 function fitText(x,t,max,size,w8){let fs=size;x.font=`${w8} ${fs}px Figtree, system-ui, sans-serif`;while(x.measureText(t).width>max&&fs>22){fs-=3;x.font=`${w8} ${fs}px Figtree, system-ui, sans-serif`}return fs}
 function shareFooter(x,W,H){const code=S.tag||'';x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,H-200,W,200);
   x.fillStyle='#fff';x.font='800 46px Figtree, system-ui, sans-serif';x.fillText('Join me on PlateScan',80,H-130);
-  x.fillStyle='#f2c230';x.font='700 34px Figtree, system-ui, sans-serif';x.fillText(code?`New? Use my code ${code} · we both get 250 gold`:'Free food scanner with boss battles',80,H-78);
+  x.fillStyle='#f2c230';x.font='700 34px Figtree, system-ui, sans-serif';x.fillText(code?`New? Use my code ${code} · we both get ${Math.round(REF_GOLD*rwm('refer'))} gold`:'Free food scanner with boss battles',80,H-78);
   x.fillStyle='rgba(255,255,255,.75)';x.font='600 28px Figtree, system-ui, sans-serif';x.fillText(appURL().replace(/^https?:\/\//,'').replace(/\/$/,''),80,H-36)}
 function statRow(x,items,Y,W){const n=items.length,gap=24,w=(W-160-gap*(n-1))/n;items.forEach(([b,l],i)=>{const X=80+i*(w+gap);x.fillStyle='rgba(255,255,255,.13)';rr(x,X,Y,w,170,26);x.fill();
   x.fillStyle='#fff';fitText(x,String(b),w-40,64,800);x.fillText(String(b),X+24,Y+88);x.fillStyle='rgba(255,255,255,.8)';fitText(x,l,w-40,28,600);x.fillText(l,X+24,Y+138)})}
@@ -6107,9 +6137,9 @@ function renderLvAll(){const el=$('lvAllBody');if(!el)return;const g=game(),L=g.
   $('lvAllSub').textContent=`${RANKS.length} ranks · 100+ levels`;
   if(!$('lvAll').open){el.innerHTML='';return}
   el.innerHTML=RANKS.map((r,i)=>{const from=r[0],to=i<RANKS.length-1?RANKS[i+1][0]-1:top,got=L>=from,now=rankFor(L).at===from;
-    const lv=[];for(let n=from;n<=to;n++){const bs=(n-1)%2===0?(n-1)/2+1:0,bb=bs?bossFor(bs):null;lv.push(`<span class="lvC${L>n?' lvGot':''}${L===n?' lvNow':''}${bb?' lvBoss':''}" title="${fmt(lvTotal(n))} XP total${bb?' · Boss: '+esc(bb.n):''}">${n}${bb?'<b class="lvSw">⚔️</b>':''}<i>${fmt(lvTotal(n))}</i></span>`)}
+    const lv=[];for(let n=from;n<=to;n++){const bs=(n-1)%2===0?(n-1)/2+1:0,bb=bs?bossFor(bs):null;lv.push(`<span class="lvC${L>n?' lvGot':''}${L===n?' lvNow':''}${bb?' lvBoss':''}" title="${fmt(lvTotal(n))} XP total${bb?' · Boss: '+esc(bb.n):''}"${bb?` data-lvb="${esc(`Level ${n} unlocks boss ${bs}: ${bb.n}`)}"`:''}>${n}${bb?'<b class="lvSw">⚔️</b>':''}<i>${fmt(lvTotal(n))}</i></span>`)}
     return `<div class="lvRk${got?' got':''}${now?' now':''}"><div class="lvRkH"><div class="lvEm">${emblem(from)}</div><div style="flex:1;min-width:0"><b>${esc(r[1])}</b><div class="muted sm">${r[3][0].toUpperCase()+r[3].slice(1)} · Level ${from}${to>from?'–'+to:''}${i===RANKS.length-1?'+':''} · ${fmt(lvTotal(from))} XP</div></div>${now?'<span class="pill">You</span>':got?'<span class="lvOk">✓</span>':''}</div><div class="lvGrid">${lv.join('')}</div></div>`}).join('')+
-    `<p class="muted sm" style="margin:8px 2px 0">⚔️ A new boss unlocks every 2 levels. Numbers under each level are the total XP needed to reach it. You have ${fmt(g.xp)} XP.</p>`}
+    `<p class="muted sm" style="margin:8px 2px 0">⚔️ A new boss unlocks every 2 levels (tap one to see which). Numbers under each level are the total XP needed to reach it. You have ${fmt(g.xp)} XP.</p>`}
 document.addEventListener('toggle',e=>{if(e.target.id==='lvAll')renderLvAll()},true);
 {const _r=render;render=function(...a){const r=_r.apply(this,a);try{if(view==='level')renderLvAll()}catch(e){}return r}}
 

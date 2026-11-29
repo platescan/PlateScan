@@ -2,6 +2,26 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v24.3: Smoother, faster, fewer bugs (Nov 28, 2026)
+**Speed** (measured on a 4x slowed-down CPU)
+- Idle work on Today cut by about half; startup busy time 6.4 s → 2.9 s; 7 tab switches 5.3 s → 3.9 s; typing in food search 4.4 s → 2.0 s.
+- Boss fights: frames over 50 ms dropped from 36 of 196 to 1 of 455 (median frame 33 ms → 17 ms).
+- How: closed sheets, overlays, the tour and cards scrolled out of view pause their animations (IntersectionObserver + `animation-play-state`); eye blinks are short one-off animations every few seconds instead of endless SVG animations that re-laid out the page every frame; tab indicators are measured once per frame (no forced layouts); the theme isn't re-applied on every redraw; the water-bottle wave uses `transform` instead of `background-position`.
+- Fights: the skeleton canvas is no longer re-created every frame and is drawn in 2 draw calls instead of ~25; the hint text and hearts only update when they change; the attack bar uses `transform`; no `backdrop-filter` blur over the live camera; no forced layouts per rep; the sparkle layer is capped at 2x resolution and fights use half the sparkles; rep numbers are spoken after the screen paints.
+- Pose tracker: if the median detection time is over 32 ms after about 36 frames, the app loads the lite model and swaps it in during the same fight (and remembers it).
+- Barcode: live frames at 720 px with the slow "try harder" pass on every 3rd frame; lookups time out after 9 s; products not in Open Food Facts are looked up in USDA FoodData Central by UPC.
+- `prefers-reduced-motion` and the Effects setting stop looping animations (spinners keep spinning).
+
+**Fixes**
+- Admin "Built-in smart answers" box had the same id as the scan sheet's AI box, so it never rendered (`aiProxyBox` now).
+- Fight/group invite links: membership is checked with a direct group read, so members opening the app from a link aren't denied by the rules. Closed fights count as over. Invite tokens are per person (`inv.<uid>`); a link stays valid until its sender makes a new one or the fight ends.
+- Online search: stale responses can't overwrite newer results; identical searches share one request; "Search online" from food details opens the add-food sheet and runs the search.
+- Coach: `roast` only triggers on "roast me / roast my / roast" (not "roast beef"); savage openers don't modify the original reply object.
+- Rewards: removed the dead "Daily chest" slider (the chest button is the login reward); previews include the Normal difficulty bonus; login tiles, the claim pop-up, invite texts and race prizes use the scaled amounts.
+- Level-up "New boss unlocked" only when the next unbeaten boss just became available; tapping a ⚔️ level shows its boss (tooltips don't work on iPhone).
+- Duplicate `@keyframes` names: `wave` (water bottle → `bottleWave`) broke the waving hand; `flick` (gym torch → `gFlick`) broke the streak flame.
+- Friends page could scroll sideways while cards slid in (`main{overflow-x:clip}`).
+
 ## v24.2: More bosses (Nov 28, 2026)
 - 5 new bosses (21 unique). A boss still unlocks every 2 levels (`stageReq=1+2(s-1)`), now unique through level 41, then Ascended/Mythic variants.
 - Level list marks boss levels with ⚔️; the level-up screen shows a newly unlocked boss.
