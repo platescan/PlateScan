@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="24.3">
+<meta name="ps-version" content="24.5">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3385,9 +3385,8 @@ function lmSmooth(raw,now){if(!BT)return raw;const st=BT.sm||(BT.sm={p:[],t:0,mi
     out[i]={x:q.x,y:q.y,z:q.z,visibility:held?Math.min(v,.4):v,sh:q.sh}}
   return out}
 function poseSpeed(ms){if(!BT)return;const a=BT.ps||(BT.ps=[]);a.push(ms);if(a.length>60)a.shift();
-  // v24.3: if this phone can't run the detailed tracker at about 30 frames a second, switch to the fast tracker right away and remember it
-  if(a.length>=36&&!BT.liteSwap&&POSE_CUR&&POSE_CUR!==POSE_LITE&&POSE_MK){const med=[...a].sort((x,y)=>x-y)[a.length>>1];if(med>32){BT.liteSwap=1;lsSet('platescan.poseLite','1');
-    (async()=>{for(const d of ['GPU','CPU']){try{const l=await POSE_MK(d,POSE_LITE);if(!BT){try{l.close()}catch(e){}return}const old=BT.lmk;BT.lmk=l;BT.ps=[];POSE_CUR=POSE_LITE;poseP=Promise.resolve(l);if(old&&old!==l)setTimeout(()=>{try{old.close()}catch(e){}},600);return}catch(e){}}})()}}}
+  // v24.4: slow phones switch to the fast tracker from the NEXT fight (swapping mid-fight could freeze iPhones)
+  if(a.length===60&&!BT.liteSet&&POSE_CUR&&POSE_CUR!==POSE_LITE){const med=[...a].sort((x,y)=>x-y)[30];if(med>32){BT.liteSet=1;lsSet('platescan.poseLite','1')}}}
 // v23: the camera survives phone calls, FaceTime, Siri and switching apps. If the picture freezes or the camera is taken away,
 // the fight pauses (no boss attacks), the camera reconnects by itself and the fight picks up where you left off.
 function camWatch(){if(!BT||!BT.stream)return;const tr=BT.stream.getVideoTracks()[0],v=$('btV');if(tr){tr.onended=()=>{if(BT&&BT.stream&&BT.stream.getVideoTracks()[0]===tr)camRecover()};tr.onmute=()=>{if(BT)BT.mutedAt=performance.now()};tr.onunmute=()=>{if(!BT)return;BT.mutedAt=0;if(v)v.play().catch(()=>{})}}
@@ -3403,8 +3402,9 @@ async function camRecover(){if(!BT||BT.recov)return;BT.recov=1;camHold();const c
   if(BT.autoP&&BT.pausedAt){const d=performance.now()-BT.pausedAt;chargeShift(d);BT.atkAt=Math.max(BT.atkAt+d,performance.now()+5000);BT.pausedAt=0}BT.autoP=0;
   say(BT.phase==='fight'?'Camera back. Keep going!':'Camera back');BT.recov=0}
 setInterval(()=>{if(!BT||!BT.stream||document.hidden||!['cal','cd','fight'].includes(BT.phase))return;const now=performance.now();
-  if(BT.recov){camHold();return}if(BT.zooming)return;const v=$('btV'),tr=BT.stream.getVideoTracks()[0];if(!v||!tr)return;
+  if(BT.recov){camHold();return}if(BT.zooming||BT.rebuild)return;const v=$('btV'),tr=BT.stream.getVideoTracks()[0];if(!v||!tr)return;
   if(tr.readyState==='ended'||(BT.mutedAt&&now-BT.mutedAt>1500))return camRecover();
+  if(BT.loopAt&&now-BT.loopAt>1200){BT.vtAt=now;return}
   if(v.currentTime!==BT.vt){BT.vt=v.currentTime;BT.vtAt=now;BT.kick=0;return}
   if(now-(BT.vtAt||now)<1500)return;if(!BT.kick){BT.kick=1;BT.vtAt=now;v.play().catch(()=>{});return}camRecover()},700);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BT&&BT.stream){BT.vtAt=performance.now();const v=$('btV');if(v)v.play().catch(()=>{})}});
@@ -3487,8 +3487,11 @@ function drawPose(lm){const c=$('btC'),v=$('btV');if(!c||!v)return;const W=v.vid
   const on=p=>p&&(p.sh??(p.visibility??1)>=.4);x.lineWidth=Math.max(3,W/120);x.lineCap='round';x.lineJoin='round';x.strokeStyle=BT.flash&&performance.now()-BT.flash<300?'#f2c230':'rgba(127,214,164,.95)';
   x.beginPath();for(const [a,b] of BONES){const p=lm[a],q=lm[b];if(!on(p)||!on(q))continue;x.moveTo(p.x*W,p.y*H);x.lineTo(q.x*W,q.y*H)}x.stroke();
   const r=W/90;x.fillStyle='#fff';x.beginPath();for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if(!on(p))continue;x.moveTo(p.x*W+r,p.y*H);x.arc(p.x*W,p.y*H,r,0,6.2832)}x.fill()}
-function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);const v=$('btV');if(!v||v.readyState<2)return;const now=performance.now();if(now-BT.lastTs<33)return;BT.lastTs=now;
-  let lm=null;const t1=performance.now();try{const r=BT.lmk.detectForVideo(v,now);lm=r&&r.landmarks&&r.landmarks[0]||null}catch(e){}poseSpeed(performance.now()-t1);if(BT.recov)return;lm=lmSmooth(lm,now);
+function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);BT.loopAt=performance.now();const v=$('btV');if(!v||v.readyState<2)return;const now=performance.now();if(now-BT.lastTs<33)return;
+  const gap=BT.lastTs?now-BT.lastTs:0;BT.lastTs=now;if(gap>700)stallShift(gap);if(BT.rebuild||BT.recov)return;
+  let lm=null;const t1=performance.now();try{const r=BT.lmk.detectForVideo(v,Math.max(now,(BT.dts||0)+1));BT.dts=now;lm=r&&r.landmarks&&r.landmarks[0]||null;BT.detErr=0}catch(e){BT.detErr=(BT.detErr||0)+1;if(BT.detErr>=8){poseRebuild();return}}poseSpeed(performance.now()-t1);lm=lmSmooth(lm,now);
+  try{loopBody(v,now,lm)}catch(e){if(!BT.loopErr){BT.loopErr=1;console.error('fight loop',e)}}}
+function loopBody(v,now,lm){
   drawPose(lm);liveTick(lm);const asp=(v.videoWidth||4)/(v.videoHeight||3);
   if(BT.phase==='cal'){const ids={squat:[23,25,27],lunge:[23,25,27],pushup:[11,13,15,23],plank:[11,23,27],situp:[11,23,25],pullup:[11,12,15,16],jacks:[0,15,16,27,28],highknees:[23,24,25,26],climbers:[11,23,25],bridge:[11,23,25],wallsit:[23,25,27],burpee:[11,23]}[BT.ex]||[23,25,27];const sideIds=BT.ex==='pullup'||BT.ex==='jacks'||BT.ex==='highknees'?[ids]:[ids,ids.map(i=>i+1)];
     const seen=lm&&sideIds.some(set=>set.every(i=>(lm[i].visibility??1)>=.55));BT.okFrames=seen?BT.okFrames+1:0;
@@ -3499,6 +3502,14 @@ function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);const 
   if(ev&&ev.type==='rep')onRep(ev);else if(ev&&(ev.type==='partial'||ev.type==='fast')){BT.partials++;if(Math.random()<.45)roastCue(ev.type==='fast'?'fast':BT.ex==='highknees'?'knee':'partial');coachSay(BT.rq&&now<BT.rq.u?BT.rq.t:BT.counter.cue);sfx('miss');const c=$('cue');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad')}
   if(BT.raid&&BT.rd&&BT.rd.status==='live'&&Date.now()>BT.rd.endsAt&&!BT.lostSent){BT.lostSent=1;FB.fs.updateDoc(raidRef(BT.raid.gid,BT.raid.rid),{status:'lost'}).catch(()=>{})}
   if(!BT.b.dummy&&BT.phase==='fight'&&!BT.pausedAt){const left=BT.atkAt-now,tot=BT.atkTot||DIFF[BT.diff].atk*1000;const a=$('atkI');if(a){const pw=Math.max(0,Math.min(1,left/tot));if(Math.abs(pw-(BT.aw??-1))>.004){BT.aw=pw;a.style.transform='scaleX('+pw.toFixed(3)+')'}a.classList.toggle('warn',left<5000);if(left<5000&&!BT.vw){BT.vw=1;coachSay(savage()?'Attack coming, move your lazy butt!':'Attack coming! Rep faster!')}else if(left>=5000)BT.vw=0}if(left<=0)bossAttack();if(!BT.duel)chargeTick(now)}}
+// v24.4: if the phone freezes for a moment, the boss waits too (no surprise attacks after a hiccup)
+function stallShift(d){if(!BT||BT.phase!=='fight'||BT.pausedAt)return;const x=d-33;if(BT.atkAt)BT.atkAt+=x;chargeShift(x);if(BT.duelEnd)BT.duelEnd+=x;BT.vtAt=performance.now()}
+// v24.4: if body tracking breaks (it can on iPhone after a call or when memory runs low), rebuild it and carry on
+async function poseRebuild(){if(!BT||BT.rebuild)return;BT.rebuild=1;BT.detErr=0;camHold();const ce=$('cue');if(ce)ce.textContent='Restarting body tracking…';
+  const old=BT.lmk;poseP=null;try{old&&old.close()}catch(e){}
+  let l=null;for(let k=0;k<3&&BT&&!l;k++){try{l=await loadPose()}catch(e){await new Promise(r=>setTimeout(r,1200))}}
+  if(!BT){try{l&&l.close()}catch(e){}return}if(!l){if(ce)ce.textContent='Body tracking stopped. Close the fight and open it again.';return}
+  BT.lmk=l;BT.dts=0;BT.counter=makeCounter(BT.ex);BT.sm=null;if(BT.autoP&&BT.pausedAt){const d=performance.now()-BT.pausedAt;chargeShift(d);BT.atkAt=Math.max(BT.atkAt+d,performance.now()+5000);BT.pausedAt=0}BT.autoP=0;BT.rebuild=0;if(ce)ce.textContent=BT.phase==='fight'?'Tracking back. Keep going!':'Tracking back'}
 function countdown(){let n=3;const cd=$('cd');const tick=()=>{cd.textContent=n||'FIGHT!';if(!n)coachSay(vcStart(),1);cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');sfx(n?'count':'go');
   if(!n){clearInterval(BT.cdT);setTimeout(()=>{if(!BT)return;cd.textContent='';BT.phase='fight';if(BT.duel)BT.duelEnd=performance.now()+DUEL_S*1000;if(BT.plan){BT.seg=0;BT.segN=0;BT.logged=0;segProgress()}BT.t0=Date.now();BT.atkAt=performance.now()+atkWin();
     if(!BT.b.dummy){const inv=S.inv;if(BT.useShield&&inv.shield>0)inv.shield--;if(BT.useGloves&&inv.gloves>0)inv.gloves--;store.saveMeta()}},700)}n--};tick();BT.cdT=setInterval(tick,900)}
@@ -3730,7 +3741,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='24.3'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='24.5'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -5596,6 +5607,8 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'24.5',d:'Nov 29, 2026',t:'Smoother, freeze-free boss fights',items:['Boss fights don’t freeze anymore. The app no longer switches body trackers in the middle of a fight, which could freeze iPhones.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t lose a heart for a freeze.','Smoother everywhere: the camera view stays steady, reps count instantly, and the app uses less battery while it’s open.','Barcode scanning finds more products and never gets stuck on “Looking up…”.','Lots of small fixes. See Settings → Help → Patch notes for everything.','Fixed: Patch notes now list the newest update first.']});
+CHANGELOG.unshift({v:'24.4',d:'Nov 29, 2026',t:'Boss fights don’t freeze',items:['Fixed boss fights freezing. The app no longer switches body trackers in the middle of a fight (that could freeze iPhones). Slower phones get the fast tracker from the next fight instead.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t get hit for a freeze. A short hiccup no longer restarts the camera.']});
 CHANGELOG.unshift({v:'24.3',d:'Nov 28, 2026',t:'Smoother, faster, fewer bugs',items:['Faster everywhere: the app does about half as much work while it’s open, starts faster, and switching tabs is quicker. Animations you can’t see now pause instead of running in the background, which also saves battery.','Smoother boss fights: the camera view stays steady instead of stuttering, and the rep counter updates instantly. Phones that can’t keep up with the detailed body tracker switch to the fast one right away instead of on the next fight.','Voice coach: rep numbers are spoken right after the screen updates.','Barcode scanning uses less battery, never gets stuck on “Looking up…”, and finds more US products by also checking the USDA database.','Online search: an older search can’t replace newer results anymore, and “Search online” from a food’s details opens the search right away.','Fixed: the admin Built-in smart answers box didn’t show up.','Fixed: invite links failed for people already in your group when the app opened from the link. Each person’s boss fight link now stays valid until they send a new one.','Fixed: asking the coach about roast beef or roasted veggies started a roast.','Fixed: the Daily chest reward slider did nothing. The Daily chest (login reward) slider covers it, the chest shows the right amounts, and invite and race prize texts follow the reward settings.','Fixed: “New boss unlocked” now only shows when that boss is really your next fight. Tap a ⚔️ level in All levels to see its boss.','Fixed: the waving hand in tips didn’t wave, the streak flame squashed instead of flickering, and the Friends page could slide sideways.']});
 CHANGELOG.unshift({v:'24.2',d:'Nov 28, 2026',t:'More bosses',items:['5 new bosses: Couch Behemoth, Skip-Day Specter, Salt Baron, Cheat Meal Chimera and Gravity Goliath. There are now 21 different bosses, so you meet a brand-new one every 2 levels all the way to level 41 before the Ascended versions start.','The All levels list marks every level that unlocks a boss with ⚔️ (tap and hold a level to see which boss).','Leveling up now tells you when a new boss is ready to fight.']});
 CHANGELOG.unshift({v:'24.1',d:'Nov 28, 2026',t:'Boss fight invite links',items:['Team boss fights: tap “🔗 Invite anyone with a link” in the lobby and send it anywhere (text, Instagram, Snapchat). Friends tap it, sign in, and land right in your fight.','Links keep working until the fight ends, so people can even jump in after it starts. Sending a new link turns off the old one.','You don’t need a group for team fights anymore. If you don’t have one, PlateScan makes a boss squad for you.']});
@@ -6222,8 +6235,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-usepot]');
 function lastActive(g){let d=g&&g.lastLogDay||'';const up=k=>{if(k&&k>d&&k<=ymd(Date.now()))d=k};
   for(const [k,v] of Object.entries(S.reps||{}))if(v>0)up(k);for(const v of Object.values((S.boss&&S.boss.wins)||{}))up(v);
   for(const [k,v] of Object.entries(S.water||{}))if(v>0)up(k);for(const w of S.weights||[])up(w.d||w.date);return d||null}
-// update notes stay in Settings → Help → Patch notes; no pop-up after an update
-maybeNews=function(){lsSet('platescan.seen',APP_VERSION)};
+// update notes stay in Settings → Help → Patch notes. The "What's new" pop-up only shows for versions listed in NEWS_POP
+// (the owner asks for it per update); every other update stays quiet.
+const NEWS_POP=['24.5'];
+// patch notes are added in many places in the file, so put them newest-first before showing them
+function clSort(){const n=v=>String(v).split('.').map(Number);CHANGELOG.sort((a,b)=>{const x=n(a.v),y=n(b.v);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}
+setTimeout(clSort,0);
+{const _sn=showNews;showNews=function(){clSort();_sn()}}{const _sc=showChangelog;showChangelog=function(){clSort();_sc()}}
+{const _mn=maybeNews;maybeNews=function(){if(NEWS_POP.includes(APP_VERSION))return _mn();lsSet('platescan.seen',APP_VERSION)}}
 
 // ================= v22.7: mythic hatch cutscene =================
 // plays on top of the normal hatch; the result card is ready underneath when it fades out. Tap to skip.

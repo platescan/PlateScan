@@ -2,6 +2,17 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v24.5: What's new pop-up for this update (Nov 29, 2026)
+- The "What's new" pop-up is back for this update only. It shows once after refreshing (existing users, not brand-new accounts) with a summary of v24.3 and v24.4: freeze-free fights, self-healing tracking, smoother app, better barcodes.
+- Fixed: Settings → Help → Patch notes listed old versions first (and opened v22.1). Notes are now sorted newest-first.
+- Pop-ups are opt-in per version: add the version to `NEWS_POP` in index.html. Versions not listed update quietly, as before.
+
+## v24.4: Boss fights don't freeze (Nov 29, 2026)
+- Removed the mid-fight switch to the lite pose model added in v24.3. Creating a second GPU landmarker during a fight could stall or break the first on iPhone. Now: if the median detection time over 60 frames is above 32 ms, `platescan.poseLite` is set and the lite model is used from the next fight.
+- Self-healing tracking: 8 detection errors in a row (e.g. WebGL context lost) pause the fight, close and rebuild the landmarker (up to 3 tries), reset the counter and resume. Timestamps sent to `detectForVideo` are always increasing.
+- Main-thread stalls over 0.7 s shift the boss attack timer, charge timer and duel clock by the stall. The camera watchdog ignores stalls where the fight loop itself wasn't running, so a busy phone no longer triggers a camera restart.
+- The rest of the frame loop runs in its own try/catch, so one bad frame can't stop counting.
+
 ## v24.3: Smoother, faster, fewer bugs (Nov 28, 2026)
 **Speed** (measured on a 4x slowed-down CPU)
 - Idle work on Today cut by about half; startup busy time 6.4 s → 2.9 s; 7 tab switches 5.3 s → 3.9 s; typing in food search 4.4 s → 2.0 s.
