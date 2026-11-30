@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="24.6">
+<meta name="ps-version" content="25.1">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -1062,6 +1062,97 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important}.spin{animation-iteration-count:infinite!important}}
 .nofx .spin{animation-iteration-count:infinite!important}
 @supports (overflow:clip){main{overflow-x:clip}}
+/* v25 goals */
+#sub-level.six button{font-size:12.5px;padding-left:2px;padding-right:2px;letter-spacing:-.01em}
+@media(max-width:360px){#sub-level.six button{font-size:11px}}
+.goalStrip{display:flex;gap:8px;margin:0 0 12px}
+.goalStrip button{position:relative;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;text-align:left;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.goalStrip .gsMain{flex:1;min-width:0}.goalStrip .gsMain>span:last-of-type{min-width:0}
+.goalStrip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goalStrip em{display:block;font-style:normal;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsIc{font-size:24px;flex:none}.gsW{flex:none;flex-direction:column;align-items:center!important;gap:0!important;min-width:72px;background:linear-gradient(150deg,#3a2a00,#a8730a)!important;color:#fff!important;border:0!important}
+.gsW span{font-size:11px;font-weight:800;opacity:.9}.gsW b{font-size:18px}
+.gsDot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff3d6e;box-shadow:0 0 0 0 #ff3d6e88;animation:gsPing 1.6s infinite}
+@keyframes gsPing{0%{box-shadow:0 0 0 0 #ff3d6e88}70%{box-shadow:0 0 0 8px #ff3d6e00}100%{box-shadow:0 0 0 0 #ff3d6e00}}
+.gPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.gOpt{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px!important;border-radius:16px!important;background:var(--bg)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;transition:transform .15s}
+.gOpt:active{transform:scale(.96)}.gOpt span{font-size:26px}.gOpt b{font-size:14px}.gOpt em{font-style:normal;font-size:12px;opacity:.7;line-height:1.3}
+.gSeg{margin:4px 0 10px}.gHead{display:flex;gap:10px;align-items:flex-start}.gIc{font-size:30px;line-height:1}
+.gPath{display:flex;align-items:center;gap:0;margin:16px 0 12px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none}.gPath::-webkit-scrollbar{display:none}
+.gNode{flex:none;width:38px;height:38px;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;position:relative;background:var(--bg)!important;color:var(--ink)!important;border:2px solid var(--line)!important;font-weight:800;box-shadow:none}
+.gNode em{position:absolute;top:100%;margin-top:2px;font-style:normal;font-size:10px;opacity:.6;left:50%;transform:translateX(-50%)}
+.gNode.now{border-color:var(--accent,#2a6849)!important;box-shadow:0 0 0 4px #2a684922;animation:gNow 2s ease-in-out infinite}
+@keyframes gNow{50%{box-shadow:0 0 0 7px #2a684911}}
+.gNode.done{background:linear-gradient(135deg,#2a6849,#5fd1b0)!important;color:#fff!important;border-color:transparent!important}
+.gNode.miss{opacity:.45}.gNode.claim{background:linear-gradient(135deg,#f2c230,#ff8a00)!important;border-color:transparent!important;animation:gBounce 1s ease-in-out infinite}
+@keyframes gBounce{50%{transform:translateY(-4px) scale(1.06)}}
+.gNode.fin{width:48px;height:48px;font-size:22px;border-color:#f2c230!important}
+.gLink{flex:1;min-width:10px;height:4px;border-radius:2px;background:var(--line)}.gLink.on{background:linear-gradient(90deg,#2a6849,#5fd1b0)}
+.gNow{background:var(--bg);border-radius:14px;padding:10px 12px;margin:14px 0 10px;font-size:14px}.gNow.win{background:linear-gradient(135deg,#fff3b0,#ffe0a3);color:#5a3a00;font-weight:700}
+.gRw{font-size:12px;opacity:.8;line-height:1.5;margin-bottom:8px}.gRw span{font-weight:800}.gRw .coin{width:13px;height:13px;vertical-align:-2px}
+.wqBar,.wkBar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 3px;position:relative}
+.wqBar i,.wkBar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2a6849,#5fd1b0);transition:width .6s var(--ease)}
+#wkBox{overflow:hidden}.wkTop{margin:-14px -14px 8px;padding:14px 14px 10px;background:radial-gradient(circle at 85% 0,#ffd76a44,transparent 55%),linear-gradient(160deg,#2a1c00,#6b4a0a);color:#fff}.wkTop .muted{color:#ffe9a8!important;opacity:.85}
+#wkBox .wkHead{display:flex;justify-content:space-between;gap:8px;color:#fff;margin:-2px 0 12px}#wkBox .wkHead .k{color:#ffd76a}#wkBox .wkHead h3{color:#fff;margin:2px 0 0}
+.wkTime{font-size:12px;font-weight:800;text-align:right;color:#ffe9a8;white-space:nowrap}.wkTime span{color:#ffb36b}
+.wkMeter{margin-bottom:6px}.wkBar{height:12px;overflow:visible;margin:10px 10px 6px 0}.wkBar i{background:linear-gradient(90deg,#f2c230,#ff8a00)}
+.wkTick{position:absolute;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25);font-size:13px}.wkTick b{line-height:1}
+.wkBar.sq{height:10px;margin:6px 0}.wkBar.sq i{background:linear-gradient(90deg,#ff512f,#dd2476,#7b2ff7)}
+.wq{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.wq:first-of-type{border-top:0}
+.wqIc{font-size:24px;width:30px;text-align:center;flex:none}.wqB{flex:1;min-width:0}.wqB b{font-size:14px}.wqB .wqBar i{background:linear-gradient(90deg,#f2c230,#ff8a00)}
+.wq.ok .wqB .wqBar i{background:linear-gradient(90deg,#2a6849,#5fd1b0)}.wq.cl{opacity:.6}
+.wqRw{font-size:13px;font-weight:800;white-space:nowrap;opacity:.75}.wqRw .coin{width:14px;height:14px;vertical-align:-2px}
+.wqDone{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2a6849;color:#fff;font-weight:900;flex:none}
+.wq.ok:not(.cl) [data-wqc]{animation:gBounce 1.2s ease-in-out infinite;background:linear-gradient(135deg,#f2c230,#ff8a00);color:#3a2400}
+.wkChests{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wkCh{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:12px 8px!important;border-radius:18px!important;background:linear-gradient(160deg,#3b2a12,#6b4a1a)!important;color:#fff!important;position:relative;overflow:hidden;text-align:center;border:0}
+.wkCh.leg{background:linear-gradient(160deg,#2a0b3d,#6b2a8a 60%,#a8730a)!important}
+.wkCh .chIc{font-size:34px;filter:grayscale(.7) brightness(.8);transition:transform .2s}.wkCh b{font-size:14px}.wkCh em{font-style:normal;font-size:12px;font-weight:800;color:#ffd76a}.wkCh .muted{color:#fff!important;opacity:.7;font-size:11px}
+.wkCh.ready .chIc{filter:none;animation:chWig 1.1s ease-in-out infinite}.wkCh.ready::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#ffd76a55,transparent 30%);animation:spin 3s linear infinite}
+.wkCh>*{position:relative}.wkCh.got{opacity:.55}.wkCh.got .chIc{filter:none}
+@keyframes chWig{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(10deg) scale(1.1)}60%{transform:rotate(-6deg)}}
+.wkBn{display:block;width:100%;margin-top:6px;border-radius:10px;padding:8px 4px;font-size:11px;box-shadow:inset 0 0 0 1px #ffffff44}.wkBn b{font-size:11px;text-shadow:0 1px 3px #000a}
+#sqBox select{max-width:44%}.sqTot{font-size:14px;margin-top:8px}.sqTot b{font-size:22px}
+.sqList{margin:8px 0}.sqM{display:grid;grid-template-columns:minmax(0,90px) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 0}.sqM span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sqM.me{font-weight:800}
+.sqB{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.sqB i{display:block;height:100%;background:linear-gradient(90deg,#ff512f,#dd2476)}
+.pill.opt{font-size:10px;padding:2px 7px;border-radius:9px;background:var(--line);vertical-align:1px;letter-spacing:0;text-transform:none}
+.tGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.tTile{display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:10px 4px!important;border-radius:16px!important;background:var(--bg)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;text-align:center}
+.tTile .tIc{font-size:24px}.tTile b{font-size:13px}.tTile em{font-style:normal;font-size:10.5px;opacity:.65;line-height:1.2}.tTile .tV{font-size:20px;font-weight:900;margin-top:4px}
+.tTile.did{border-color:#2a6849!important}
+.tHist{display:grid;gap:6px;margin-top:4px}.tRow{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:end;font-size:12px}.tBars{display:flex;gap:4px;align-items:flex-end;height:34px}.tBars i{flex:1;background:linear-gradient(0deg,#2a6849,#5fd1b0);border-radius:3px 3px 0 0;min-height:3px}
+.tNote{background:linear-gradient(135deg,#1d4a37,#2a6849);color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px;display:grid;gap:2px}.tNote span{font-size:13px;opacity:.85}
+.tRes{text-align:center;background:var(--bg);border-radius:16px;padding:12px;margin:8px 0}.tRes .tBig{font-size:44px;font-weight:900;line-height:1.1}
+.tRes.pr{background:linear-gradient(135deg,#fff3b0,#ffd76a);color:#4a2f00;animation:tPop .6s var(--ease)}
+@keyframes tPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+/* reward reveal */
+.rvOv{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(6,10,20,.78);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;overflow:hidden}
+.rvOv.on{opacity:1;visibility:visible}
+.rvRays{position:absolute;left:50%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,#ffd76a26 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 18s linear infinite}
+.rvOv.t-leg .rvRays{background:repeating-conic-gradient(from 0deg,#ffd70044 0 8deg,#c063ff22 8deg 12deg,transparent 12deg 20deg)}
+.rvBox{position:relative;width:min(360px,100%);background:var(--card);color:var(--ink);border-radius:26px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:scale(.6) translateY(30px);opacity:0}
+.rvOv.on .rvBox{animation:rvIn .6s cubic-bezier(.2,1.6,.4,1) .1s forwards}
+@keyframes rvIn{to{transform:none;opacity:1}}
+.rvOv.t-leg .rvBox{background:linear-gradient(170deg,#2a0b3d,#5b2a86 55%,#a8730a);color:#fff;box-shadow:0 0 0 2px #ffd76a,0 0 50px #ffd76a66,0 20px 60px rgba(0,0,0,.5)}
+.rvIc{font-size:64px;line-height:1;margin-top:-56px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.rvOv.on .rvIc{animation:rvBob 1.8s ease-in-out .7s infinite,rvPop .7s cubic-bezier(.2,1.8,.4,1) .2s both}
+@keyframes rvPop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}@keyframes rvBob{50%{transform:translateY(-6px) rotate(3deg)}}
+.rvK{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-top:6px}
+.rvBox h2{margin:2px 0 4px;font-size:28px;letter-spacing:-.02em}.rvOv.t-leg .rvBox h2{background:linear-gradient(90deg,#fff3b0,#ffd700,#fff3b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rvBox p{margin:0 0 8px;opacity:.8;font-size:14px}
+.rvItems{display:grid;gap:7px;margin:12px 0 14px}
+.rvIt{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(127,127,127,.12);border-radius:14px;padding:8px 10px;opacity:0;transform:translateY(14px) scale(.9)}
+.rvOv.on .rvIt{animation:rvItIn .45s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:calc(.75s + var(--i)*.17s)}
+@keyframes rvItIn{to{opacity:1;transform:none}}
+.rvIt b{font-size:15px}.rvIt em{font-style:normal;font-size:11px;opacity:.7;margin-left:auto;text-align:right}
+.rvI{width:34px;height:34px;display:grid;place-items:center;font-size:24px;flex:none}.rvI .coin{width:28px;height:28px}.rvI .potion{width:26px;height:30px}
+.rvV{width:54px;height:30px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px #fff6,0 0 12px #ffd76a88}
+.rvXp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#5aa8ff,#7a3cff);color:#fff;font-size:11px;font-weight:900}
+/* exclusive frames */
+.fr-pathfinder::after{border:3px dashed #16a085;box-shadow:0 0 0 2px #f4d03f,0 0 10px #16a08599;animation:spin 14s linear infinite}
+.fr-crusher::after{border:3px solid transparent;background:conic-gradient(#ff3d6e,#ffb000,#3df5c8,#4b7bff,#c063ff,#ff3d6e) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite;filter:drop-shadow(0 0 5px #ffb000)}
+.fr-record::after{border:3px solid #00e0ff;box-shadow:0 0 0 2px #001f54,0 0 12px #00e0ff;animation:frPulse 1.6s ease-in-out infinite}
+@keyframes frPulse{50%{box-shadow:0 0 0 2px #001f54,0 0 20px #00e0ff,0 0 4px #fff}}
+.fr-royal::after{border:3px solid #ffd700;box-shadow:0 0 0 2px #6b2a8a,0 0 0 4px #ffd700,0 0 14px #ffd700aa}
 </style>
 </head>
 <body>
@@ -1080,6 +1171,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
 
 <!-- TODAY -->
 <section id="v-today" class="on">
+  <div class="goalStrip" id="goalStrip"></div>
   <div class="card" id="ringCard" style="position:relative;background:linear-gradient(150deg,var(--tGreen),var(--card) 60%)"><button class="dtype" id="dtype" style="display:none"></button>
     <div class="ringwrap">
       <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="11"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8a5e"/><stop offset="1" stop-color="#7fd6a4"/></linearGradient><linearGradient id="rgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5432d"/><stop offset="1" stop-color="#ff8a66"/></linearGradient></defs><circle id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 264"/></svg>
@@ -1177,7 +1269,11 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
   <div class="wallet card"><div class="gold"><svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#a8730a" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff3b0" stroke-width="1.4"/><path d="M12 8.2v7.6M9.6 10.2h4.2a1.6 1.6 0 0 1 0 3.2h-3.6" stroke="#a8730a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><b id="goldN">0</b><span class="muted sm">gold</span></div><div class="pot" id="potState"></div><div class="heartW" id="heartW"></div>
     <button class="chestBtn" id="chestBtn"><svg viewBox="0 0 48 40"><rect x="5" y="18" width="38" height="20" rx="3" fill="#a8641f" stroke="#5a3210" stroke-width="2"/><rect x="5" y="24" width="38" height="3.5" fill="#f2c230"/><g class="lid"><path d="M5 18v-4a8 8 0 0 1 8-8h22a8 8 0 0 1 8 8v4z" fill="#c47a2c" stroke="#5a3210" stroke-width="2"/></g><rect x="21" y="21" width="6" height="8" rx="1.5" fill="#f2c230" stroke="#a8730a"/></svg><span id="chestLbl">Daily chest</span></button></div>
   <details class="card lvAll" id="lvAll"><summary><span>All levels and ranks</span><span class="muted sm" id="lvAllSub"></span></summary><div id="lvAllBody"></div></details>
-  <div class="seg subseg" id="sub-level" data-view="level"><button data-sv="quests" class="on">Quests</button><button data-sv="bosses">Bosses</button><button data-sv="badges">Badges</button><button data-sv="shop">Shop</button></div>
+  <div class="seg subseg six" id="sub-level" data-view="level"><button data-sv="quests" class="on">Quests</button><button data-sv="goals">Goals</button><button data-sv="weekly">Weekly</button><button data-sv="bosses">Bosses</button><button data-sv="badges">Badges</button><button data-sv="shop">Shop</button></div>
+  <div class="card" id="goalBox" data-sp="goals"></div>
+  <div class="card" id="testBox" data-sp="goals"></div>
+  <div class="card" id="wkBox" data-sp="weekly"></div>
+  <div class="card" id="sqBox" data-sp="weekly"></div>
   <div class="card evCard" id="evCard" data-sp="bosses"></div>
   <div class="card" data-sp="bosses"><div class="row between"><h3 style="margin:0">Boss stages</h3><button class="small ghost" id="dummyBtn">Quick workout</button></div>
     <div class="stageMap" id="stageMap"></div>
@@ -1195,7 +1291,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
   <div class="card" data-sp="badges"><div class="row between"><h3>Achievements</h3><span class="muted sm" id="achCount"></span></div><div class="ach" id="ach"></div></div>
   <div id="rankRoad" hidden></div>
   <details class="card" data-sp="quests"><summary>How XP, bosses and gold work</summary><p class="sm" style="margin:6px 0 0">Every meal logged earns 10 XP (up to 5 a day), plus 5 more when you scan it. Hitting protein is 25, landing within 10% of your calorie target (2+ meals) is 25, a weigh-in is 10, your water goal is 10, and back-to-back days add 2 XP per streak day (up to 20).</p>
-  <p class="sm">A new boss stage opens every 2 levels once you’ve beaten the one before. Damage them with squats, push-ups (×1.5 damage) or pull-ups (×3). Your camera checks each rep, and only full-range reps count. A perfect rep is a critical hit. If you stop repping for too long, the boss attacks and you lose a heart. Each new boss has 12% more HP.</p>
+  <p class="sm">A new boss stage opens every level once you’ve beaten the one before. Damage them with squats, push-ups (×1.5 damage) or pull-ups (×3). Your camera checks each rep, and only full-range reps count. A perfect rep is a critical hit. If you stop repping for too long, the boss attacks and you lose a heart. Each new boss has 12% more HP.</p>
   <p class="sm" style="margin-bottom:0">Bosses drop XP and gold. Harder difficulty pays more (up to ×3.5). Replays pay 40%, once per boss per day. Gold also comes from your daily chest and quick workouts. Spend it on XP potions, shields, gloves and streak freezes.</p></details>
 </section>
 
@@ -3317,7 +3413,7 @@ const DIFF={easy:{n:'Easy',dmg:10,mult:1,atk:30,hpx:1},normal:{n:'Normal',dmg:9.
 let GCFG={hp:1,d:{easy:1,normal:1,hard:1,legend:1},mb:1};
 const gHP=diff=>Math.max(.2,Math.min(5,(+GCFG.hp||1)*(+((GCFG.d||{})[diff])||1)));
 const hpFor=(b,diff)=>Math.round(b.hp*((DIFF[diff]||DIFF.normal).hpx)*gHP(diff));
-const stageReq=s=>1+(s-1)*2;
+const stageReq=s=>s; // v25: a new boss every level
 function stageState(s,L){const B=S.boss||bossBlank();if(s<=B.beat)return 'beat';if(s===B.beat+1)return L>=stageReq(s)?'open':'lvl';return 'lock'}
 const REPLAY_CAP=5,RC_RESET=3600000,REPLAY_M=[.4,.3,.25,.2,.15],REPLAY_G=[.5,.5,.5,.5,.5]; // v23: every rewarded replay pays half gold, so a higher boss always pays more than a lower one
 function rewardFor(s,diff){const B=S.boss||bossBlank(),today=ymd(Date.now()),d=DIFF[diff];if(s==='event'||s==='ev'){const k=eventBoss().key;if((S.evWins||{})[k])return {xp:0,gold:0,note:'You already earned this month’s event badge. Practice round.'};return {xp:Math.round(240*d.mult*potionMult(today)*rwm('event')),gold:Math.round(300*d.mult*rwm('event')),note:'Plus an exclusive event badge'}}let xp=(75+30*s)*d.mult*rwm('bossXp'),gold=(40+25*s)*d.mult*rwm('bossGold'),note='',resetAt=0;
@@ -3741,7 +3837,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='24.6'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.1'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4099,7 +4195,7 @@ function maybeLogin(){if(mode==='cloud'&&!cloudOK){if(loginTries++<8)setTimeout(
   if(document.querySelector('.sheet.on')||$('tour').classList.contains('on')||$('lvup').classList.contains('on')){if(loginTries++<8)setTimeout(maybeLogin,2500);return}openLogin()}
 
 // ================= sub-tabs keep busy pages short =================
-const SUBS={level:[['quests','Quests'],['bosses','Bosses'],['badges','Badges'],['shop','Shop']],friends:[['people','Friends'],['challenge','Challenge'],['duels','Duels'],['groups','Groups']]};
+const SUBS={level:[['quests','Quests'],['goals','Goals'],['weekly','Weekly'],['bosses','Bosses'],['badges','Badges'],['shop','Shop']],friends:[['people','Friends'],['challenge','Challenge'],['duels','Duels'],['groups','Groups']]};
 // v23: each time the app opens, Quest and Friends start on their main slide (Quests, Friends); within a visit your last slide is kept
 const subOf=v=>sessionStorage.getItem('platescan.sub.'+v)||SUBS[v][0][0];
 function applySub(v){if(!SUBS[v])return;const cur=subOf(v),bar=$('sub-'+v);if(!bar)return;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sv===cur));segInd(bar);
@@ -4605,7 +4701,7 @@ function renderHeroSheet0(){const c=myAvCfg(),b=myBuild();$('hsTabs').querySelec
     $('hsBody').innerHTML=`<label class="f"><span>Motto (friends see this)</span><input id="pfMotto" maxlength="60" value="${esc(P.motto||'')}" placeholder="No days off"></label>
     <label class="f"><span>Title</span><select id="pfTitle"><option value="">Rank title (automatic)</option>${titles.map(t=>`<option ${t===P.title?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
     <label class="f"><span>Favorite exercise</span><select id="pfFav"><option value="">None</option>${Object.entries(EX).map(([k,v])=>`<option value="${k}" ${k===P.fav?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
-    <div class="lbl">Profile banner</div><div class="hGrid">${Object.entries(BANNERS).map(([k,bn])=>tile('bn:'+k,bn.n,bn.g,(P.banner||'forest')===k,`<span class="bnSw" style="background:${bn.c}"></span>`)).join('')}</div>${shareHTML()}`}}
+    <div class="lbl">Profile banner</div><div class="hGrid">${Object.entries(BANNERS).filter(([k,bn])=>!bn.wk||owns('bn:'+k)).map(([k,bn])=>tile('bn:'+k,bn.n,bn.g,(P.banner||'forest')===k,`<span class="bnSw" style="background:${bn.c}"></span>`)).join('')}</div>${shareHTML()}`}}
 const BANNERS={forest:{n:'Forest',g:0,c:'linear-gradient(135deg,#1d4a37,#2a6849)'},ocean:{n:'Ocean',g:300,c:'linear-gradient(135deg,#0b4f7a,#1b7bb5)'},ember:{n:'Ember',g:600,c:'linear-gradient(135deg,#a8321f,#f2b51f)'},royal:{n:'Royal',g:1500,c:'linear-gradient(135deg,#4b1fa8,#c063ff)'},gold:{n:'24k Gold',g:5000,c:'linear-gradient(135deg,#a8730a,#ffe58a,#a8730a)'},aurora:{n:'Aurora',g:9000,c:'linear-gradient(135deg,#0f2b4a,#3df5c8,#c063ff)'}};
 function heroGrid(c){const pv=o=>`<span class="hmini">${heroSVG(Object.assign({},c,o),myBuild())}</span>`;
   if(hcat==='look')return `<div class="lbl" style="grid-column:1/-1">Skin</div>${SKINS_H.map((s,i)=>tile('',`Tone ${i+1}`,0,c.skin===i,`<span class="sw" style="background:${s}"></span>`).replace('data-hbuy=""',`data-hset="skin:${i}"`)).join('')}
@@ -4662,11 +4758,13 @@ const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanne
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
  ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
  ['Charge attacks','Every boss (not the training dummy or duels) charges up a big hit on a timer, even if you keep repping: every 60 seconds on Easy, 45 on Normal, 35 on Hard and 28 on Legend. When it glows and the ⚡ bar shows, do 3 quick reps within 6 seconds (or keep holding a plank or wall sit) to block it. If you don’t, you take a hit.'],
- ['Stage bosses','Unlock a new boss every 2 levels. Harder difficulties have more HP and less damage per rep, but pay much more. Winning on each difficulty earns its own badge line.'],
+ ['Stage bosses','Unlock a new boss every level. Harder difficulties have more HP and less damage per rep, but pay much more. Winning on each difficulty earns its own badge line.'],
  ['Workouts and the camera','Each move has an animated demo on the fight screen showing the movement and where the phone goes. Your phone must see your whole body from the side or the front (each move tells you which). Prop it 6 to 8 feet (about 2 m) away in good light. Each move has “How to do it” steps. Only full, controlled reps count.'],
  ['Your avatar','Customize skin, hair, outfit, gear and background. Fancy items cost gold, and the most expensive ones shimmer. Your avatar gets more muscular as you log reps and leaner as you move toward your weight goal.'],
  ['Your pet','Adopt a pet. It’s happy when you log meals, hit protein, drink water, finish quests and work out, and sad when you don’t. Treats, toys and a cozy bed keep its good mood going.'],
  ['Friends','Add friends by link, by friend code (bell icon) or from People you may know. Requests, duel challenges and party invites all land in your notification box; push notifications are optional. Keep workout streaks going, duel for gold and nudge each other.'],
+ ['Goals','Quest → Goals: pick one personal goal (get stronger, work out more, eat more protein or reach a weight) and get a 6 or 8 week path. Clear the weekly checkpoint to claim 150 gold and 250 XP. Finish the goal for 1,000 gold and the Goal Crusher banner and frame, which you can’t buy. The monthly fitness test is optional: try push-ups and squats for 1 minute, and a plank for as long as you can. Beat your best for a record bonus.'],
+ ['Weekly quests','Quest → Weekly has 5 big quests that reset every Monday. Each pays 80 gold and 120 XP. Finish 3 to open the Weekly chest, and all 5 to open the Legendary chest with this week’s exclusive banner. In a group, your squad shares a rep goal for a Squad chest.'],
  ['Gold','Earn gold from bosses, daily rewards, workouts and streak milestones. Spend it on potions, hearts, hero items, pet treats and app themes. The best items take a while to earn on purpose.']];
 function showGuide(){$('guideBody').innerHTML=GUIDE.map(([t,b],i)=>`<details class="cl"${i===0?' open':''}><summary><b>${esc(t)}</b></summary><p class="sm" style="margin:6px 0 0">${esc(b)}</p></details>`).join('');openSheet('guideSheet')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-guide]'))showGuide()});
@@ -5155,7 +5253,7 @@ function BGX2(k,id){
 GUIDE.unshift(['Pets and eggs','Menu → Pets → Eggs. Hatch Basic, Gym or Golden eggs to collect 36 pets across Common, Rare, Epic, Legendary and one Mythic: the Celestial Swole Dragon, which only hatches from Golden Eggs (2%). Gym-themed pets include the Kettlebell Kraken, Barbell Bear, Cardio Cheetah, Yoga Yeti, Protein Shake Slime, Spin-Class Unicorn, Gym Gorilla, Deadlift Bulldog, Protein Phoenix, Gainz Griffin and Titan Tiger. Earn free eggs with reps, boss wins, streaks and the monthly boss. Duplicates add stars and give gold back. Dress your pet in Gear and pick its Habitat.']);
 CHANGELOG.unshift({v:'19',d:'Nov 23, 2026',t:'Pet eggs and 36 pets',items:['Pet eggs! Hatch Basic, Gym and Golden eggs in the new Pets tab (side menu), with a hatching animation and odds shown on every egg.','36 pets in 5 rarities, including 11 gym-themed originals like the Kettlebell Kraken, Barbell Bear, Protein Shake Slime, Gym Gorilla and Protein Phoenix.','The rarest pet: the Mythic Celestial Swole Dragon, 2% from Golden Eggs only.','Free eggs: a Basic Egg every 1,000 reps, a Gym Egg every 5 bosses and every 7-day streak, and a Golden Egg for beating the monthly boss. Everyone starts with one free Basic Egg.','Duplicates raise a pet’s stars (up to ★5) and give 20% of the egg’s gold back. Lucky streak protection guarantees better pets after enough misses.','Collection book with silhouettes of pets you haven’t found yet.','Pet gear (bandana, sweatband, shades, cap, gold chain, medal, cape, tiny crown, halo) and 9 pet habitats from Sunny park to Mount Olympus.','More to work for: Neon tracksuit, Beastmaster armor, a Shoulder dragon, 5 new hero backgrounds (Neon gym, Volcano forge, Aurora peaks, Beast sanctuary, Hall of Fame), new banners and collector titles.','Fixed: your hero, pet, hearts, monthly boss, profile and sharing choices now save to your account, so they stay after you reload or switch devices.']});
 
-const XK=['av','hearts','mb','noSug','pet','prof','share','tag','pets','eggs','eggClaim','pity','refN','cb','cbSeen','liveOn','blocks','gym','gymOwned','questN','xpLock','fsm','seenK','fl','fd','firsts','petGift'];
+const XK=['goal','tests','pr','gstat','wq','squad','av','hearts','mb','noSug','pet','prof','share','tag','pets','eggs','eggClaim','pity','refN','cb','cbSeen','liveOn','blocks','gym','gymOwned','questN','xpLock','fsm','seenK','fl','fd','firsts','petGift'];
 function xkSave(){const o={};for(const k of XK)o[k]=S[k]===undefined?null:JSON.parse(JSON.stringify(S[k]));return o}
 function xkLoad(d){for(const k of XK)if(d[k]!=null)S[k]=d[k]}
 
@@ -5609,6 +5707,8 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.1',d:'Nov 29, 2026',t:'The goals update is here',items:['🎯 Set a personal goal in Quest → Goals and follow a 6 or 8 week path. Every weekly checkpoint pays gold and XP, and finishing unlocks a banner and frame you can’t buy.','⭐ Quest → Weekly has 5 big quests every week, a Weekly chest and a Legendary chest with a new exclusive banner each week.','🤝 Team up in a group for a shared squad rep goal and a Squad chest.','📈 Try the optional monthly fitness test and beat your records.','⚔️ A new boss now unlocks every level.']});
+CHANGELOG.unshift({v:'25.0',d:'Nov 29, 2026',t:'Goals, weekly quests and a boss every level',items:['Personal goals (Quest → Goals): choose get stronger, work out more, eat more protein or reach a weight, and follow a 6 or 8 week path. Each weekly checkpoint pays 150 gold and 250 XP. Finishing the goal pays 1,000 gold and unlocks the Goal Crusher banner and frame. Clear 4 checkpoints for the Pathfinder frame.','Weekly quests now have their own tab with 5 big quests (80 gold and 120 XP each), a Weekly chest at 3 and a Legendary chest at 5. The Legendary chest includes a shield, power gloves and a new exclusive banner each week that you can’t get anywhere else.','Squad goal: in a group, your squad shares one weekly rep goal. Hit it together and everyone opens a Squad chest.','Optional monthly fitness test: max push-ups and squats in 1 minute, plus a plank hold. Your first try each month pays a bonus, beating your best pays a record bonus, and you can see the last 6 months side by side.','New exclusive rewards: 12 banners and 4 animated frames earned only from goals, tests, squads and weekly chests.','New reward screen with light rays, confetti and a fanfare when you open a chest or clear a goal.','A new boss now unlocks every level instead of every 2 levels.','Your goal and weekly progress show at the top of Today.']});
 CHANGELOG.unshift({v:'24.6',d:'Nov 29, 2026',t:'No more talking during fights',items:['Removed the voice coach and spoken rep numbers. On iPhone, the app froze for a moment every time it talked, which stalled the camera and the rep counter. Reps still play the hit sound, and all tips still show on screen.']});
 CHANGELOG.unshift({v:'24.5',d:'Nov 29, 2026',t:'Smoother, freeze-free boss fights',items:['Boss fights don’t freeze anymore. The app no longer switches body trackers in the middle of a fight, which could freeze iPhones.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t lose a heart for a freeze.','Smoother everywhere: the camera view stays steady, reps count instantly, and the app uses less battery while it’s open.','Barcode scanning finds more products and never gets stuck on “Looking up…”.','Lots of small fixes. See Settings → Help → Patch notes for everything.','Fixed: Patch notes now list the newest update first.']});
 CHANGELOG.unshift({v:'24.4',d:'Nov 29, 2026',t:'Boss fights don’t freeze',items:['Fixed boss fights freezing. The app no longer switches body trackers in the middle of a fight (that could freeze iPhones). Slower phones get the fast tracker from the next fight instead.','If body tracking ever breaks mid-fight, it restarts by itself in a second or two and your fight keeps going.','If your phone hiccups for a moment, the boss waits too, so you don’t get hit for a freeze. A short hiccup no longer restarts the camera.']});
@@ -5844,6 +5944,222 @@ function gaFlow(o){const manual=!!(o&&o.manual),st=needGetApp(),and=/Android/i.t
       go:()=>{done();if(iosWeb){openSettings('remind');setTimeout(()=>{const c=$('calCard');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},400)}else if(mode!=='cloud')showAuth('signup');else{const sw=$('remOn');sw.checked=true;sw.dispatchEvent(new Event('change',{bubbles:true}))}},skip:()=>{snooze('notif');done()}})};
   next()}
 openGetApp=gaFlow;
+
+// ================= v25: goal-driven PlateScan =================
+// Personal goal paths, big weekly quests, an optional monthly fitness test with personal records, squad goals,
+// and exclusive banners and frames you can only earn from goals.
+const GKEYS=['cp','goals','pr','sq','wkL'];
+Object.assign(REQ_T,{cp:n=>`🎯 Clear ${n} goal checkpoint${n===1?'':'s'}`,goals:n=>`🏆 Finish ${n} goal path${n===1?'':'s'}`,pr:n=>`📈 Set ${n} personal record${n===1?'':'s'}`,sq:n=>`🤝 Win ${n} squad goal${n===1?'':'s'}`,wkL:n=>`👑 Earn ${n} legendary weekly chest${n===1?'':'s'}`});
+{const _rh2=reqHave;reqHave=function(r){return GKEYS.includes(r[0])?(gstat()[r[0]]||0):_rh2(r)}}
+function gstat(){if(!S.gstat||typeof S.gstat!=='object')S.gstat={};for(const k of GKEYS)if(typeof S.gstat[k]!=='number')S.gstat[k]=0;return S.gstat}
+// weekly legendary banners (one per week, rotating) and goal banners (unlock by doing the thing)
+const WK_BN=['wkComet','wkSakura','wkStorm','wkLava','wkFrost','wkJungle'];
+Object.assign(BANNERS,{
+  wkComet:{n:'Comet Night',g:0,wk:1,c:'radial-gradient(circle at 82% 22%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 24% 64%,#ffffffaa 0 1.2px,transparent 2px),radial-gradient(circle at 60% 40%,#ffffff88 0 1px,transparent 2px),linear-gradient(135deg,#0b1030,#2b2a7a 55%,#ff7a59)'},
+  wkSakura:{n:'Sakura',g:0,wk:1,c:'radial-gradient(circle at 16% 30%,#fff0f5 0 5px,transparent 6px),radial-gradient(circle at 72% 64%,#ffd6e6 0 4px,transparent 5px),radial-gradient(circle at 46% 20%,#ffe3ee 0 3px,transparent 4px),linear-gradient(135deg,#ff8fbf,#ffd3e4 55%,#b95c8c)'},
+  wkStorm:{n:'Thunderstorm',g:0,wk:1,c:'linear-gradient(118deg,transparent 0 46%,#e9f2ff 46.5% 47.5%,transparent 48%),linear-gradient(160deg,#141e30,#2c3e58 55%,#0b1018)'},
+  wkLava:{n:'Molten Core',g:0,wk:1,c:'radial-gradient(circle at 28% 85%,#ffcf4d 0 8%,transparent 32%),radial-gradient(circle at 80% 70%,#ff6a00aa 0 10%,transparent 35%),linear-gradient(135deg,#2a0700,#a3200a 50%,#ff8a00)'},
+  wkFrost:{n:'Frostbite',g:0,wk:1,c:'radial-gradient(circle at 78% 30%,#ffffffcc 0 2px,transparent 3px),radial-gradient(circle at 30% 70%,#ffffffaa 0 1.5px,transparent 2.5px),linear-gradient(135deg,#eaf8ff,#8fd3fe 45%,#2f6fb0)'},
+  wkJungle:{n:'Deep Jungle',g:0,wk:1,c:'radial-gradient(circle at 78% 22%,#c4ff8a66 0 18%,transparent 42%),linear-gradient(135deg,#06301a,#167a3a 55%,#8fd14f)'},
+  trail:{n:'Trailblazer',g:0,req:['cp',3],c:'linear-gradient(135deg,#0f3b2e,#16a085 50%,#f4d03f)'},
+  crusher:{n:'Goal Crusher',g:0,req:['goals',1],c:'conic-gradient(from 200deg at 30% 120%,#ff3d6e,#ffb000,#3df5c8,#4b7bff,#c063ff,#ff3d6e)'},
+  legendG:{n:'Living Legend',g:0,req:['goals',3],c:'radial-gradient(circle at 80% 20%,#ffe58acc 0 6%,transparent 30%),linear-gradient(135deg,#1a0b2e,#5b2a86 45%,#ffd700)'},
+  record:{n:'Record Breaker',g:0,req:['pr',3],c:'linear-gradient(115deg,transparent 0 58%,#00e0ff55 58% 62%,transparent 62%),linear-gradient(135deg,#001f54,#0353a4 55%,#00e0ff)'},
+  squadB:{n:'Squad Goals',g:0,req:['sq',2],c:'linear-gradient(135deg,#ff512f,#dd2476 50%,#7b2ff7)'},
+  wkLegend:{n:'Weekly Legend',g:0,req:['wkL',4],c:'linear-gradient(135deg,#2c1a00,#a8730a 35%,#ffe58a 50%,#a8730a 65%,#2c1a00)'}});
+Object.assign(FRAMES,{pathfinder:{n:'Pathfinder',g:0,ex:1},crusher:{n:'Goal Crusher',g:0,ex:1},record:{n:'Record Breaker',g:0,ex:1},royal:{n:'Weekly Royalty',g:0,ex:1}});
+const grantKey=k=>{if(owns(k))return false;S.owned=[...new Set([...(S.owned||[]),k])];return true};
+function grant(g,xp,src){if(g)S.gold=(S.gold||0)+g;if(xp)S.bonus=(S.bonus||[]).concat([{d:ymd(Date.now()),xp:Math.round(xp*potionMult(ymd(Date.now()))),src}])}
+const ICO={gold:COIN,xp:'<span class="rvXp">XP</span>'};
+
+// ---------- the reward reveal (chest bursts open, items fly in) ----------
+SFX.fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.24,{gain:.07,type:'triangle'}));tone(1047,.46,.6,{gain:.06,f2:1568,type:'triangle'})};
+SFX.unlock=()=>{tone(880,0,.12,{gain:.06});tone(1320,.09,.18,{gain:.06});tone(1760,.2,.3,{gain:.05,f2:2200})};
+function reveal(o){let el=$('rvOv');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="rvOv" class="rvOv" role="dialog" aria-label="Rewards"></div>');el=$('rvOv')}
+  el.className='rvOv'+(o.tier?' t-'+o.tier:'');
+  el.innerHTML=`<div class="rvRays"></div><div class="rvBox"><div class="rvIc">${o.ic||'🎁'}</div><div class="rvK">${esc(o.k||'Reward')}</div><h2>${esc(o.t)}</h2>${o.s?`<p>${esc(o.s)}</p>`:''}
+   <div class="rvItems">${o.items.map((x,i)=>`<div class="rvIt" style="--i:${i}">${x.v?`<span class="rvV" style="background:${x.v}"></span>`:`<span class="rvI">${x.i}</span>`}<b>${esc(x.t)}</b>${x.d?`<em>${esc(x.d)}</em>`:''}</div>`).join('')}</div>
+   <button class="wide" id="rvOk">Collect</button></div>`;
+  requestAnimationFrame(()=>el.classList.add('on'));sfx('chest');setTimeout(()=>sfx('fanfare'),420);
+  setTimeout(()=>{confettiBurst();burst(innerWidth/2,innerHeight*.36,{n:o.tier==='leg'?90:60,speed:8,shape:'star',colors:o.tier==='leg'?['#ffd700','#fff3b0','#ff8a00','#fff']:['#f2c230','#ffe58a','#fff','#7fd6a4']})},380);
+  o.items.forEach((x,i)=>setTimeout(()=>sfx(x.v||x.f?'unlock':'coin'),780+i*170));if(navigator.vibrate)navigator.vibrate([30,60,30])}
+document.addEventListener('click',e=>{if(e.target.closest('#rvOk')){const el=$('rvOv');el.classList.remove('on');sfx('pop');setTimeout(()=>{el.innerHTML=''},350);render()}});
+
+// ---------- weeks ----------
+const wkDays=wk=>{const a=[],t0=new Date(wk+'T12:00:00');for(let i=0;i<7;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);a.push(ymd(d))}return a};
+const wkAdd=(wk,n)=>{const d=new Date(wk+'T12:00:00');d.setDate(d.getDate()+7*n);return ymd(d)};
+const wkIdx=wk=>Math.round(new Date(wk+'T12:00:00').getTime()/6048e5);
+function wkStats(wk){const today=ymd(Date.now()),days=byDay(),g=game(),wg=+S.profile.waterGoal||8;let wd=0,reps=0,meal=0,prot=0,water=0,weigh=0;
+  const ds=wkDays(wk).filter(d=>d<=today),set=new Set(ds);
+  for(const d of ds){const r=(S.reps||{})[d]||0;reps+=r;if(r>=10)wd++;const s=days[d],tt=g.t?dayT(g.t,d):null;if(s&&s.n>=2)meal++;if(s&&tt&&s.p>=tt.pro*.9)prot++;if(((S.water||{})[d]||0)>=wg)water++}
+  for(const w of S.weights||[])if(set.has(w.d||w.date))weigh++;
+  return {wd,reps,meal,prot,water,weigh,wins:(wqS().wins||{})[wk]||0,hasT:!!g.t}}
+
+// ---------- weekly quests ----------
+function wqS(){const wk=weekKey(Date.now());if(!S.wq||typeof S.wq!=='object')S.wq={};const q=S.wq;for(const [k,v] of [['wk',''],['c',[]],['ch',0],['wins',{}],['sq',{}],['hist',{}]])if(q[k]==null)q[k]=v;if(q.wk!==wk){q.wk=wk;q.c=[];q.ch=0}return q}
+function wqList(){const st=wkStats(weekKey(Date.now()));return [
+  {k:'wd',ic:'💪',n:'Work out on 4 days',d:'10+ good reps in a day counts',have:st.wd,goal:4},
+  {k:'reps',ic:'🔥',n:'Do 600 good reps',d:'Boss fights, workouts and tests all count',have:st.reps,goal:600},
+  {k:'wins',ic:'🐲',n:'Beat 3 bosses',d:'Any boss, any difficulty',have:st.wins,goal:3},
+  {k:'meal',ic:'🍽️',n:'Log 2+ meals on 5 days',d:'Breakfast, lunch, dinner, snacks',have:st.meal,goal:5},
+  st.hasT?{k:'prot',ic:'🥩',n:'Hit your protein on 4 days',d:'Within 10% of your target',have:st.prot,goal:4}:{k:'water',ic:'💧',n:'Hit your water goal on 4 days',d:'Glasses on Today',have:st.water,goal:4}]}
+const WQ_R={g:80,xp:120},WQ_C3={g:300,xp:400},WQ_C5={g:700,xp:800};
+const wkBanner=()=>WK_BN[((wkIdx(weekKey(Date.now()))%WK_BN.length)+WK_BN.length)%WK_BN.length];
+function wqStreak(){const q=wqS();let n=0,wk=wkAdd(q.wk,-1);while((q.hist[wk]||0)>=3){n++;wk=wkAdd(wk,-1)}return n+((q.hist[q.wk]||0)>=3?1:0)}
+function renderWeekly(){const box=$('wkBox');if(!box)return;const q=wqS(),L=wqList(),done=L.filter(x=>x.have>=x.goal).length,claimed=q.c.length,bn=wkBanner(),bnOwned=owns('bn:'+bn);
+  const end=new Date(wkAdd(q.wk,1)+'T00:00:00'),hl=Math.max(0,Math.round((end-Date.now())/36e5)),left=hl>=48?`${Math.floor(hl/24)} days left`:`${hl} hours left`,stk=wqStreak();
+  box.innerHTML=`<div class="wkTop"><div class="wkHead"><div><div class="k">Weekly quests</div><h3>Big quests, big rewards</h3></div><div class="wkTime">⏳ ${left}${stk>1?`<br><span>🔥 ${stk}-week streak</span>`:''}</div></div>
+   <div class="wkMeter"><div class="wkBar"><i style="width:${done/5*100}%"></i><span class="wkTick" style="left:60%"><b>🎁</b></span><span class="wkTick leg" style="left:100%"><b>👑</b></span></div><div class="muted sm">${done} of 5 done · 3 opens the Weekly chest, all 5 opens the Legendary chest</div></div></div>
+   ${L.map((x,i)=>{const ok=x.have>=x.goal,cl=q.c.includes(i),p=Math.min(1,x.have/x.goal);return `<div class="wq${ok?' ok':''}${cl?' cl':''}"><span class="wqIc">${x.ic}</span><div class="wqB"><b>${esc(x.n)}</b><div class="muted sm">${esc(x.d)}</div><div class="wqBar"><i style="width:${p*100}%"></i></div><div class="muted sm">${fmt(Math.min(x.have,x.goal))} / ${fmt(x.goal)}</div></div>${cl?'<span class="wqDone">✓</span>':ok?`<button class="small" data-wqc="${i}">Claim</button>`:`<span class="wqRw">${COIN}${WQ_R.g}</span>`}</div>`}).join('')}
+   <div class="wkChests"><button class="wkCh${q.ch>=1?' got':done>=3?' ready':''}" data-wch="1"><span class="chIc">🎁</span><b>Weekly chest</b><em>${q.ch>=1?'Opened':done>=3?'Tap to open!':'3 quests'}</em><span class="muted sm">${WQ_C3.g} gold · ${WQ_C3.xp} XP · XP potion</span></button>
+   <button class="wkCh leg${q.ch>=2?' got':done>=5?' ready':''}" data-wch="2"><span class="chIc">👑</span><b>Legendary chest</b><em>${q.ch>=2?'Opened':done>=5?'Tap to open!':'All 5 quests'}</em><span class="muted sm">${WQ_C5.g} gold · ${WQ_C5.xp} XP · shield + gloves</span><span class="wkBn" style="background:${BANNERS[bn].c}"><b>${bnOwned?'+500 gold (banner owned)':'This week: '+esc(BANNERS[bn].n)+' banner'}</b></span></button></div>`;
+  renderSquad()}
+function wqClaim(i){const q=wqS(),L=wqList(),x=L[i];if(!x||x.have<x.goal||q.c.includes(i))return;q.c=[...q.c,i];q.hist[q.wk]=q.c.length;grant(WQ_R.g,WQ_R.xp,'weekly');store.saveMeta();sfx('quest');
+  const b=document.querySelector(`[data-wqc="${i}"]`);if(b){burstAt(b,{n:22,speed:4,shape:'star',colors:['#f2c230','#ffe58a','#fff']});floatText(b,`+${WQ_R.g} gold`,'#e0a800')}renderWeekly();render()}
+function wqChest(n){const q=wqS(),done=wqList().filter(x=>x.have>=x.goal).length;if(q.ch>=n){toast('Already opened this week');return}if(q.ch<n-1){toast('Open the Weekly chest first');return}if(done<(n===1?3:5)){sfx('miss');toast(n===1?'Finish 3 weekly quests to open it':'Finish all 5 weekly quests to open it');return}
+  q.ch=n;const items=[];if(n===1){grant(WQ_C3.g,WQ_C3.xp,'weekly');S.inv=Object.assign({shield:0,gloves:0},S.inv);S.inv.minor=(S.inv.minor||0)+1;items.push({i:ICO.gold,t:`+${WQ_C3.g} gold`},{i:ICO.xp,t:`+${WQ_C3.xp} XP`},{i:potionSVG(SHOP.minor.col),t:'XP potion',f:1})}
+  else{const bn=wkBanner(),fresh=grantKey('bn:'+bn);grant(WQ_C5.g+(fresh?0:500),WQ_C5.xp,'weekly');S.inv=Object.assign({shield:0,gloves:0},S.inv);S.inv.shield++;S.inv.gloves++;const st=gstat();st.wkL++;
+    items.push({i:ICO.gold,t:`+${WQ_C5.g+(fresh?0:500)} gold`},{i:ICO.xp,t:`+${WQ_C5.xp} XP`},{i:'🛡️',t:'Shield'},{i:'🥊',t:'Power gloves'});if(fresh)items.push({v:BANNERS[bn].c,t:BANNERS[bn].n+' banner',d:'Weekly exclusive',f:1});
+    if(st.wkL===2&&grantKey('fr:royal'))items.push({i:'👑',t:'Weekly Royalty frame',d:'Exclusive',f:1})}
+  store.saveMeta();reveal({k:n===1?'Weekly chest':'Legendary chest',t:n===1?'Weekly chest opened!':'LEGENDARY!',s:n===1?'3 weekly quests done':'You finished every weekly quest',ic:n===1?'🎁':'👑',tier:n===1?'':'leg',items});renderWeekly()}
+
+// ---------- squad goal (your group's combined reps this week) ----------
+const SQ={gid:null,wk:null,d:null,un:null,t:0};
+function squadGid(){if(mode!=='cloud'||!user)return null;const ids=SOC.groups.map(g=>g.id);return ids.includes(S.squad)?S.squad:(ids[0]||null)}
+function sqWatch(){const gid=squadGid(),wk=weekKey(Date.now());if(SQ.gid===gid&&SQ.wk===wk)return;if(SQ.un){try{SQ.un()}catch(e){}SQ.un=null}SQ.gid=gid;SQ.wk=wk;SQ.d=null;if(!gid)return;
+  try{const fs=FB.fs;SQ.un=fs.onSnapshot(fs.doc(FB.db,'groups',gid,'week',wk),d=>{SQ.d=d.exists()?d.data():{};if($('sqBox')&&view==='level')renderSquad()},()=>{SQ.d={}})}catch(e){}sqPush(0)}
+function sqPush(ms=2500){clearTimeout(SQ.t);SQ.t=setTimeout(async()=>{const gid=squadGid();if(!gid)return;const wk=weekKey(Date.now()),me=user.uid;
+  try{await FB.fs.setDoc(FB.fs.doc(FB.db,'groups',gid,'week',wk),{r:{[me]:wkStats(wk).reps},n:{[me]:String(S.name||'Friend').slice(0,24)}},{merge:true})}catch(e){}},ms)}
+{const _lr=logReps;logReps=function(n,ek){_lr(n,ek);if(n>0)sqPush()}}
+function sqInfo(){const g=SOC.groups.find(x=>x.id===SQ.gid);const mem=(g&&g.members)||[];const d=SQ.d||{},r=d.r||{},nm=d.n||{},me=user&&user.uid;
+  const ids=[...new Set([...mem,...Object.keys(r)])].filter(u=>!mem.length||mem.includes(u));const list=ids.map(u=>({u,n:u===me?'You':(nm[u]||'Teammate'),r:u===me?Math.max(r[u]||0,wkStats(SQ.wk).reps):(r[u]||0)})).sort((a,b)=>b.r-a.r);
+  const target=400*Math.min(10,Math.max(2,ids.length)),tot=list.reduce((a,x)=>a+x.r,0);return {g,list,target,tot}}
+function renderSquad(){const box=$('sqBox');if(!box)return;sqWatch();
+  if(mode!=='cloud'||!user){box.innerHTML=`<div class="k">Squad goal</div><h3>Team up for bigger rewards</h3><p class="muted sm">Sign in and join a group with friends to share a weekly rep goal.</p>`;return}
+  if(!SQ.gid){box.innerHTML=`<div class="k">Squad goal</div><h3>Team up for bigger rewards</h3><p class="muted sm">Make or join a group with friends. Your squad shares one weekly rep goal, and everyone gets a chest when you hit it.</p><button class="small" data-gotogroups>Go to Groups</button>`;return}
+  const {g,list,target,tot}=sqInfo(),q=wqS(),won=tot>=target,cl=!!q.sq[q.wk],mx=Math.max(1,...list.map(x=>x.r));
+  box.innerHTML=`<div class="row between"><div><div class="k">Squad goal</div><h3>${esc((g&&g.name)||'Your squad')}</h3></div>${SOC.groups.length>1?`<select id="sqSel" aria-label="Squad">${SOC.groups.map(x=>`<option value="${x.id}"${x.id===SQ.gid?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div>
+   <div class="sqTot"><b>${fmt(tot)}</b> / ${fmt(target)} reps together</div><div class="wkBar sq"><i style="width:${Math.min(100,tot/target*100)}%"></i></div>
+   <div class="sqList">${list.map(x=>`<div class="sqM${x.n==='You'?' me':''}"><span>${esc(x.n)}</span><div class="sqB"><i style="width:${x.r/mx*100}%"></i></div><b>${fmt(x.r)}</b></div>`).join('')||'<p class="muted sm">No reps yet this week.</p>'}</div>
+   ${cl?'<p class="muted sm">✓ Squad chest claimed. Nice teamwork!</p>':won?'<button class="wide" data-sqc>Open the Squad chest</button>':`<p class="muted sm">${fmt(target-tot)} reps to go. Everyone gets 300 gold and 250 XP when you hit it.</p>`}`}
+function sqClaim(){const q=wqS();if(q.sq[q.wk])return;const {tot,target}=sqInfo();if(tot<target)return;q.sq[q.wk]=1;const st=gstat();st.sq++;grant(300,250,'squad');store.saveMeta();
+  reveal({k:'Squad chest',t:'Squad goal smashed!',s:`${fmt(tot)} reps together this week`,ic:'🤝',items:[{i:ICO.gold,t:'+300 gold'},{i:ICO.xp,t:'+250 XP'}].concat(st.sq===2?[{v:BANNERS.squadB.c,t:'Squad Goals banner',d:'Now unlocked in your Locker',f:1}]:[])});renderSquad()}
+
+// ---------- personal goal paths ----------
+const GOALS={strength:{n:'Get stronger',ic:'💪',d:'Hit a rep target in a 1-minute test'},consist:{n:'Work out more',ic:'📅',d:'Work out a set number of days a week'},protein:{n:'Eat more protein',ic:'🥩',d:'Hit your protein target most days'},weight:{n:'Reach a weight',ic:'⚖️',d:'Lose or gain to a target weight'}};
+const G_EX=['pushup','squat','situp','lunge','burpee','jacks'];
+let GPK=null; // goal picker state while choosing
+const lastW=()=>{const w=(S.weights||[]).slice().sort((a,b)=>String(a.d||a.date).localeCompare(String(b.d||b.date))).pop();return w?+w.lb:(+S.profile.w||0)};
+function gTitle(G){const ex=EX[G.ex];return G.k==='strength'?`${G.n} ${ex?ex.name.toLowerCase():'reps'} in 1 minute`:G.k==='consist'?`Work out ${G.per} days a week`:G.k==='protein'?`Hit protein ${G.per} days a week`:`Reach ${G.n} lb`}
+const gWeekNo=G=>Math.floor((new Date(weekKey(Date.now())+'T12:00:00')-new Date(G.start+'T12:00:00'))/6048e5)+1;
+function gNeed(G){return G.k==='strength'?{k:'wd',n:3,u:'workout days'}:G.k==='consist'?{k:'wd',n:G.per,u:'workout days'}:G.k==='protein'?{k:'prot',n:G.per,u:'protein days'}:{k:'weigh',n:1,u:'weigh-in'}}
+function gWeek(G,i){const wk=wkAdd(G.start,i-1),need=gNeed(G),st=wkStats(wk);return {wk,have:st[need.k]||0,need,ok:(st[need.k]||0)>=need.n}}
+function gFinal(G){const W=G.weeks;if(G.k==='strength'){const b=(S.pr||{})[G.ex]||0;return {ok:b>=G.n,txt:`Best: ${b} / ${G.n}`}}
+  if(G.k==='weight'){const w=lastW(),lose=G.w0>G.n;return {ok:w>0&&(lose?w<=G.n:w>=G.n),txt:w?`Now: ${w} lb · goal ${G.n} lb`:'Log your weight on Today'}}
+  let c=0;for(let i=1;i<=W;i++)if(gWeek(G,i).ok)c++;return {ok:c>=W-1,txt:`${c} of ${W} weeks cleared (need ${W-1})`}}
+function renderGoals(){const box=$('goalBox');if(!box)return;const G=S.goal;if(GPK&&GPK.k&&box.contains(document.activeElement)&&document.activeElement.id==='gN')return; // don't wipe what you're typing
+  if(!G||G.fin===2||GPK){box.innerHTML=gPicker();return}
+  const W=G.weeks,wn=Math.min(gWeekNo(G),W+1),fin=gFinal(G),cl=G.cl||[];let nodes='';
+  for(let i=1;i<=W;i++){const w=gWeek(G,i),past=i<wn,now=i===wn,claim=w.ok&&!cl.includes(i),cls=cl.includes(i)?'done':claim?'claim':past?'miss':now?'now':'';nodes+=`<button class="gNode ${cls}" ${claim?`data-gcp="${i}"`:''} aria-label="Week ${i}"><span>${cl.includes(i)?'✓':claim?'🎁':past?'✕':i}</span><em>W${i}</em></button>${i<W?`<i class="gLink${cl.includes(i)?' on':''}"></i>`:''}`}
+  const fcls=G.fin===1?'done':fin.ok?'claim':'';nodes+=`<i class="gLink"></i><button class="gNode fin ${fcls}" ${fin.ok&&G.fin!==1?'data-gfin':''} aria-label="Goal"><span>${G.fin===1?'✓':'🏆'}</span><em>Goal</em></button>`;
+  const cur=wn<=W?gWeek(G,wn):null,ended=wn>W&&G.fin!==1;
+  box.innerHTML=`<div class="gHead"><span class="gIc">${GOALS[G.k].ic}</span><div style="flex:1"><div class="k">Your goal</div><h3>${esc(gTitle(G))}</h3><div class="muted sm">${ended?'Path finished':`Week ${Math.min(wn,W)} of ${W}`} · ${esc(fin.txt)}</div></div><button class="x" data-gmenu aria-label="Goal options">⋯</button></div>
+   <div class="gPath">${nodes}</div>
+   ${G.fin===1?`<div class="gNow win">🏆 Goal complete! You earned the Goal Crusher banner and frame.</div><button class="wide" data-gnew>Set a new goal</button>`
+    :cur?`<div class="gNow"><div class="row between"><b>This week</b><span class="muted sm">${Math.min(cur.have,cur.need.n)} / ${cur.need.n} ${cur.need.u}</span></div><div class="wqBar"><i style="width:${Math.min(1,cur.have/cur.need.n)*100}%"></i></div><div class="muted sm">${cur.ok?'Checkpoint cleared! Tap the 🎁 to claim it.':gTip(G,cur)}</div></div>`
+    :`<div class="gNow">${fin.ok?'You hit your goal! Tap the 🏆 to claim it.':'The path is over but you can still finish. Keep going, or add 2 more weeks.'}</div>${fin.ok?'':'<button class="wide ghost" data-gext>Add 2 weeks</button>'}`}
+   <div class="gRw"><span>Rewards:</span> each checkpoint ${COIN}150 + 250 XP · 4 checkpoints: <b>Pathfinder frame</b> · goal: <b>1,000 gold</b>, <b>Goal Crusher</b> banner + frame</div>
+   ${G.k==='strength'?`<button class="wide ghost" data-test="${G.ex}">Take the 1-minute ${esc(EX[G.ex].name.toLowerCase())} test</button>`:''}`}
+function gTip(G,cur){const left=cur.need.n-cur.have;return G.k==='protein'?`${left} more day${left===1?'':'s'} hitting your protein to clear it.`:G.k==='weight'?'Weigh in once this week to clear it.':`${left} more workout day${left===1?'':'s'} (10+ good reps) to clear it.`}
+function gPicker(){const p=GPK||{};const g=game();
+  if(!p.k)return `<div class="k">Personal goal</div><h3>What do you want to achieve?</h3><p class="muted sm">Pick one goal. You get a 6 or 8 week path with weekly checkpoints, and exclusive rewards you can’t buy.</p>
+    <div class="gPick">${Object.entries(GOALS).map(([k,x])=>`<button class="gOpt" data-gk="${k}"><span>${x.ic}</span><b>${x.n}</b><em>${x.d}</em></button>`).join('')}</div>${S.goal&&S.goal.fin!==2&&GPK?'<button class="small ghost" data-gcancel>Keep my current goal</button>':''}`;
+  const seg=(name,opts,val)=>`<div class="seg gSeg" data-gset="${name}">${opts.map(o=>`<button data-v="${o}" class="${String(o)===String(val)?'on':''}">${o}</button>`).join('')}</div>`;
+  let f='';if(p.k==='strength'){const pr=(S.pr||{})[p.ex]||0;f=`<label class="f"><span>Exercise</span><select id="gEx">${G_EX.map(k=>`<option value="${k}"${k===p.ex?' selected':''}>${esc(EX[k].name)}</option>`).join('')}</select></label>
+     <label class="f"><span>Target reps in 1 minute${pr?` (your best: ${pr})`:''}</span><input id="gN" type="number" inputmode="numeric" min="5" max="150" value="${p.n||Math.max(15,pr+8)}"></label>`}
+  else if(p.k==='consist')f=`<div class="lbl">Days a week</div>${seg('per',[3,4,5],p.per||4)}`;
+  else if(p.k==='protein')f=g.t?`<div class="lbl">Days a week hitting ${Math.round(g.t.pro)}g</div>${seg('per',[4,5,6],p.per||5)}`:'<p class="muted sm">Set your body details in Settings first so the app knows your protein target.</p>';
+  else{const w=lastW();f=w?`<label class="f"><span>Target weight in lb (now ${w} lb)</span><input id="gN" type="number" inputmode="decimal" min="60" max="600" value="${p.n||Math.round(w-8)}"></label>`:'<p class="muted sm">Log your weight on Today first, then come back.</p>'}
+  const can=!(p.k==='protein'&&!g.t)&&!(p.k==='weight'&&!lastW());
+  return `<div class="row between"><div><div class="k">Personal goal</div><h3>${GOALS[p.k].ic} ${GOALS[p.k].n}</h3></div><button class="small ghost" data-gback>Back</button></div>${f}<div class="lbl">Path length</div>${seg('weeks',[6,8],p.weeks||8)}
+    ${can?'<button class="wide red" data-gstart>Start my goal</button>':''}`}
+function gStart(){const p=GPK||{};if(!p.k)return;const G={k:p.k,weeks:+(p.weeks||8),start:weekKey(Date.now()),cl:[],fin:0};
+  if(p.k==='strength'){G.ex=$('gEx').value;G.n=Math.round(+$('gN').value);if(!(G.n>=5&&G.n<=150))return toast('Pick a target between 5 and 150 reps')}
+  else if(p.k==='weight'){G.n=Math.round(+$('gN').value*10)/10;G.w0=lastW();if(!(G.n>=60&&G.n<=600)||Math.abs(G.n-G.w0)<1)return toast('Pick a target at least 1 lb away from your weight now')}
+  else G.per=+(p.per||(p.k==='consist'?4:5));
+  S.goal=G;GPK=null;store.saveMeta();sfx('level');burst(innerWidth/2,innerHeight*.4,{n:50,speed:7,shape:'star',colors:['#7fd6a4','#f2c230','#fff']});toast('Goal set! Your first checkpoint is this week.');renderGoals();render()}
+function gClaimCp(i){const G=S.goal;if(!G||(G.cl||[]).includes(i)||!gWeek(G,i).ok)return;G.cl=[...(G.cl||[]),i];const st=gstat();st.cp++;grant(150,250,'goal');const items=[{i:ICO.gold,t:'+150 gold'},{i:ICO.xp,t:'+250 XP'}];
+  if(st.cp>=4&&grantKey('fr:pathfinder'))items.push({i:'🧭',t:'Pathfinder frame',d:'Exclusive',f:1});if(st.cp===3)items.push({v:BANNERS.trail.c,t:'Trailblazer banner',d:'Now unlocked in your Locker',f:1});
+  store.saveMeta();reveal({k:'Checkpoint',t:`Week ${i} cleared!`,s:gTitle(G),ic:'🎯',items});renderGoals()}
+function gClaimFin(){const G=S.goal;if(!G||G.fin===1||!gFinal(G).ok)return;G.fin=1;const st=gstat();st.goals++;grant(1000,1500,'goal');grantKey('fr:crusher');
+  const items=[{i:ICO.gold,t:'+1,000 gold'},{i:ICO.xp,t:'+1,500 XP'},{v:BANNERS.crusher.c,t:'Goal Crusher banner',d:'Exclusive',f:1},{i:'🏆',t:'Goal Crusher frame',d:'Exclusive',f:1}];if(st.goals===3)items.push({v:BANNERS.legendG.c,t:'Living Legend banner',d:'3 goals finished',f:1});
+  store.saveMeta();reveal({k:'Goal complete',t:'YOU DID IT!',s:gTitle(G),ic:'🏆',tier:'leg',items});postEvent&&postEvent('goal:'+G.start,`crushed their goal: ${gTitle(G)} 🏆`);renderGoals()}
+
+// ---------- monthly fitness test (optional) ----------
+const T_EX=['pushup','squat','plank'];
+const ymKey=()=>ymd(Date.now()).slice(0,7);
+function renderTests(){const box=$('testBox');if(!box)return;const T=S.tests||{},m=T[ymKey()]||{},pr=S.pr||{};
+  const months=Object.keys(T).sort().slice(-6);
+  box.innerHTML=`<div class="row between"><div><div class="k">Monthly fitness test <span class="pill opt">Optional</span></div><h3>How much stronger are you?</h3></div></div>
+   <p class="muted sm">Once a month, see what you can do in one go. Your first try each month pays a bonus, and beating your best pays big.</p>
+   <div class="tGrid">${T_EX.map(k=>{const v=m[k],u=k==='plank'?'s':'';return `<button class="tTile${v?' did':''}" data-test="${k}"><span class="tIc">${k==='plank'?'🧱':k==='squat'?'🦵':'💪'}</span><b>${esc(EX[k].name)}</b><em>${k==='plank'?'Hold as long as you can':'Max in 1 minute'}</em><span class="tV">${v?v+u:'—'}</span><span class="muted sm">Best ${pr[k]?pr[k]+u:'—'}</span></button>`}).join('')}</div>
+   ${months.length>1?`<div class="tHist">${T_EX.map(k=>{const vals=months.map(mo=>(T[mo]||{})[k]||0),mx=Math.max(1,...vals);return `<div class="tRow"><span>${esc(EX[k].name)}</span><div class="tBars">${vals.map((v,i)=>`<i style="height:${Math.max(4,v/mx*100)}%" title="${months[i]}: ${v}"></i>`).join('')}</div></div>`}).join('')}<div class="muted sm" style="text-align:right">last ${months.length} months</div></div>`:''}`}
+function startTest(ex){if(BT&&BT.raf)return;if(!EX[ex])return;openBattle('dummy');if(!BT)return;BT.ex=ex;BT.test={ex,lim:ex==='plank'?300000:60000};renderSetup()}
+{const _rs=renderSetup;renderSetup=function(){_rs();if(!BT||!BT.test)return;const T=BT.test,g=$('exSeg');if(g){const l=g.previousElementSibling;g.style.display='none';if(l&&l.classList.contains('lbl'))l.style.display='none'}
+  const st=document.querySelector('#battle .btSb');if(st&&!$('tNote'))st.insertAdjacentHTML('afterbegin',`<div class="tNote" id="tNote"><b>${T.ex==='plank'?'Plank test: hold as long as you can':`${esc(EX[T.ex].name)} test: as many as you can in 1 minute`}</b><span>${T.ex==='plank'?'It ends when you drop out of the plank for 6 seconds.':'Only good reps count. Go!'}</span></div>`)}}
+function testTick(){if(!BT||!BT.test||BT.phase!=='fight'||BT.test.over)return;const T=BT.test,now=performance.now();if(!T.t0){T.t0=now;T.last=now;T.lr=0;T.p=now}
+  if(BT.pausedAt||BT.recov||BT.rebuild){T.t0+=now-T.p;T.last+=now-T.p;T.p=now;return}T.p=now;if(BT.reps!==T.lr){T.lr=BT.reps;T.last=now}
+  const el=$('repL');if(T.ex==='plank'){const s=BT.reps*2;if(el)el.textContent=`${s} seconds held`;if((BT.reps>0&&now-T.last>6000)||now-T.t0>T.lim)return testEnd()}
+  else{const left=Math.max(0,Math.ceil((T.lim-(now-T.t0))/1000));if(el)el.textContent=`${EX[T.ex].name.toLowerCase()} · ${left}s left`;if(left!==T.ls&&left<=3&&left>0)sfx('count');T.ls=left;if(left<=0)return testEnd()}}
+setInterval(testTick,200);
+function testEnd(){if(!BT||!BT.test||BT.test.over)return;BT.test.over=1;sfx('go');finishDummy()}
+{const _fd=finishDummy;finishDummy=function(){const T=BT&&BT.test,n=BT?BT.reps:0;_fd();if(T&&n>0)testResult(T.ex,T.ex==='plank'?n*2:n)}}
+function testResult(ex,v){const mo=ymKey();S.tests=Object.assign({},S.tests);const m=S.tests[mo]=Object.assign({},S.tests[mo]);const first=!m[ex],prev=(S.pr||{})[ex]||0,isPR=v>prev;
+  m[ex]=Math.max(m[ex]||0,v);S.pr=Object.assign({},S.pr);if(isPR)S.pr[ex]=v;const items=[];
+  if(first){grant(60,80,'test');items.push({i:ICO.gold,t:'+60 gold'},{i:ICO.xp,t:'+80 XP'})}
+  if(isPR&&prev){const st=gstat();st.pr++;grant(150,250,'pr');items.push({i:ICO.gold,t:'+150 gold record bonus'},{i:ICO.xp,t:'+250 XP'});if(st.pr===3)items.push({v:BANNERS.record.c,t:'Record Breaker banner',d:'Now unlocked',f:1});if(st.pr>=5&&grantKey('fr:record'))items.push({i:'⚡',t:'Record Breaker frame',d:'Exclusive',f:1})}
+  else if(isPR&&!prev)S.gstat=gstat();
+  store.saveMeta();const u=ex==='plank'?' seconds':'';const box=document.querySelector('#battle .btSb.result');
+  if(box){const h=box.querySelector('h2');const html=`<div class="tRes${isPR&&prev?' pr':''}"><div class="k">${esc(EX[ex].name)} test</div><div class="tBig">${v}${u}</div><div>${isPR&&prev?`🎉 <b>New record!</b> +${v-prev} from your best`:prev?`Best: ${prev}${u} · ${prev-v} to beat it`:'First result. Beat it next month!'}</div></div>`;if(h)h.insertAdjacentHTML('afterend',html);else box.insertAdjacentHTML('afterbegin',html)}
+  const G=S.goal;const goalHit=G&&G.k==='strength'&&G.ex===ex&&G.fin!==1&&v>=G.n;
+  if(isPR&&prev)setTimeout(()=>reveal({k:'Personal record',t:'NEW RECORD!',s:`${v}${u} ${EX[ex].name.toLowerCase()}${goalHit?' · you hit your goal!':''}`,ic:'📈',tier:'leg',items}),900);
+  else if(items.length)setTimeout(()=>reveal({k:'Monthly test',t:'Test complete!',s:`${v}${u} ${EX[ex].name.toLowerCase()}`,ic:'📋',items}),900);
+  if(isPR&&prev)postEvent&&postEvent('pr:'+ex+':'+mo,`set a new ${EX[ex].name.toLowerCase()} record: ${v}${u} 📈`)}
+
+// ---------- endFight: boss wins count for the weekly quest ----------
+{const _ef2=endFight;endFight=function(win,why){const live=BT&&BT.phase!=='done'&&BT.b&&!BT.b.dummy;_ef2(win,why);if(win&&live){const q=wqS();q.wins[q.wk]=(q.wins[q.wk]||0)+1;const ks=Object.keys(q.wins).sort();while(ks.length>10)delete q.wins[ks.shift()];store.saveMeta()}}}
+
+// ---------- Today strip ----------
+function renderGoalStrip(){const el=$('goalStrip');if(!el)return;const G=S.goal,L=wqList(),done=L.filter(x=>x.have>=x.goal).length,q=wqS();
+  const wq=`<button class="gsW" data-gogoal="weekly"><span>⭐ Weekly</span><b>${done}/5</b>${(done>=3&&q.ch<1)||(done>=5&&q.ch<2)?'<i class="gsDot"></i>':''}</button>`;
+  if(!G||G.fin===2){el.innerHTML=`<button class="gsMain" data-gogoal="goals"><span class="gsIc">🎯</span><span><b>Set a goal</b><em>Unlock banners and frames you can’t buy</em></span></button>${wq}`;return}
+  const W=G.weeks,wn=gWeekNo(G);let sub;if(G.fin===1)sub='Goal complete! Set a new one';else if(wn>W)sub=gFinal(G).ok?'Goal reached! Claim your reward':'Path finished · keep going';else{const c=gWeek(G,wn);sub=c.ok?(G.cl||[]).includes(wn)?`Week ${wn}/${W} cleared ✓`:`Week ${wn} cleared! Claim it`:`Week ${wn}/${W} · ${c.need.n-c.have} more ${c.need.u}`}
+  const ready=(G.fin!==1&&gFinal(G).ok)||(wn<=W&&gWeek(G,wn).ok&&!(G.cl||[]).includes(wn));
+  el.innerHTML=`<button class="gsMain" data-gogoal="goals"><span class="gsIc">${GOALS[G.k].ic}</span><span><b>${esc(gTitle(G))}</b><em>${esc(sub)}</em></span>${ready?'<i class="gsDot"></i>':''}</button>${wq}`}
+function goGoal(sv){go('level');sessionStorage.setItem('platescan.sub.level',sv);applySub('level');renderGoals();renderTests();renderWeekly();window.scrollTo({top:0,behavior:'smooth'})}
+
+// ---------- wiring ----------
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-gogoal]')){sfx('tap');goGoal(b.dataset.gogoal);return}
+  if(b=t.closest('[data-wqc]')){wqClaim(+b.dataset.wqc);return}
+  if(b=t.closest('[data-wch]')){wqChest(+b.dataset.wch);return}
+  if(t.closest('[data-sqc]')){sqClaim();return}
+  if(t.closest('[data-gotogroups]')){go('friends');sessionStorage.setItem('platescan.sub.friends','groups');applySub('friends');return}
+  if(b=t.closest('[data-gk]')){sfx('tap');GPK={k:b.dataset.gk,ex:'pushup'};renderGoals();return}
+  if(t.closest('[data-gback]')){GPK={};renderGoals();return}
+  if(t.closest('[data-gcancel]')){GPK=null;renderGoals();return}
+  if(b=t.closest('[data-gset] [data-v]')){const k=b.closest('[data-gset]').dataset.gset;GPK=Object.assign({},GPK,{[k]:+b.dataset.v});if($('gEx'))GPK.ex=$('gEx').value;if($('gN'))GPK.n=+$('gN').value;sfx('tap');renderGoals();return}
+  if(t.closest('[data-gstart]')){gStart();return}
+  if(b=t.closest('[data-gcp]')){gClaimCp(+b.dataset.gcp);return}
+  if(t.closest('[data-gfin]')){gClaimFin();return}
+  if(t.closest('[data-gnew]')){S.goal=Object.assign({},S.goal,{fin:2});GPK={};store.saveMeta();renderGoals();return}
+  if(t.closest('[data-gext]')){S.goal=Object.assign({},S.goal,{weeks:S.goal.weeks+2});store.saveMeta();sfx('pop');toast('2 more weeks added');renderGoals();return}
+  if(t.closest('[data-gmenu]')){if(confirm('Change your goal? Your current path and its progress will end.')){GPK={};renderGoals()}return}
+  if(b=t.closest('[data-test]')){sfx('tap');startTest(b.dataset.test);return}});
+document.addEventListener('input',e=>{if(e.target.id==='gN'&&GPK)GPK.n=+e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='gEx'&&GPK){GPK.ex=e.target.value;const pr=(S.pr||{})[GPK.ex]||0;GPK.n=Math.max(15,pr+8);renderGoals()}if(e.target.id==='sqSel'){S.squad=e.target.value;store.saveMeta();renderSquad()}});
+{const _rg=render;render=function(){_rg();renderGoalStrip();if(view==='level'){renderGoals();renderTests();renderWeekly()}}}
+
 // ---- v24.3: bug fixes and speed ----
 function retrig(el,c){if(!el)return;el.classList.remove(c);requestAnimationFrame(()=>el.classList.add(c))}
 addEventListener('resize',()=>{try{if(BT)BT.wr=null}catch(e){}});
@@ -6153,9 +6469,9 @@ function renderLvAll(){const el=$('lvAllBody');if(!el)return;const g=game(),L=g.
   $('lvAllSub').textContent=`${RANKS.length} ranks · 100+ levels`;
   if(!$('lvAll').open){el.innerHTML='';return}
   el.innerHTML=RANKS.map((r,i)=>{const from=r[0],to=i<RANKS.length-1?RANKS[i+1][0]-1:top,got=L>=from,now=rankFor(L).at===from;
-    const lv=[];for(let n=from;n<=to;n++){const bs=(n-1)%2===0?(n-1)/2+1:0,bb=bs?bossFor(bs):null;lv.push(`<span class="lvC${L>n?' lvGot':''}${L===n?' lvNow':''}${bb?' lvBoss':''}" title="${fmt(lvTotal(n))} XP total${bb?' · Boss: '+esc(bb.n):''}"${bb?` data-lvb="${esc(`Level ${n} unlocks boss ${bs}: ${bb.n}`)}"`:''}>${n}${bb?'<b class="lvSw">⚔️</b>':''}<i>${fmt(lvTotal(n))}</i></span>`)}
+    const lv=[];for(let n=from;n<=to;n++){const bs=n,bb=bs?bossFor(bs):null;lv.push(`<span class="lvC${L>n?' lvGot':''}${L===n?' lvNow':''}${bb?' lvBoss':''}" title="${fmt(lvTotal(n))} XP total${bb?' · Boss: '+esc(bb.n):''}"${bb?` data-lvb="${esc(`Level ${n} unlocks boss ${bs}: ${bb.n}`)}"`:''}>${n}${bb?'<b class="lvSw">⚔️</b>':''}<i>${fmt(lvTotal(n))}</i></span>`)}
     return `<div class="lvRk${got?' got':''}${now?' now':''}"><div class="lvRkH"><div class="lvEm">${emblem(from)}</div><div style="flex:1;min-width:0"><b>${esc(r[1])}</b><div class="muted sm">${r[3][0].toUpperCase()+r[3].slice(1)} · Level ${from}${to>from?'–'+to:''}${i===RANKS.length-1?'+':''} · ${fmt(lvTotal(from))} XP</div></div>${now?'<span class="pill">You</span>':got?'<span class="lvOk">✓</span>':''}</div><div class="lvGrid">${lv.join('')}</div></div>`}).join('')+
-    `<p class="muted sm" style="margin:8px 2px 0">⚔️ A new boss unlocks every 2 levels (tap one to see which). Numbers under each level are the total XP needed to reach it. You have ${fmt(g.xp)} XP.</p>`}
+    `<p class="muted sm" style="margin:8px 2px 0">⚔️ A new boss unlocks every level (tap one to see which). Numbers under each level are the total XP needed to reach it. You have ${fmt(g.xp)} XP.</p>`}
 document.addEventListener('toggle',e=>{if(e.target.id==='lvAll')renderLvAll()},true);
 {const _r=render;render=function(...a){const r=_r.apply(this,a);try{if(view==='level')renderLvAll()}catch(e){}return r}}
 
@@ -6240,7 +6556,7 @@ function lastActive(g){let d=g&&g.lastLogDay||'';const up=k=>{if(k&&k>d&&k<=ymd(
   for(const [k,v] of Object.entries(S.water||{}))if(v>0)up(k);for(const w of S.weights||[])up(w.d||w.date);return d||null}
 // update notes stay in Settings → Help → Patch notes. The "What's new" pop-up only shows for versions listed in NEWS_POP
 // (the owner asks for it per update); every other update stays quiet.
-const NEWS_POP=['24.5','24.6'];
+const NEWS_POP=['24.5','24.6','25.1'];
 // patch notes are added in many places in the file, so put them newest-first before showing them
 function clSort(){const n=v=>String(v).split('.').map(Number);CHANGELOG.sort((a,b)=>{const x=n(a.v),y=n(b.v);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}
 setTimeout(clSort,0);

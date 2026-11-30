@@ -115,6 +115,10 @@ service cloud.firestore {
       );
       allow delete: if signedIn() && resource.data.owner == me();
 
+      // Squad goals: each member's weekly reps
+      match /week/{wk} {
+        allow read, write: if signedIn() && me() in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+      }
       // Team boss fights
       match /raids/{rid} {
         allow read, create, update: if signedIn() && me() in get(/databases/$(database)/documents/groups/$(gid)).data.members;
@@ -448,6 +452,12 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
+
+## Goals, weekly quests and squads (v25)
+- **Update the database rules (step 4).** Squad goals need the new `match /week/{wk}` rule inside groups. Without it, the Squad goal card stays at 0 for everyone. Everything else works without it.
+- **Personal goals and the monthly test** are under Quest → Goals. The test is optional and uses the training dummy screen.
+- **Weekly quests** are under Quest → Weekly and reset every Monday. Each week's Legendary chest gives one of 6 exclusive banners, rotating weekly.
+- Bosses now unlock every level.
 
 ## Built-in smart answers (v24, free, about 10 minutes)
 This lets signed-in users get smart AI coach answers without their own key. Your Gemini key lives on a tiny free Cloudflare server, never in the app, so nobody can copy it from your site.

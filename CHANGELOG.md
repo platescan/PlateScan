@@ -2,6 +2,20 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.1: What's new pop-up for the goals update (Nov 29, 2026)
+- The "What's new" pop-up now shows once after refreshing, with the highlights of the goals update (`NEWS_POP` includes 25.1).
+
+## v25.0: Goals, weekly quests and a boss every level (Nov 29, 2026)
+- **Personal goals** (Quest → Goals). Pick one: get stronger (a rep target in a 1-minute test), work out more (3–5 days a week), eat more protein (4–6 days a week), or reach a weight. The path lasts 6 or 8 weeks, with one checkpoint a week (strength: 3 workout days, weight: one weigh-in). Each checkpoint pays 150 gold and 250 XP. The goal itself pays 1,000 gold, 1,500 XP, and the Goal Crusher banner and frame. Workout and protein goals need all but one week cleared. If the path runs out, you can add 2 weeks. Goals can be changed from the ⋯ menu.
+- **Weekly tab.** 5 big quests that reset every Monday: 4 workout days, 600 reps, 3 boss wins, 2+ meals on 5 days, and protein on 4 days (or water on 4 days with no protein target). Each pays 80 gold and 120 XP. The Weekly chest (3 quests) holds 300 gold, 400 XP and a Minor XP potion. The Legendary chest (5 quests) holds 700 gold, 800 XP, a shield, power gloves and the week's rotating exclusive banner (6 in rotation), or 500 extra gold if you already own it. Shows a week streak.
+- **Squad goal.** Uses your first group, or pick one. The goal is 400 reps × members (2–10), stored in `groups/{gid}/week/{monday}`. Each member writes their own weekly rep total. **This needs the new `week` rule in SETUP.md step 4.**
+- **Monthly fitness test (optional).** Push-ups and squats are 1 minute each; the plank lasts until you drop out for 6 seconds (5 minutes max). It runs on the training dummy screen with a countdown. The first try of each move each month pays 60 gold and 80 XP. A new record pays 150 gold and 250 XP. There's a 6-month history.
+- **Exclusive rewards.** Weekly banners: Comet Night, Sakura, Thunderstorm, Molten Core, Frostbite and Deep Jungle (hidden until earned). Goal banners: Trailblazer (3 checkpoints), Goal Crusher (1 goal), Living Legend (3 goals), Record Breaker (3 records), Squad Goals (2 squad wins) and Weekly Legend (4 legendary chests). Frames: Pathfinder, Goal Crusher, Record Breaker and Weekly Royalty (2 legendary chests).
+- **Reward reveal** overlay with rotating rays, staggered items, confetti and new `fanfare` and `unlock` sounds.
+- **Boss every level:** `stageReq(s)=s`. The All levels list marks every level.
+- Today shows a goal and weekly strip at the top. A red dot means something is ready to claim.
+- New synced keys: `goal`, `tests`, `pr`, `gstat`, `wq`, `squad`.
+
 ## v24.6: No more talking during fights (Nov 29, 2026)
 - Speech removed: `voiceOn()` always returns false, so `sayRep` and `coachSay` never call `speechSynthesis`. The Voice coach toggle is gone from the fight setup, and `audioReset` no longer touches the speech engine. iOS `speechSynthesis.speak/cancel` blocked the main thread, freezing the camera and rep counter while it talked. Sounds (Web Audio) and on-screen cues are unchanged.
 
