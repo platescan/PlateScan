@@ -453,6 +453,12 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
 
+## Save safety and daily backups (v25.2)
+- No setup needed. Backups are stored under your own user data, which the existing rules already cover.
+- If someone says they lost progress, have them open PlateScan **on the phone they played on**. If that phone still has the newer copy, they'll be asked to restore it.
+- Otherwise, go to **Settings → Account → Backup → Restore progress from a daily backup** and pick a day. Each backup is the progress at the start of that day, and the last 7 days are kept (backups start with this version).
+- Players should stay signed in. Without an account, progress lives only in that browser. On iPhone, Safari and the Home Screen app keep separate copies.
+
 ## Goals, weekly quests and squads (v25)
 - **Update the database rules (step 4).** Squad goals need the new `match /week/{wk}` rule inside groups. Without it, the Squad goal card stays at 0 for everyone. Everything else works without it.
 - **Personal goals and the monthly test** are under Quest → Goals. The test is optional and uses the training dummy screen.

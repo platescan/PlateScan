@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.1">
+<meta name="ps-version" content="25.2">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -1153,6 +1153,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
 .fr-record::after{border:3px solid #00e0ff;box-shadow:0 0 0 2px #001f54,0 0 12px #00e0ff;animation:frPulse 1.6s ease-in-out infinite}
 @keyframes frPulse{50%{box-shadow:0 0 0 2px #001f54,0 0 20px #00e0ff,0 0 4px #fff}}
 .fr-royal::after{border:3px solid #ffd700;box-shadow:0 0 0 2px #6b2a8a,0 0 0 4px #ffd700,0 0 14px #ffd700aa}
+.bkRow{padding:10px 0;border-top:1px solid var(--line);gap:10px}.bkRow:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1377,6 +1378,15 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
   </div>
 </div>
 
+<!-- v25.2 RECOVERY + BACKUPS -->
+<div class="sheet" id="recSheet" role="dialog" aria-label="Recover progress">
+  <div class="sh"><h2>Recover your progress?</h2><button class="x" data-close="recSheet" aria-label="Close">×</button></div>
+  <div class="sb"><p id="recTxt"></p><button class="red wide" id="recYes">Restore my progress</button><button class="ghost wide" id="recNo" style="margin-top:8px">Keep the cloud copy</button></div>
+</div>
+<div class="sheet" id="bkSheet" role="dialog" aria-label="Daily backups">
+  <div class="sh"><h2>Daily backups</h2><button class="x" data-close="bkSheet" aria-label="Close">×</button></div>
+  <div class="sb"><p class="muted sm" style="margin-top:0">Each backup is your progress at the start of that day. Restoring keeps all your logged meals.</p><div id="bkList"></div></div>
+</div>
 <!-- SETTINGS SHEET -->
 <div class="sheet" id="setSheet" role="dialog" aria-label="Profile and settings">
   <div class="sh"><h2>You</h2><button class="x" data-close="setSheet" aria-label="Close">×</button></div>
@@ -1465,7 +1475,8 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
       <div class="seg" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
       <div class="card" id="acctBox"></div>
       <h3>Backup</h3>
-      <p class="muted sm" style="margin-top:0">Save a copy of all your data as a file, or restore one.</p>
+      <p class="muted sm" style="margin-top:0">PlateScan saves a cloud backup of your progress every day and keeps the last 7. You can also save a copy as a file.</p>
+      <button class="ghost small" id="bkOpen" style="margin-bottom:8px">Restore progress from a daily backup</button>
       <div class="row" style="flex-wrap:wrap"><button class="ghost small" id="exp">Save backup</button><label class="btn small" style="background:transparent;color:var(--kale2);border:1.5px solid var(--line);min-height:36px;padding:6px 12px;font-size:14px">Restore backup<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
     </div>    <div data-pane="help" style="display:none" id="helpBox">
       <div class="card sugCard" data-cl="sug"><h3 style="margin-bottom:2px">Suggestion box</h3><p class="muted sm" style="margin:0 0 10px">Have an idea, found a problem, or missing a food? Tell us. Every suggestion is read.</p>
@@ -2038,10 +2049,62 @@ const trimMap=m=>{const cut=ymd(dayOffset(180)),o={};for(const k in (m||{}))if(k
 let S=blank(),mode='guest',user=null,FB=null;
 function loadGuest(){DV++;base=null;chat=[];S=blank();try{const raw=lsGet(GKEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}}
 let metaT=null,DV=0,cloudOK=false;
+// v25.2 save safety: every save carries this phone's session id and a revision number, so an old copy of the app
+// (left open on another device or tab) can never write over newer progress.
+const SID=Math.random().toString(36).slice(2,10);let myRev=0,srvChk=0,saveBusy=null,lastSeen={rev:0,sid:null},basePl=null;
+function metaPayload(){return nenc({name:S.name,profile:S.profile,weights:S.weights,widgetToken:S.widgetToken||null,favs:S.favs,myFoods:S.myFoods,scans:S.scans,water:trimMap(S.water),dayType:trimMap(S.dayType),freeze:S.freeze,widgetCfg:S.widgetCfg||null,coach:S.coach||null,gold:S.gold??null,potions:S.potions||[],bonus:compactBonus(S.bonus||[]),inv:S.inv||null,boss:S.boss||null,reps:trimMap(S.reps),hero:S.hero||null,chest:S.chest||null,login:S.login||null,invite:S.invite||null,ex:S.ex||{},showcase:S.showcase||[],evWins:S.evWins||{},owned:S.owned||[],frame:S.frame||null,skin:S.skin||null,plan:trimMap(S.plan),got:S.got||{},recipes:S.recipes||{},created:S.created||null,circ:S.circ||null,...xkSave(),...(S.reminder?{reminder:remClean()}:{}),updated:Date.now()})}
+const metaRef=()=>FB.fs.doc(FB.db,'users',user.uid);
+const mirKey=()=>'platescan.mirror.'+user.uid;
+function mirrorPut(pl,pending){try{lsSet(mirKey(),JSON.stringify({at:Date.now(),d:pl,seen:lastSeen,pending:!!pending}))}catch(e){}} // pending = not confirmed by the cloud yet
+// Merging: if another device saved since this phone last synced, combine both instead of overwriting.
+// Numbers (gold, counters) add both sides' changes, lists keep both sides' new items, anything else keeps this phone's latest change.
+const SKIPK=new Set(['updated','rev','sid']);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const stab=v=>v===undefined?'~u':JSON.stringify(v,(k,x)=>isObj(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
+function merge3(b,l,sv){const sb=stab(b);
+  if(stab(l)===sb)return sv;if(sv===undefined||stab(sv)===sb)return l;
+  if(typeof l==='number'&&typeof sv==='number')return sv+(l-(typeof b==='number'?b:0));
+  if(isObj(l)&&isObj(sv)){const o={},bb=isObj(b)?b:{};for(const k of new Set([...Object.keys(sv),...Object.keys(l)])){if(SKIPK.has(k))continue;const v=merge3(bb[k],l[k],sv[k]);if(v!==undefined)o[k]=v}return o}
+  if(Array.isArray(l)&&Array.isArray(sv)){const bb=Array.isArray(b)?b:[];const cnt=a=>{const m=new Map();for(const x of a){const k=stab(x);m.set(k,(m.get(k)||0)+1)}return m};
+    const B=cnt(bb),L=cnt(l),SV=cnt(sv),out=[],seen=new Set();
+    for(const x of [...sv,...l]){const k=stab(x);if(seen.has(k))continue;seen.add(k);const cb=B.get(k)||0,cl=L.get(k)||0,cs=SV.get(k)||0;
+      const n=Math.max(0,cb-Math.max(0,cb-cs,cb-cl)+Math.max(0,cs-cb,cl-cb));for(let i=0;i<n;i++)out.push(x)}
+    return out}
+  return l}
+const strip=o=>{const c={...(o||{})};for(const k of SKIPK)delete c[k];return c};
+const changedSince=sv=>(sv.rev||0)!==lastSeen.rev||(sv.sid||null)!==lastSeen.sid;
+// every save is one atomic step: read the cloud copy, merge if another device saved, write
+function metaWrite(){metaT=null;if(!cloudOK||mode!=='cloud'||!user)return Promise.resolve();
+  const prev=saveBusy||Promise.resolve();
+  const job=prev.catch(()=>{}).then(async()=>{if(!cloudOK||mode!=='cloud'||!user)return;
+    const local=metaPayload(),base=basePl;mirrorPut(local,true);let res;
+    try{res=await Promise.race([FB.fs.runTransaction(FB.db,async tx=>{const snap=await tx.get(metaRef());const sv=snap.exists()?snap.data():{};const c=changedSince(sv);
+        const pl=c?merge3(strip(base),strip(local),strip(sv)):{...local};pl.rev=Math.max(myRev,sv.rev||0)+1;pl.sid=SID;pl.updated=Date.now();tx.set(metaRef(),pl,{merge:true});return {pl,c}}),
+      new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),9000))])}
+    catch(e){ // offline or slow: queue a normal write on the phone; it uploads when the signal comes back
+      if(e&&e.code&&!/unavailable|timeout|failed-precondition|aborted|deadline/.test(e.code))bugReport('Save failed: '+(e.code||e.message),String(e.message||''),'saveMeta');
+      const pl={...local,rev:myRev+1,sid:SID};FB.fs.setDoc(metaRef(),pl,{merge:true}).catch(er=>toast('Couldn’t sync: '+er.code));res={pl,c:false,queued:1}}
+    const {pl,c}=res;myRev=pl.rev;lastSeen={rev:pl.rev,sid:SID};basePl=pl;srvChk=Date.now();
+    if(c){const now=metaPayload(),mine=stab(strip(now))!==stab(strip(local)); // keep anything you did while the save was running
+      applyDoc(ndec(mine?merge3(strip(local),strip(now),strip(pl)):pl));DV++;fillFields();render();toast('Synced with your other device ✓');if(mine)store.saveMeta()}
+    mirrorPut(pl);lsSet('platescan.synced.'+user.uid,String(Date.now()))});
+  saveBusy=job;return job}
+async function fetchServer(){try{const snap=await Promise.race([FB.fs.getDocFromServer(metaRef()),new Promise(r=>setTimeout(()=>r(null),5000))]);if(!snap)return null;srvChk=Date.now();return snap.exists()?snap.data():{}}catch(e){return null}}
+// when the app comes back (or gets signal back), pull in anything another device saved meanwhile
+async function syncNow(){if(!cloudOK||mode!=='cloud'||!user)return;const sv=await fetchServer();if(!sv||!cloudOK||!changedSince(sv))return;
+  const local=metaPayload();if(metaT||stab(strip(local))!==stab(strip(basePl))){clearTimeout(metaT);return metaWrite()}
+  applyDoc(ndec(sv));DV++;basePl=sv;myRev=sv.rev||0;lastSeen={rev:sv.rev||0,sid:sv.sid||null};mirrorPut(sv);fillFields();render();toast('Synced with your other device ✓')}
+// save right away when the app is hidden, closed or updated (a save that was still waiting would be lost)
+function flushSave(){if(mode==='cloud'&&user&&cloudOK&&metaT){clearTimeout(metaT);metaT=null;return metaWrite()}return saveBusy}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushSave();window.__hidAt=Date.now()}
+  else if(mode==='cloud'&&cloudOK&&Date.now()-(window.__hidAt||Date.now())>20000)syncNow()});
+addEventListener('pagehide',()=>{flushSave()});
+addEventListener('online',()=>{if(mode==='cloud'&&cloudOK)syncNow()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){} // ask the phone not to clear PlateScan's storage
 const store={
   saveMeta(){ DV++;if(mode==='guest'){if(!lsSet(GKEY,JSON.stringify(S)))toast('Phone storage is full. Save a backup.');return}
     if(!cloudOK)return; // your data hasn’t loaded yet: saving now would overwrite it with a blank copy
-    clearTimeout(metaT);metaT=setTimeout(()=>FB.fs.setDoc(FB.fs.doc(FB.db,'users',user.uid),nenc({name:S.name,profile:S.profile,weights:S.weights,widgetToken:S.widgetToken||null,favs:S.favs,myFoods:S.myFoods,scans:S.scans,water:trimMap(S.water),dayType:trimMap(S.dayType),freeze:S.freeze,widgetCfg:S.widgetCfg||null,coach:S.coach||null,gold:S.gold??null,potions:S.potions||[],bonus:compactBonus(S.bonus||[]),inv:S.inv||null,boss:S.boss||null,reps:trimMap(S.reps),hero:S.hero||null,chest:S.chest||null,login:S.login||null,invite:S.invite||null,ex:S.ex||{},showcase:S.showcase||[],evWins:S.evWins||{},owned:S.owned||[],frame:S.frame||null,skin:S.skin||null,plan:trimMap(S.plan),got:S.got||{},recipes:S.recipes||{},created:S.created||null,circ:S.circ||null,...xkSave(),...(S.reminder?{reminder:remClean()}:{}),updated:Date.now()}),{merge:true}).catch(e=>{toast('Couldn’t sync: '+e.code);bugReport('Save failed: '+(e.code||e.message),String(e.message||''),'saveMeta')}),600)},
+    clearTimeout(metaT);metaT=setTimeout(metaWrite,600)},
   putMeal(m){ DV++;if(mode==='guest')return this.saveMeta();
     FB.fs.setDoc(FB.fs.doc(FB.db,'users',user.uid,'meals',m.id),m).catch(e=>toast('Couldn’t sync meal: '+e.code))},
   delMeal(id){ DV++;if(mode==='guest')return this.saveMeta();
@@ -2584,21 +2647,54 @@ $('aForm').addEventListener('submit',async e=>{e.preventDefault();if(SBX){sandbo
   }catch(err){pendingMigrate=null;$('aErr').textContent=ERR[err.code]||('Something went wrong ('+(err.code||err.message)+').')}
   finally{$('aSubmit').disabled=!CLOUD_OK}});
 async function uploadAll(meals){for(let i=0;i<meals.length;i+=400){const b=FB.fs.writeBatch(FB.db);for(const m of meals.slice(i,i+400))b.set(FB.fs.doc(FB.db,'users',user.uid,'meals',m.id),m);await b.commit()}}
+function applyDoc(d){S.name=d.name||user.displayName||'';S.profile=Object.assign({act:'1.55'},d.profile||{});S.weights=d.weights||[];S.favs=d.favs||[];S.widgetCfg=d.widgetCfg||null;S.coach=d.coach||null;S.myFoods=d.myFoods||[];S.scans=d.scans||[];S.water=d.water||{};S.dayType=d.dayType||{};S.freeze=Object.assign({owned:0,spent:0,used:[]},d.freeze||{});S.reminder=d.reminder||null;S.widgetToken=d.widgetToken||null;S.gold=d.gold??undefined;S.potions=d.potions||[];S.bonus=d.bonus||[];S.inv=Object.assign({shield:0,gloves:0},d.inv||{});S.boss=d.boss||null;S.reps=d.reps||{};S.hero=d.hero||null;S.chest=d.chest||null;S.login=d.login||null;S.invite=d.invite||null;S.ex=d.ex||{};S.showcase=d.showcase||[];S.evWins=d.evWins||{};S.owned=d.owned||[];S.frame=d.frame||null;S.skin=d.skin||null;S.plan=d.plan||{};S.got=d.got||{};S.recipes=d.recipes||{};S.created=d.created||null;S.circ=d.circ||null;xkLoad(d)}
 async function loadCloud(){
   const fs=FB.fs;S=blank();DV++;
+  let cached=null;try{const c=await fs.getDocFromCache(fs.doc(FB.db,'users',user.uid));if(c.exists())cached=c.data()}catch(e){}
   const [pd,qs]=await Promise.all([fs.getDoc(fs.doc(FB.db,'users',user.uid)),fs.getDocs(fs.collection(FB.db,'users',user.uid,'meals'))]);
-  const d=pd.exists()?ndec(pd.data()):{};S.name=d.name||user.displayName||'';S.profile=Object.assign({act:'1.55'},d.profile||{});S.weights=d.weights||[];S.favs=d.favs||[];S.widgetCfg=d.widgetCfg||null;S.coach=d.coach||null;S.myFoods=d.myFoods||[];S.scans=d.scans||[];S.water=d.water||{};S.dayType=d.dayType||{};S.freeze=Object.assign({owned:0,spent:0,used:[]},d.freeze||{});S.reminder=d.reminder||null;S.widgetToken=d.widgetToken||null;S.gold=d.gold??undefined;S.potions=d.potions||[];S.bonus=d.bonus||[];S.inv=Object.assign({shield:0,gloves:0},d.inv||{});S.boss=d.boss||null;S.reps=d.reps||{};S.hero=d.hero||null;S.chest=d.chest||null;S.login=d.login||null;S.invite=d.invite||null;S.ex=d.ex||{};S.showcase=d.showcase||[];S.evWins=d.evWins||{};S.owned=d.owned||[];S.frame=d.frame||null;S.skin=d.skin||null;S.plan=d.plan||{};S.got=d.got||{};S.recipes=d.recipes||{};S.created=d.created||null;S.circ=d.circ||null;xkLoad(d);S.meals=qs.docs.map(x=>x.data());
+  const raw=pd.exists()?pd.data():{};const d=ndec(raw);myRev=raw.rev||0;srvChk=Date.now();basePl=raw;lastSeen={rev:raw.rev||0,sid:raw.sid||null};
+  recoverCheck(raw,cached);setTimeout(()=>dailyBackup(raw),4000);applyDoc(d);S.meals=qs.docs.map(x=>x.data());
   if(pendingMigrate){const pm=pendingMigrate;pendingMigrate=null;S.name=pm.name;
     if(pm.data){const ids=new Set(S.meals.map(m=>m.id));const add=pm.data.meals.filter(m=>!ids.has(m.id));S.meals.push(...add);
       if(!d.profile)S.profile=Object.assign({},pm.data.profile);const wd=new Set(S.weights.map(w=>w.d));S.weights.push(...pm.data.weights.filter(w=>!wd.has(w.d)));
       await uploadAll(add);lsDel(GKEY)}
     store.saveMeta()}
 }
+// ---------- v25.2: recovery and daily backups ----------
+// progress score = all XP from bonuses + all reps (both only ever go up during normal play)
+function progScore(raw){try{const d=ndec(raw||{});const b=(d.bonus||[]).reduce((a,x)=>a+(+x.xp||0),0);const r=Object.values(d.reps||{}).reduce((a,x)=>a+(+x||0),0);return b+r}catch(e){return 0}}
+let RECOVER=null;
+function recoverCheck(server,cached){const sv=progScore(server);let best=null;
+  const consider=(raw,src,at)=>{if(!raw)return;const sc=progScore(raw);if(sc>sv+30&&(!best||sc>best.sc))best={raw,src,sc,at}};
+  consider(cached,'cache',cached&&cached.updated);
+  try{const m=JSON.parse(lsGet(mirKey())||'null');if(m&&m.d){const same=m.seen&&(m.seen.rev||0)===(server.rev||0)&&(m.seen.sid||null)===(server.sid||null);
+    if(same&&m.pending&&stab(strip(m.d))!==stab(strip(server)))best={raw:m.d,src:'mirror',sc:progScore(m.d),at:m.at,auto:1};else consider(m.d,'mirror',m.at)}}catch(e){}
+  if(best&&server.restoredAt&&(best.at||0)<server.restoredAt)best=null; // a backup was restored on purpose after this copy
+  const dk='platescan.rsNo.'+user.uid;if(best&&!best.auto&&lsGet(dk)===String(best.sc))best=null;
+  RECOVER=best?{...best,sv}:null}
+async function offerRecover(){const r=RECOVER;RECOVER=null;if(!r||mode!=='cloud'||!user)return;
+  if(r.auto){lastSeen={rev:-1,sid:'restore'};applyDoc(ndec(r.raw));DV++;await metaWrite();fillFields();render();toast('Synced progress that hadn’t uploaded yet ✓');return} // this phone's own newer save
+  const when=r.at?new Date(r.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):'earlier';
+  $('recTxt').innerHTML=`This phone has a copy of your progress from <b>${esc(when)}</b> with <b>${fmt(r.sc-r.sv)} more XP and reps</b> than the copy in the cloud. It may have been overwritten by an older copy of the app on another device.`;
+  $('recYes').onclick=async()=>{closeSheet('recSheet');applyDoc(ndec(r.raw));DV++;lsDel('platescan.rsNo.'+user.uid);lastSeen={rev:-1,sid:'restore'};await metaWrite();fillFields();render();sfx('chest');toast('Progress restored ✓')};
+  $('recNo').onclick=()=>{closeSheet('recSheet');lsSet('platescan.rsNo.'+user.uid,String(r.sc));mirrorPut(metaPayload())};
+  openSheet('recSheet')}
+// one cloud backup per day (keeps the last 7), so any bad day can be undone from Settings
+async function dailyBackup(raw){if(mode!=='cloud'||!user||!raw||progScore(raw)<=0)return;const uid=user.uid,today=ymd(Date.now()),k='platescan.bk.'+uid;if(lsGet(k)===today)return;
+  try{const fs=FB.fs,col=fs.collection(FB.db,'users',uid,'backups'),ref=fs.doc(FB.db,'users',uid,'backups',today);const ex=await fs.getDoc(ref);
+    if(!ex.exists())await fs.setDoc(ref,{...raw,bkAt:Date.now(),bkScore:progScore(raw)});lsSet(k,today);
+    const all=await fs.getDocs(col),cut=ymd(dayOffset(8));for(const x of all.docs)if(x.id<cut)fs.deleteDoc(x.ref).catch(()=>{})}catch(e){}}
+async function openBackups(){if(mode!=='cloud'||!user)return toast('Sign in to use cloud backups');const box=$('bkList');box.innerHTML='<p class="muted sm">Loading…</p>';openSheet('bkSheet');
+  try{const fs=FB.fs,snap=await fs.getDocs(fs.collection(FB.db,'users',user.uid,'backups'));const L=snap.docs.map(x=>({id:x.id,d:x.data()})).sort((a,b)=>b.id.localeCompare(a.id));
+    box.innerHTML=L.length?L.map(x=>`<div class="row between bkRow"><div><b>${esc(new Date(x.id+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))}</b><div class="muted sm">Start of the day · ${fmt(x.d.bkScore||progScore(x.d))} XP and reps · ${fmt(ndec(x.d).gold||0)} gold</div></div><button class="small ghost" data-bk="${esc(x.id)}">Restore</button></div>`).join(''):'<p class="muted sm">No backups yet. One is saved automatically each day you open PlateScan.</p>';
+    box.querySelectorAll('[data-bk]').forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.id===b.dataset.bk);if(!x||!confirm('Go back to your progress from the start of '+b.closest('.bkRow').querySelector('b').textContent+'? Anything after that will be replaced. Meals you logged are kept.'))return;
+      const raw={...x.d};delete raw.bkAt;delete raw.bkScore;delete raw.rev;delete raw.sid;applyDoc(ndec(raw));DV++;lastSeen={rev:-1,sid:'restore'};await metaWrite();await FB.fs.setDoc(metaRef(),{restoredAt:Date.now()},{merge:true}).catch(()=>{});closeSheet('bkSheet');fillFields();render();sfx('chest');toast('Backup restored ✓')})}
+  catch(e){box.innerHTML='<p class="muted sm">Couldn’t load backups ('+esc(e.code||e.message)+'). Check your connection.</p>'}}
 async function onUser(u){
   base=null;lastWidget='';
   if(u){user=u;mode='cloud';cloudOK=false;for(let i=0;i<3&&!cloudOK;i++){try{await loadCloud();cloudOK=true}catch(e){if(i<2)await new Promise(r=>setTimeout(r,1200*(i+1)));else{toast('Couldn’t load your data ('+(e.code||e.message)+'). Nothing will be saved until it loads; retrying…');setTimeout(retryCloud,8000)}}}closeSheet('auth');closeSheet('setSheet');
     const k='platescan.lvl.'+u.uid;if(!lsGet(k))lsSet(k,String(game().lv.L)); // no level-up popup for existing progress on a new device
-    fillFields();render();maybeOnboard();socStart();suggStart();refStart();maybeNews();setTimeout(maybeLogin,2600);setTimeout(maybeGetApp,5000);grantStart();setTimeout(liveDeepLink,2500)}
+    fillFields();render();maybeOnboard();socStart();suggStart();refStart();maybeNews();if(RECOVER)setTimeout(offerRecover,1200);setTimeout(maybeLogin,2600);setTimeout(maybeGetApp,5000);grantStart();setTimeout(liveDeepLink,2500)}
   else{socStop();user=null;mode='guest';loadGuest();fillFields();render();suggStart();if(refUnsub){refUnsub();refUnsub=null}maybeNews();setTimeout(maybeLogin,2600);if(lsGet('platescan.pending'))setTimeout(processInvites,900);if(lsGet('platescan.guest')!=='1')showAuth('welcome',true);else maybeOnboard()}
 }
 function renderAccount(){
@@ -2607,7 +2703,7 @@ function renderAccount(){
   if(mode==='cloud'&&user)box.innerHTML=`<div class="row"><span class="gav acAv" data-go="locker" role="button" aria-label="Edit avatar">${myAv()}</span><div style="flex:1"><b>${esc(S.name||'Your account')}</b><div class="muted sm">${esc(user.email)}</div></div></div><p class="muted sm">Signed in. Your meals, weight and level sync across devices.</p><label class="f"><span>Display name</span><input id="nameIn" value="${esc(S.name)}"></label><button class="ghost small" id="outBtn">Sign out</button>`;
   else box.innerHTML=`<b>Using PlateScan without an account</b><p class="muted sm">Your data lives only on this phone. Create an account to back it up and sync to other devices. Your current log comes with you.</p><div class="row"><button class="small red" data-auth="signup">Create account</button><button class="small ghost" data-auth="signin">Sign in</button></div>`;
   const n=$('nameIn');if(n)n.oninput=()=>{S.name=n.value;store.saveMeta();render()};
-  const o=$('outBtn');if(o)o.onclick=async()=>{closeSheet('setSheet');lsDel('platescan.guest');await FB.au.signOut(FB.auth)};
+  const o=$('outBtn');if(o)o.onclick=async()=>{closeSheet('setSheet');lsDel('platescan.guest');try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,3000))])}catch(e){}await FB.au.signOut(FB.auth)};
 }
 
 // ================= theme =================
@@ -3837,7 +3933,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.1'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.2'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -3870,7 +3966,7 @@ function netBanner(){$('netBar').classList.toggle('on',!navigator.onLine)}addEve
 async function checkUpdate(){if(!navigator.onLine||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/name="ps-version" content="([^"]+)"/)||t.match(/const APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION)$('updBar').classList.add('on')}catch(e){}}
 setInterval(checkUpdate,10*60*1000);setTimeout(checkUpdate,4000); // also check a few seconds after the app opens
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-$('updBtn').onclick=async()=>{$('updBtn').disabled=true;$('updBtn').textContent='Updating…';try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update();const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)await new Promise(res=>{const t=setTimeout(res,4000);navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refreshed'){clearTimeout(t);res()}},{once:true});c.postMessage('refresh')})}catch(e){}location.reload()};
+$('updBtn').onclick=async()=>{$('updBtn').disabled=true;$('updBtn').textContent='Updating…';try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,3000))])}catch(e){}try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update();const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)await new Promise(res=>{const t=setTimeout(res,4000);navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refreshed'){clearTimeout(t);res()}},{once:true});c.postMessage('refresh')})}catch(e){}location.reload()};
 // what's new
 
 function showNews(){const c=CHANGELOG[0];$('newsList').innerHTML=`<p class="muted sm" style="text-align:center;margin:-6px 0 6px">Version ${esc(c.v)} · ${esc(c.d)} · ${esc(c.t)}</p>`+c.items.map((d,i)=>`<div class="news" style="--i:${i}"><span class="nb">${i+1}</span><div class="sm">${esc(d)}</div></div>`).join('');openSheet('newsSheet')}
@@ -5707,6 +5803,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.2',d:'Nov 30, 2026',t:'Your progress is safer',items:['Fixed: an old copy of PlateScan left open on another phone, tablet or browser tab could save over newer progress. Every save is now checked against the cloud, and if another device saved first the two are merged. Gold, XP, reps and rewards earned on each device are all kept.','Fixed: progress from the last second before closing the app or tapping Refresh could be lost. PlateScan now saves right away when you leave.','New: if this phone still has newer progress than the cloud, PlateScan restores it or offers to when you open the app.','New: a cloud backup of your progress is saved every day, and the last 7 are kept. Restore one from Settings → Account → Backup.']});
 CHANGELOG.unshift({v:'25.1',d:'Nov 29, 2026',t:'The goals update is here',items:['🎯 Set a personal goal in Quest → Goals and follow a 6 or 8 week path. Every weekly checkpoint pays gold and XP, and finishing unlocks a banner and frame you can’t buy.','⭐ Quest → Weekly has 5 big quests every week, a Weekly chest and a Legendary chest with a new exclusive banner each week.','🤝 Team up in a group for a shared squad rep goal and a Squad chest.','📈 Try the optional monthly fitness test and beat your records.','⚔️ A new boss now unlocks every level.']});
 CHANGELOG.unshift({v:'25.0',d:'Nov 29, 2026',t:'Goals, weekly quests and a boss every level',items:['Personal goals (Quest → Goals): choose get stronger, work out more, eat more protein or reach a weight, and follow a 6 or 8 week path. Each weekly checkpoint pays 150 gold and 250 XP. Finishing the goal pays 1,000 gold and unlocks the Goal Crusher banner and frame. Clear 4 checkpoints for the Pathfinder frame.','Weekly quests now have their own tab with 5 big quests (80 gold and 120 XP each), a Weekly chest at 3 and a Legendary chest at 5. The Legendary chest includes a shield, power gloves and a new exclusive banner each week that you can’t get anywhere else.','Squad goal: in a group, your squad shares one weekly rep goal. Hit it together and everyone opens a Squad chest.','Optional monthly fitness test: max push-ups and squats in 1 minute, plus a plank hold. Your first try each month pays a bonus, beating your best pays a record bonus, and you can see the last 6 months side by side.','New exclusive rewards: 12 banners and 4 animated frames earned only from goals, tests, squads and weekly chests.','New reward screen with light rays, confetti and a fanfare when you open a chest or clear a goal.','A new boss now unlocks every level instead of every 2 levels.','Your goal and weekly progress show at the top of Today.']});
 CHANGELOG.unshift({v:'24.6',d:'Nov 29, 2026',t:'No more talking during fights',items:['Removed the voice coach and spoken rep numbers. On iPhone, the app froze for a moment every time it talked, which stalled the camera and the rep counter. Reps still play the hit sound, and all tips still show on screen.']});
@@ -5944,6 +6041,7 @@ function gaFlow(o){const manual=!!(o&&o.manual),st=needGetApp(),and=/Android/i.t
       go:()=>{done();if(iosWeb){openSettings('remind');setTimeout(()=>{const c=$('calCard');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},400)}else if(mode!=='cloud')showAuth('signup');else{const sw=$('remOn');sw.checked=true;sw.dispatchEvent(new Event('change',{bubbles:true}))}},skip:()=>{snooze('notif');done()}})};
   next()}
 openGetApp=gaFlow;
+document.addEventListener('click',e=>{if(e.target.closest('#bkOpen'))openBackups()});
 
 // ================= v25: goal-driven PlateScan =================
 // Personal goal paths, big weekly quests, an optional monthly fitness test with personal records, squad goals,

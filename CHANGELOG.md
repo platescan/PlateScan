@@ -2,7 +2,15 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.1: What's new pop-up for the goals update (Nov 29, 2026)
+## v25.2: Save safety (Nov 30, 2026)
+- **Stale-device guard.** Every cloud save now includes `rev` (a revision counter) and `sid` (a random per-session id). If more than 10 seconds have passed since the last server check, PlateScan reads the server copy before saving (`getDocFromServer`). If another session saved a higher `rev`, it does a three-way merge (last synced copy vs this phone vs server) instead of overwriting: number changes from both sides are added together (gold, counters), list items added on either side are kept (bonus XP, owned items, weights), and other changed fields keep this phone's latest value. It also checks when the app comes back after being hidden for 20+ seconds, and when the phone goes back online. Offline saves still queue on the phone as before.
+- **Save on close.** A save waiting on the 0.6s timer is sent right away on `visibilitychange` (hidden), `pagehide`, Sign out and the Refresh/update button.
+- **Phone mirror.** Each save also stores a copy in localStorage (`platescan.mirror.<uid>`). On load, if this phone's own copy is newer and no other device has saved since, it's synced automatically.
+- **Recovery prompt.** On load, the Firestore offline cache copy and the mirror are compared with the server using a progress score (all bonus XP plus all reps). If either is 30+ points ahead, PlateScan offers to restore it. This can bring back progress that an old device overwrote, if this phone still has it. It's skipped after a deliberate restore (`restoredAt`).
+- **Daily cloud backups** in `users/{uid}/backups/{yyyy-mm-dd}`: the progress at the start of each day, keeping the last 7. To restore one, go to Settings → Account → Backup → "Restore progress from a daily backup". Logged meals are kept. No rule changes are needed, because `users/{uid}/{document=**}` already covers this.
+- Asks the browser for persistent storage (`navigator.storage.persist`) so iOS is less likely to clear guest data.
+
+ What's new pop-up for the goals update (Nov 29, 2026)
 - The "What's new" pop-up now shows once after refreshing, with the highlights of the goals update (`NEWS_POP` includes 25.1).
 
 ## v25.0: Goals, weekly quests and a boss every level (Nov 29, 2026)
