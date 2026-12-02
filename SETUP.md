@@ -238,6 +238,11 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/mpInv/$(pid + '_' + me()))
             && resource.data.won != true && resource.data.hp > 0
             && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
+            && request.resource.data.members.size() <= 10)
+        // v25.4: joining with the party's invite link (any time this month, up to 10 people)
+        || (resource.data.code is string && request.resource.data.joinCode == resource.data.code
+            && resource.data.won != true && resource.data.hp > 0
+            && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
             && request.resource.data.members.size() <= 10));
     }
     match /mpInv/{iid} {
@@ -452,6 +457,12 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
+
+## Challenge rewards, party links and monthly boss rewards (v25.4)
+- **Update the database rules (step 4).** Party invite links need the new `mparty` rule. Without it, opening a link says the party couldn't be joined. Everything else works without it.
+- **Monthly boss rewards:** Settings → Developer tools → Monthly boss rewards. Enter the gold and XP for each difficulty and tap Save. Players get it within seconds, even mid-month and mid-fight. "Back to default" goes back to the built-in amounts (450/700/1,000/1,400 gold), which the Monthly boss sliders still scale.
+- **Party links:** on the monthly boss card, tap + Invite friends → Share a party invite link.
+- **Challenge rewards:** Friends → Challenge.
 
 ## Save safety and daily backups (v25.2)
 - No setup needed. Backups are stored under your own user data, which the existing rules already cover.

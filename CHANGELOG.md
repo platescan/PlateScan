@@ -2,7 +2,28 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.2: Save safety (Nov 30, 2026)
+## v25.4: Challenge rewards, party links, live monthly boss rewards (Dec 1, 2026)
+- **Weekly challenge rewards** (Friends → Challenge, new "Challenge rewards" card):
+  - Point milestones each week: 90 pts gives 60 gold + 50 XP, 180 pts gives 150 gold + 120 XP, 270 pts gives 300 gold + 250 XP.
+  - Last week's top 3 on your friends board: 400 / 250 / 150 gold (+300 / 200 / 100 XP). 1st place in a group: 200 gold + 150 XP, up to 3 groups a week.
+  - Placings need 3+ people with points and are claimed the following week. Claims are stored in `S.chr` (synced).
+- **Monthly boss party invite link:** `#mbp=<pid>.<code>.<diff>.<yyyy-mm>`.
+  - Parties now get a `code`; older parties get one the first time someone makes a link.
+  - Opening the link (after signing in) joins the party at any point in the month: it adds 80% HP and moves your monthly boss to that party, the same way a regular invite does.
+  - **New rule** in `mparty` (SETUP.md step 4): joining is allowed when `joinCode == code`, the boss isn't beaten, HP > 0 and the party has 10 or fewer people.
+- **Monthly boss rewards (admin):**
+  - New "Monthly boss rewards" box in Developer tools: exact gold and XP per difficulty, saved to `config/game.mbr`. "Back to default" clears it.
+  - Everyone listens to `config/game` live. The difficulty picker, the boss card and the win screen use the new amounts right away.
+  - Players in a monthly boss fight see a "🏆 Win: X gold · Y XP" tag under the health bar. It flashes and shows a pop-up when the rewards change.
+  - The reward is calculated when the boss is beaten, so a mid-fight change applies to that win.
+
+ Bosses unlock with every level (Nov 30, 2026)
+- A boss is now open as soon as you reach its level (`stageState`: beaten, or `L >= stageReq(s)`, else locked by level). The "Beat stage N first" lock is gone.
+- Beaten bosses are tracked from `S.boss.wins` (any stage, any order) plus the old `beat` counter. New helpers: `isBeat`, `beatCount`, `bossTop`, `nextStage`. `beat` still means "every stage up to here is beaten", so older app versions keep working.
+- The Fight button, stage map focus and Quest dot use `nextStage(level)`: the lowest unlocked boss you haven't beaten. The map shows every unlocked boss.
+- Replay rewards apply to any boss you've beaten before. Achievements, requirements, the share card and the profile now use `beatCount` and `bossTop`. Profiles add a `beaten` count.
+
+ Save safety (Nov 30, 2026)
 - **Stale-device guard.** Every cloud save now includes `rev` (a revision counter) and `sid` (a random per-session id). If more than 10 seconds have passed since the last server check, PlateScan reads the server copy before saving (`getDocFromServer`). If another session saved a higher `rev`, it does a three-way merge (last synced copy vs this phone vs server) instead of overwriting: number changes from both sides are added together (gold, counters), list items added on either side are kept (bonus XP, owned items, weights), and other changed fields keep this phone's latest value. It also checks when the app comes back after being hidden for 20+ seconds, and when the phone goes back online. Offline saves still queue on the phone as before.
 - **Save on close.** A save waiting on the 0.6s timer is sent right away on `visibilitychange` (hidden), `pagehide`, Sign out and the Refresh/update button.
 - **Phone mirror.** Each save also stores a copy in localStorage (`platescan.mirror.<uid>`). On load, if this phone's own copy is newer and no other device has saved since, it's synced automatically.
