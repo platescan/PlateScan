@@ -2,7 +2,13 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.4: Challenge rewards, party links, live monthly boss rewards (Dec 1, 2026)
+## v25.5: Monthly boss party invites fixed (Dec 1, 2026)
+- **Bug:** joining from an inbox invite said "That party doesn't exist anymore" (or that it was over) even right after it was sent. The app read the party before joining, and the database rules only let members read it.
+- **Fix (app):** `joinParty` joins first and reads afterwards. If the read is allowed, it checks for a beaten boss, last month's party, a full party (10) or already being a member before joining. Already a member: no extra HP, it just takes you to the fight. A denied join gives a clear message.
+- **Fix (rules, SETUP.md step 4):** `mparty` read now also allows a friend who has a pending invite (`mpInv/{pid}_{uid}`) to read the party. Republish the rules. Joining also works on the old rules, but the "already beaten / full" checks happen before joining only with the new ones.
+- Tested with a rule-enforcing fake database: inbox join on new and old rules, a repeat invite, a beaten party, link join, and someone with no invite being refused.
+
+ Challenge rewards, party links, live monthly boss rewards (Dec 1, 2026)
 - **Weekly challenge rewards** (Friends → Challenge, new "Challenge rewards" card):
   - Point milestones each week: 90 pts gives 60 gold + 50 XP, 180 pts gives 150 gold + 120 XP, 270 pts gives 300 gold + 250 XP.
   - Last week's top 3 on your friends board: 400 / 250 / 150 gold (+300 / 200 / 100 XP). 1st place in a group: 200 gold + 150 XP, up to 3 groups a week.

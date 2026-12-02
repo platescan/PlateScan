@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.4">
+<meta name="ps-version" content="25.5">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3948,7 +3948,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.4'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.5'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4669,17 +4669,25 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mbin
       if(ok)throw er;const m=mbNow();m.pid=null;store.saveMeta();pid=await mbEnsureParty();await send(pid)}
     b.textContent='Invited';sfx('send')}
   catch(er){b.disabled=false;console.warn('party invite',er);toast(er.code==='permission-denied'?'Couldn’t invite: the database said no. Make sure the rules from this update are published, then try again.':'Couldn’t invite: '+(er.code||er.message||'error'))}});
-async function joinParty(inv){const fs=FB.fs,me=user.uid;try{const ref=fs.doc(FB.db,'mparty',inv.pid);
-  const drop=msg=>{fs.deleteDoc(fs.doc(FB.db,'mpInv',inv.pid+'_'+me)).catch(()=>{});toast(msg);sfx('miss')},mine=mbNow();
+async function joinParty(inv){const fs=FB.fs,me=user.uid,ref=fs.doc(FB.db,'mparty',inv.pid),mine=mbNow(),invRef=fs.doc(FB.db,'mpInv',inv.pid+'_'+me);
   const rep=mine&&mine.won; // v23: already beat it? You can still join a friend's party as a replay (30% rewards)
-  const d=await fs.getDoc(ref).catch(()=>null);if(!d||!d.exists())return drop('That party doesn’t exist anymore. Invite removed.');
-  const pd=d.data();if(pd.key&&pd.key!==monthKey())return drop('That invite was for last month’s boss. Invite removed.');
-  if(pd.won||pd.hp<=0)return drop(`${inv.fromName||'Your friend'}’s party already defeated ${inv.boss||'this boss'}. Invite removed.`);
-  if((pd.members||[]).includes(me))return drop('You’re already in this party.');
-  const base=pd.base||mbBase(inv.diff);
-  await fs.updateDoc(ref,{members:fs.arrayUnion(me),['names.'+me]:(S.name||'Friend').slice(0,30),hp:fs.increment(Math.round(base*.8)),max:fs.increment(Math.round(base*.8))});
-  await fs.deleteDoc(fs.doc(FB.db,'mpInv',inv.pid+'_'+me)).catch(()=>{});
-  S.mb={key:monthKey(),diff:inv.diff,start:ymd(Date.now()),checked:ymd(dayOffset(1)),hp:0,max:1,reps:(mbNow()||{}).reps||{},won:false,pid:inv.pid};if(rep){S.mb.replay=(mine.replay||0)+1;S.mb.best=mine.best||mine.diff}store.saveMeta();mbPartyWatch();closeSheet('inboxSheet');goSub('level','bosses');enqueue({type:'ach',k:'Party joined',name:`You’re fighting ${inv.boss} with ${inv.fromName}!`})}
+  const drop=msg=>{fs.deleteDoc(invRef).catch(()=>{});toast(msg);sfx('miss')};
+  const adopt=pd=>{S.mb={key:monthKey(),diff:(pd&&pd.diff)||inv.diff,start:ymd(Date.now()),checked:ymd(dayOffset(1)),hp:0,max:1,reps:(mine||{}).reps||{},won:false,pid:inv.pid};if(rep&&mine.pid!==inv.pid){S.mb.replay=(mine.replay||0)+1;S.mb.best=mine.best||mine.diff}
+    store.saveMeta();mbPartyWatch();closeSheet('inboxSheet');goSub('level','bosses')};
+  try{
+    if(mine&&mine.pid===inv.pid){fs.deleteDoc(invRef).catch(()=>{});closeSheet('inboxSheet');goSub('level','bosses');toast('You’re already in this party 💪');return}
+    // v25.5: invited friends can look at the party first. If that read is blocked (older rules), just try to join.
+    let pd=null;try{const d=await fs.getDoc(ref);if(!d.exists())return drop('That party doesn’t exist anymore. Invite removed.');pd=d.data()}catch(e){}
+    if(pd){if(pd.key&&pd.key!==monthKey())return drop('That invite was for last month’s boss. Invite removed.');
+      if(pd.won||pd.hp<=0)return drop(`${inv.fromName||'Your friend'}’s party already defeated ${inv.boss||'this boss'}. Invite removed.`);
+      if((pd.members||[]).includes(me)){fs.deleteDoc(invRef).catch(()=>{});adopt(pd);toast('You’re already in this party 💪');return}
+      if((pd.members||[]).length>=10)return drop('That party is full (10 people max). Invite removed.')}
+    const base=(pd&&pd.base)||mbBase(inv.diff);
+    try{await fs.updateDoc(ref,{members:fs.arrayUnion(me),['names.'+me]:(S.name||'Friend').slice(0,30),hp:fs.increment(Math.round(base*.8)),max:fs.increment(Math.round(base*.8))})}
+    catch(er){if(er.code==='not-found')return drop('That party doesn’t exist anymore. Invite removed.');
+      if(er.code==='permission-denied'){toast('Couldn’t join: that party may be full or already beat the boss. Ask your friend to send a new invite.');sfx('miss');return}throw er}
+    fs.deleteDoc(invRef).catch(()=>{});const d2=await fs.getDoc(ref).catch(()=>null);adopt(d2&&d2.exists()?d2.data():null);
+    enqueue({type:'ach',k:'Party joined',name:`You’re fighting ${inv.boss||'the monthly boss'} with ${inv.fromName||'your friend'}!`})}
   catch(er){toast('Couldn’t join: '+(er.code||'error'))}}
 function mbRep(dmg){const m=mbNow(),d=ymd(Date.now());m.reps=Object.assign({},m.reps,{[d]:((m.reps||{})[d]||0)+1});
   if(m.pid){const f=FB.fs;f.updateDoc(f.doc(FB.db,'mparty',m.pid),{hp:f.increment(-dmg),[`reps.${user.uid}.${d}`]:f.increment(1)}).catch(()=>{})}else m.hp=Math.max(0,m.hp-dmg)}
@@ -4876,7 +4884,7 @@ const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanne
  ['Friends','Add friends by link, by friend code (bell icon) or from People you may know. Requests, duel challenges and party invites all land in your notification box; push notifications are optional. Keep workout streaks going, duel for gold and nudge each other.'],
  ['Goals','Quest → Goals: pick one personal goal (get stronger, work out more, eat more protein or reach a weight) and get a 6 or 8 week path. Clear the weekly checkpoint to claim 150 gold and 250 XP. Finish the goal for 1,000 gold and the Goal Crusher banner and frame, which you can’t buy. The monthly fitness test is optional: try push-ups and squats for 1 minute, and a plank for as long as you can. Beat your best for a record bonus.'],
  ['Challenge rewards','Friends → Challenge now pays out. Hit 90, 180 and 270 points in a week for gold and XP. Finish top 3 on your friends leaderboard for 400 / 250 / 150 gold, and win a group’s weekly board for 200 gold. Placings count when 3+ people scored, and you claim them the next week.'],
- ['Boss party link','On the monthly boss, tap + Invite friends → Share a party invite link. Anyone who opens it can join your party any time this month, even after you’ve started or while someone is mid-fight (up to 10 people). Each new member adds 80% HP, and everyone gets +50% rewards.'],
+ ['Boss party link','On the monthly boss, tap + Invite friends → Share a party invite link. Anyone who opens it can join your party any time this month, even after you’ve started or while someone is mid-fight (up to 10 people). Each new member adds 80% HP, and everyone gets +50% rewards. Invites sent to a friend’s inbox work the same way: they can join any time until the boss is beaten.'],
  ['Weekly quests','Quest → Weekly has 5 big quests that reset every Monday. Each pays 80 gold and 120 XP. Finish 3 to open the Weekly chest, and all 5 to open the Legendary chest with this week’s exclusive banner. In a group, your squad shares a rep goal for a Squad chest.'],
  ['Gold','Earn gold from bosses, daily rewards, workouts and streak milestones. Spend it on potions, hearts, hero items, pet treats and app themes. The best items take a while to earn on purpose.']];
 function showGuide(){$('guideBody').innerHTML=GUIDE.map(([t,b],i)=>`<details class="cl"${i===0?' open':''}><summary><b>${esc(t)}</b></summary><p class="sm" style="margin:6px 0 0">${esc(b)}</p></details>`).join('');openSheet('guideSheet')}
@@ -5820,6 +5828,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.5',d:'Dec 1, 2026',t:'Party invites fixed',items:['Party invites: friends who tap Join on a monthly boss invite now get into your party, any time until the boss is beaten. Before, it could wrongly say the party was over or didn’t exist.','Clearer messages: if a party really is beaten, full (10 people) or from last month, the invite says so. Tapping an invite twice no longer adds extra boss HP.']});
 CHANGELOG.unshift({v:'25.4',d:'Dec 1, 2026',t:'Challenge rewards and party links',items:['The weekly friends challenge now pays out: gold and XP at 90, 180 and 270 points, plus 400 / 250 / 150 gold for finishing top 3 among your friends, and 200 gold for winning a group. Claim them in Friends → Challenge.','Monthly boss party links: share one link and anyone can join your party any time this month, even after it started or while someone is in a fight.','Monthly boss fights now show what you’ll win, and it updates live if the rewards change.']});
 CHANGELOG.unshift({v:'25.3',d:'Nov 30, 2026',t:'Bosses unlock with every level',items:['Every level up now unlocks that level’s boss right away. You no longer have to beat the bosses in order: reach level 7 and you can fight bosses 1 to 7 in any order.','The Fight boss button picks the lowest unlocked boss you haven’t beaten yet.','“Beat 5 boss stages” and other boss counts now count every boss you’ve beaten, in any order.']});
 CHANGELOG.unshift({v:'25.2',d:'Nov 30, 2026',t:'Your progress is safer',items:['Fixed: an old copy of PlateScan left open on another phone, tablet or browser tab could save over newer progress. Every save is now checked against the cloud, and if another device saved first the two are merged. Gold, XP, reps and rewards earned on each device are all kept.','Fixed: progress from the last second before closing the app or tapping Refresh could be lost. PlateScan now saves right away when you leave.','New: if this phone still has newer progress than the cloud, PlateScan restores it or offers to when you open the app.','New: a cloud backup of your progress is saved every day, and the last 7 are kept. Restore one from Settings → Account → Backup.']});

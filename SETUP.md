@@ -232,7 +232,9 @@ service cloud.firestore {
 
     // Monthly boss parties
     match /mparty/{pid} {
-      allow read: if signedIn() && (resource == null || me() in resource.data.members);
+      // v25.5: friends you invited can look at the party before joining
+      allow read: if signedIn() && (resource == null || me() in resource.data.members
+        || exists(/databases/$(database)/documents/mpInv/$(pid + '_' + me())));
       allow create: if signedIn() && request.resource.data.owner == me() && request.resource.data.members == [me()];
       allow update: if signedIn() && (me() in resource.data.members
         || (exists(/databases/$(database)/documents/mpInv/$(pid + '_' + me()))
@@ -457,6 +459,10 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
+
+## Party invites fixed (v25.5)
+- **Republish the database rules (step 4).** The `mparty` read rule now lets invited friends see the party they were invited to. Copy the whole rules block from step 4 into Firebase → Firestore → Rules and tap Publish.
+- Friends can join from an inbox invite or a party link any time until the boss is beaten (up to 10 people).
 
 ## Challenge rewards, party links and monthly boss rewards (v25.4)
 - **Update the database rules (step 4).** Party invite links need the new `mparty` rule. Without it, opening a link says the party couldn't be joined. Everything else works without it.
