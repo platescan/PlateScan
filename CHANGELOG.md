@@ -2,7 +2,15 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.5: Monthly boss party invites fixed (Dec 1, 2026)
+## v25.7: Boss XP counts toward the next unlock (Dec 2, 2026)
+- `S.boss.gateL` is now the level **before** the boss reward is added (`BT.preL`). If the boss's XP pushes the player up a level, the next boss unlocks right away. Newer players level up faster, so this gives them more to do. Higher-level players still get roughly one new boss per level.
+
+ One new boss per level-up (Dec 2, 2026)
+- **Boss unlock gate:** beating a new stage boss stores the player's level at that moment (`S.boss.gateL`, after the boss XP is added). Unbeaten bosses show a new `wait` state until the level goes above `gateL`, so it's one new boss per level-up and boss XP can't chain into the next unlock.
+- Players who haven't won a boss since updating keep everything their level already unlocked, until their next win.
+- Replays of beaten bosses aren't affected. The level-up screen now says "Next boss unlocked" when the gate opens. Tapping a locked boss explains the rule.
+
+ Monthly boss party invites fixed (Dec 1, 2026)
 - **Bug:** joining from an inbox invite said "That party doesn't exist anymore" (or that it was over) even right after it was sent. The app read the party before joining, and the database rules only let members read it.
 - **Fix (app):** `joinParty` joins first and reads afterwards. If the read is allowed, it checks for a beaten boss, last month's party, a full party (10) or already being a member before joining. Already a member: no extra HP, it just takes you to the fight. A denied join gives a clear message.
 - **Fix (rules, SETUP.md step 4):** `mparty` read now also allows a friend who has a pending invite (`mpInv/{pid}_{uid}`) to read the party. Republish the rules. Joining also works on the old rules, but the "already beaten / full" checks happen before joining only with the new ones.
