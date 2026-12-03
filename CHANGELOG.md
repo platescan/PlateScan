@@ -2,7 +2,12 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.7: Boss XP counts toward the next unlock (Dec 2, 2026)
+## v25.8: Burpees and mountain climbers removed, rep fairness pass (Dec 2, 2026)
+- **Removed:** burpees and mountain climbers. They're marked `off` in `EX`, so they're hidden from the fight, team, duel and favorite pickers and from strength goals. A saved last-used exercise falls back to squats. Their badges only show for people who already have reps in them. The circuits were updated: Quick 7 ends with squats, Core crusher uses sit-ups, Upper body uses a plank, and Cardio burner uses squats and high knees.
+- **Rep check (synthetic pose tests, 30 cases):** squats, push-ups, lunges, sit-ups, jacks, plank, wall sit and bridges count real reps at normal and fast pace (~0.8 s/rep) and reject half reps. The cheats tested were push-ups lying flat, hands-only push-ups, jacks with arms only or feet only, plank lying flat, piked or standing, wall sit barely bent, and bridge twitches. The existing high-knee, pull-up, hand-wave and glitch suites still pass.
+- **Balance (damage per minute at a realistic good-form pace):** high knees ×0.3 → ×0.2 (was ~45/min, about double squats), plank and wall sit ×1 → ×0.8 (holding shouldn't out-earn squats), and jumping jacks get crits (hands meet overhead + feet > 1.7 shoulder widths). Most exercises now sit at about 22–30 damage per minute before crits.
+
+ Boss XP counts toward the next unlock (Dec 2, 2026)
 - `S.boss.gateL` is now the level **before** the boss reward is added (`BT.preL`). If the boss's XP pushes the player up a level, the next boss unlocks right away. Newer players level up faster, so this gives them more to do. Higher-level players still get roughly one new boss per level.
 
  One new boss per level-up (Dec 2, 2026)

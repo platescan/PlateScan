@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.7">
+<meta name="ps-version" content="25.8">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3279,13 +3279,13 @@ const EX={
     pts:[[LM.ls,LM.lh,LM.lk],[LM.rs,LM.rh,LM.rk]]},
   jacks:{name:'Jumping jacks',one:'jumping jack',mult:.5,tip:'Face the camera from 6 to 8 feet back so your hands and feet are in view.',
     pts:[[LM.nose,LM.lw,LM.rw,LM.la,LM.ra,LM.ls,LM.rs]]},
-  plank:{name:'Plank hold',one:'2 seconds of plank',mult:1,timed:true,tip:'Put the phone on the floor beside you, side-on. Hold a straight plank on your elbows or hands, hips off the floor: every 2 seconds of good form is one hit. Lying flat doesn’t count.',
+  plank:{name:'Plank hold',one:'2 seconds of plank',mult:.8,timed:true,tip:'Put the phone on the floor beside you, side-on. Hold a straight plank on your elbows or hands, hips off the floor: every 2 seconds of good form is one hit. Lying flat doesn’t count.',
     pts:[[LM.ls,LM.le,LM.lh,LM.la],[LM.rs,LM.re,LM.rh,LM.ra]]},
-  highknees:{name:'High knees',one:'high knee',mult:.3,home:1,tip:'Face the camera from 6 to 8 feet back. Run in place, driving each knee up to hip height.',pts:[[LM.lh,LM.rh,LM.lk,LM.rk]]},
-  climbers:{name:'Mountain climbers',one:'climber',mult:.35,home:1,tip:'Phone on the floor beside you, side-on. From a plank, drive your knees toward your chest one at a time.',pts:[[LM.ls,LM.lh,LM.lk],[LM.rs,LM.rh,LM.rk]]},
+  highknees:{name:'High knees',one:'high knee',mult:.2,home:1,tip:'Face the camera from 6 to 8 feet back. Run in place, driving each knee up to hip height.',pts:[[LM.lh,LM.rh,LM.lk,LM.rk]]},
+  climbers:{off:1,name:'Mountain climbers',one:'climber',mult:.35,home:1,tip:'Phone on the floor beside you, side-on. From a plank, drive your knees toward your chest one at a time.',pts:[[LM.ls,LM.lh,LM.lk],[LM.rs,LM.rh,LM.rk]]},
   bridge:{name:'Glute bridges',one:'bridge',mult:1,home:1,tip:'Lie on your back side-on to the camera with knees bent. Push your hips up until your body is straight from shoulders to knees.',pts:[[LM.ls,LM.lh,LM.lk],[LM.rs,LM.rh,LM.rk]]},
-  wallsit:{name:'Wall sit',one:'2 seconds of wall sit',mult:1,timed:true,home:1,tip:'Side-on to the camera, back against a wall, thighs level with the floor. Every 2 seconds you hold is one hit.',pts:[[LM.lh,LM.lk,LM.la],[LM.rh,LM.rk,LM.ra]]},
-  burpee:{name:'Burpees',one:'burpee',mult:2,home:1,tip:'Side-on, 8 feet back. Drop to a plank, then jump back up with arms overhead.',pts:[[LM.ls,LM.lh,LM.la],[LM.rs,LM.rh,LM.ra]]}
+  wallsit:{name:'Wall sit',one:'2 seconds of wall sit',mult:.8,timed:true,home:1,tip:'Side-on to the camera, back against a wall, thighs level with the floor. Every 2 seconds you hold is one hit.',pts:[[LM.lh,LM.lk,LM.la],[LM.rh,LM.rk,LM.ra]]},
+  burpee:{off:1,name:'Burpees',one:'burpee',mult:2,home:1,tip:'Side-on, 8 feet back. Drop to a plank, then jump back up with arms overhead.',pts:[[LM.ls,LM.lh,LM.la],[LM.rs,LM.rh,LM.ra]]}
 };
 function makeCounter(ex,opt={}){
   const minGap=opt.minGap??600;const PU={hang:0,rise:0,peak:0,wy0:null,sy0:0,ay0:null,tLow:0,bad:'',fresh:true};const BR={lo:null};const PS={sy0:null,w0:null,gap:0,sMax:0,drift:0,armL:.2};const KN={th:.04,up:null,t0:0,pk:0,side:null,last:null,tEnd:0};let state='up',ema=null,lastRep=-1e9,ext=null,dropped=false,topY=null,botY=null,lostAt=null,cue='',reps=0,good=0;
@@ -3359,9 +3359,10 @@ function makeCounter(ex,opt={}){
       else{ext=Math.min(ext,hip);if(hip>115){state='up';dropped=false;if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<55,depth:ext};cue=ext<55?'Perfect sit-up!':'Good rep!'}else{ev={type:'fast'};cue='Control the way down'}ext=null}}
     }else if(ex==='jacks'){
       if(!vis(lm,[LM.nose,LM.lw,LM.rw,LM.la,LM.ra,LM.ls,LM.rs])){lostAt??=t;cue='Step back so your hands and feet are in view';return null}lostAt=null;
-      const sw=Math.abs(lm[LM.ls].x-lm[LM.rs].x)*asp||.1,feet=Math.abs(lm[LM.la].x-lm[LM.ra].x)*asp/sw,up=lm[LM.lw].y<lm[LM.nose].y&&lm[LM.rw].y<lm[LM.nose].y,down=lm[LM.lw].y>lm[LM.ls].y&&lm[LM.rw].y>lm[LM.rs].y;
-      if(state==='up'){if(up&&feet>1.4){state='down';cue='Back together!'}else if(up||feet>1.4){dropped=true;cue=up?'Feet wider!':'Arms all the way up!'}else cue=reps?'Keep jumping!':'Jump: arms overhead, feet wide'}
-      else if(down&&feet<1.2){state='up';dropped=false;if(t-lastRep>=Math.min(minGap,400)){lastRep=t;reps++;good++;ev={type:'rep',perfect:false}}cue='Good!'}
+      const sw=Math.abs(lm[LM.ls].x-lm[LM.rs].x)*asp||.1,feet=Math.abs(lm[LM.la].x-lm[LM.ra].x)*asp/sw,hands=Math.abs(lm[LM.lw].x-lm[LM.rw].x)*asp/sw,up=lm[LM.lw].y<lm[LM.nose].y&&lm[LM.rw].y<lm[LM.nose].y,down=lm[LM.lw].y>lm[LM.ls].y&&lm[LM.rw].y>lm[LM.rs].y;
+      if(state==='up'){if(up&&feet>1.4){state='down';ext=0;cue='Back together!'}else if(up||feet>1.4){dropped=true;cue=up?'Feet wider!':'Arms all the way up!'}else cue=reps?'Keep jumping!':'Jump: arms overhead, feet wide'}
+      else if(state==='down'&&lm[LM.lw].y<lm[LM.nose].y&&lm[LM.rw].y<lm[LM.nose].y&&hands<.9&&feet>1.7)ext=1;
+      if(state==='down'&&down&&feet<1.2){state='up';dropped=false;if(t-lastRep>=Math.min(minGap,400)){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext===1};cue=ext===1?'Perfect jack!':'Good! Clap overhead for a crit'}else cue='Good!';ext=null}
     }else if(ex==='plank'){
       const [s,e,h,a]=side(lm,EX.plank.pts[0],EX.plank.pts[1]);
       if(!vis(lm,[s,h,a])){lostAt??=t;cue='Get your whole body in view';ext=null;return null}lostAt=null;
@@ -3628,7 +3629,7 @@ const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23
 function btEl(h){$('battle').innerHTML=h}
 function openBattle(s){
   if(BT&&BT.raf)return;if(s==='event'){const m=mbNow();if(!m)return toast('Pick a difficulty for this month’s boss first.');if(m.won)return toast('You already beat this month’s boss!');if(!heartsNow().n)return toast('No hearts left. One comes back every 45 minutes, or buy one in the Shop.')}const b=bossOf(s),B=Object.assign(bossBlank(),S.boss);S.inv=Object.assign({shield:0,gloves:0},S.inv);
-  BT={s,b,ex:lsGet('platescan.ex')||'squat',diff:lsGet('platescan.diff')||'normal',cam:lsGet('platescan.cam')||'user',useShield:false,useGloves:false,phase:'setup',mode:'solo',mb:s==='event',gid:(SOC.groups[0]||{}).id};if(!EX[BT.ex])BT.ex='squat';
+  BT={s,b,ex:(e=>EX[e]&&!EX[e].off?e:'squat')(lsGet('platescan.ex')||'squat'),diff:lsGet('platescan.diff')||'normal',cam:lsGet('platescan.cam')||'user',useShield:false,useGloves:false,phase:'setup',mode:'solo',mb:s==='event',gid:(SOC.groups[0]||{}).id};if(!EX[BT.ex])BT.ex='squat';
   document.body.classList.add('lock');$('battle').classList.add('on');sfx('swoosh');renderSetup();
 }
 function renderSetup(){const {b,s}=BT,dummy=b.dummy,inv=S.inv,rw=dummy?null:rewardFor(s,BT.diff),dd=DIFF[BT.diff],ex=EX[BT.ex];
@@ -3636,7 +3637,7 @@ function renderSetup(){const {b,s}=BT,dummy=b.dummy,inv=S.inv,rw=dummy?null:rewa
   btEl(`<div class="btTop"><button class="x" id="btClose" aria-label="Close">×</button><div style="flex:1"><div class="k">${dummy?'Practice':'Stage '+s}</div><b>${esc(b.n)}</b></div></div>
   <div class="btSb"><div class="bossStage intro">${bossArt(b,'idle')}<div class="taunt">“${esc(b.t)}”</div></div>
   ${dummy?'':`<div class="hpbar big"><i style="width:100%"></i><span>${b.hp} HP</span></div>`}
-  <div class="lbl">Exercise</div><div class="exGrid" id="exSeg">${Object.entries(EX).map(([k,v])=>`<button data-ex="${k}" class="${k===BT.ex?'on':''}">${v.name.replace('Jumping jacks','Jacks').replace('Plank hold','Plank')}${v.mult!==1?` <small>×${v.mult}</small>`:''}</button>`).join('')}</div>
+  <div class="lbl">Exercise</div><div class="exGrid" id="exSeg">${Object.entries(EX).filter(([k,v])=>!v.off).map(([k,v])=>`<button data-ex="${k}" class="${k===BT.ex?'on':''}">${v.name.replace('Jumping jacks','Jacks').replace('Plank hold','Plank')}${v.mult!==1?` <small>×${v.mult}</small>`:''}</button>`).join('')}</div>
   <p class="muted sm" style="margin:-4px 0 10px">${esc(ex.tip)}</p>
   ${dummy?'':`<div class="lbl">Difficulty</div><div class="seg" id="dfSeg">${Object.entries(DIFF).map(([k,v])=>`<button data-df="${k}" class="${k===BT.diff?'on':''}">${v.n}</button>`).join('')}</div>
   <div class="g3 btInfo"><div><b>${dmgPer}</b><span>damage per rep</span></div><div><b>~${reps}</b><span>good reps to win</span></div><div><b>${dd.atk}s</b><span>before it attacks</span></div></div>
@@ -3952,7 +3953,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.7'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.8'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4060,7 +4061,7 @@ function checkBadges(){if(mode==='cloud'&&!cloudOK)return;const key='platescan.b
   for(const k in EXB){const t=exTier(k);if(t>(st[k]??-1)&&!first){enqueue({type:'ach',k:t>=5?'MYTHIC BADGE':'New badge',name:`${badgeTitle(k,t)} · ${fmtEx(k,EXB[k].th[t])} ${EXB[k].n.toLowerCase()}`});postEvent('badge:'+k+':'+t,`earned the ${badgeTitle(k,t)} badge (${fmtEx(k,EXB[k].th[t])} ${EXB[k].n.toLowerCase()})`)}st[k]=t}
   const js=JSON.stringify(st);if(js!==lsGet(key))lsSet(key,js)}
 function renderBadges(){const box=$('exBadges');if(!box)return;const sc=new Set((S.showcase||[]));
-  box.innerHTML=Object.entries(EXB).map(([k,e])=>{const v=exTot(k),t=exTier(k,v),nx=e.th[t+1],pct=nx?Math.min(100,(v-(t>=0?e.th[t]:0))/(nx-(t>=0?e.th[t]:0))*100):100;
+  box.innerHTML=Object.entries(EXB).filter(([k])=>!(EX[k]&&EX[k].off)||exTot(k)>0).map(([k,e])=>{const v=exTot(k),t=exTier(k,v),nx=e.th[t+1],pct=nx?Math.min(100,(v-(t>=0?e.th[t]:0))/(nx-(t>=0?e.th[t]:0))*100):100;
     return `<button class="exb${sc.has(k)?' show':''}${t<0?' locked':''}" data-showcase="${k}">${badgeSVG(k,t,t>=5?'glow':'')}<div class="exm"><b>${t>=0?esc(badgeTitle(k,t)):esc(e.n)}</b><span class="muted sm">${fmtEx(k,v)} ${e.u==='sec'?'held':e.u==='wins'?'wins':'reps'}${nx?` · next at ${fmtEx(k,nx)}`:' · maxed'}</span><div class="track"><i style="width:${pct}%;background:linear-gradient(90deg,${TIERS[BTIERS[Math.min(5,t+1)]][1]},${TIERS[BTIERS[Math.min(5,t+1)]][0]})"></i></div></div>${t>=0?`<span class="eqBtn${sc.has(k)?' on':''}">${sc.has(k)?'✓ Equipped':'Equip'}</span>`:''}</button>`}).join('')+
     Object.keys(S.evWins||{}).map(m=>{const k='ev:'+m+':'+(+m.slice(5)-1),e=EVENT_BOSSES[+m.slice(5)-1];return `<button class="exb${sc.has(k)?' show':''}" data-showcase="${k}">${badgeSVG(k,9)}<div class="exm"><b>${esc(e.n)} Slayer</b><span class="muted sm">Event badge · ${new Date(m+'-15').toLocaleDateString(undefined,{month:'long',year:'numeric'})}</span></div><span class="eqBtn${sc.has(k)?' on':''}">${sc.has(k)?'✓ Equipped':'Equip'}</span></button>`}).join('');
   const eq=(S.showcase||[]).map(k=>myBadgeAll().find(b=>b[0]===k)).filter(Boolean),auto=!eq.length?myBadges():[];
@@ -4137,7 +4138,7 @@ function renderLobby(r){const me=user.uid,host=r.host===me,ms=Object.entries(r.m
   btEl(`<div class="btTop"><button class="x" id="raidLeave" aria-label="Leave">×</button><div style="flex:1"><div class="k">Team fight · ${DIFF[r.diff].n}</div><b>${esc(b.n)}</b></div></div>
   <div class="btSb"><div class="bossStage intro">${bossArt(b,'idle')}</div><div class="hpbar big"><i style="width:100%"></i><span>${hp} HP for ${n} fighter${n>1?'s':''}</span></div>
   <div class="lbl">Fighters (${n})</div><div class="lobby">${ms.map(([id,m])=>`<div class="lm"><span class="gav">${pAv(m)}</span><b>${esc(id===me?'You':m.n)}</b><span class="muted sm">${esc(EX[m.ex]?EX[m.ex].name:'')}</span>${id===r.host?'<span class="pill">Host</span>':''}</div>`).join('')}</div>
-  <div class="lbl">Your exercise</div><div class="exGrid" id="rxSeg">${Object.entries(EX).map(([k,v])=>`<button data-rx="${k}" class="${k===(r.m[me]||{}).ex?'on':''}">${v.name.replace('Jumping jacks','Jacks').replace('Plank hold','Plank')}</button>`).join('')}</div>
+  <div class="lbl">Your exercise</div><div class="exGrid" id="rxSeg">${Object.entries(EX).filter(([k,v])=>!v.off).map(([k,v])=>`<button data-rx="${k}" class="${k===(r.m[me]||{}).ex?'on':''}">${v.name.replace('Jumping jacks','Jacks').replace('Plank hold','Plank')}</button>`).join('')}</div>
   <p class="muted sm">Every good rep from anyone hits the same boss. Each extra fighter adds 75% boss HP, and everyone gets a 25% team bonus on rewards. If you take 3 hits you’re knocked out, but your team can still win. You have ${RAID_MIN} minutes.</p><button class="wide ghost" id="raidLink" style="margin-top:6px">🔗 Invite anyone with a link</button></div>
   <div class="btFoot">${host?`<button class="wide red big" id="raidStart">Start fight${n>1?` (${n})`:''}</button>`:'<div class="cue good" style="margin:0 auto;display:block">Waiting for the host to start…</div>'}</div>`);requestAnimationFrame(segAll)}
 function renderRaidBoard(){const el=$('raidBoard');if(!el||!BT.rd)return;const ms=Object.entries(BT.rd.m||{}).sort((a,b)=>b[1].dmg-a[1].dmg);
@@ -4342,11 +4343,11 @@ Object.assign(EXB,{highknees:{n:'High knees',noun:'Sprinter',u:'reps',th:[100,50
   wallsit:{n:'Wall sit',noun:'Sitter',u:'sec',th:[60,300,900,2400,6000,14400],top:'The Wall',ic:'<path d="M20 3v18"/><circle cx="16" cy="5" r="2"/><path d="M17 7v6h-6v7M17 9l-4 2"/>'},
   burpee:{n:'Burpees',noun:'Burpee-er',u:'reps',th:[25,100,300,750,2000,5000],top:'Phoenix',ic:'<circle cx="12" cy="4" r="2"/><path d="M5 7l7 3 7-3M12 10v4M12 14l-4 6M12 14l4 6M3 21h18"/>'}});
 EXB.pullup.n='Pull-ups (bar)';
-const WORKOUTS=[{k:'q7',n:'Quick 7',d:'Full body in about 7 minutes',c:'#e5432d',segs:[['jacks',30],['wallsit',30],['pushup',10],['situp',15],['squat',15],['plank',30],['highknees',30],['lunge',12],['bridge',15],['climbers',20]]},
+const WORKOUTS=[{k:'q7',n:'Quick 7',d:'Full body in about 7 minutes',c:'#e5432d',segs:[['jacks',30],['wallsit',30],['pushup',10],['situp',15],['squat',15],['plank',30],['highknees',30],['lunge',12],['bridge',15],['squat',12]]},
   {k:'legs',n:'Leg day at home',d:'Squats, lunges and holds',c:'#2f8a5e',segs:[['squat',20],['lunge',16],['wallsit',40],['bridge',20],['squat',15],['highknees',40]]},
-  {k:'core',n:'Core crusher',d:'Abs and plank work',c:'#7d5bb0',segs:[['situp',15],['plank',40],['climbers',30],['bridge',15],['plank',30]]},
-  {k:'upper',n:'Upper body',d:'Push-ups and planks, no weights',c:'#3d8fd8',segs:[['pushup',10],['plank',30],['pushup',8],['climbers',20],['pushup',6]]},
-  {k:'cardio',n:'Cardio burner',d:'Get your heart rate up',c:'#ef7d3c',segs:[['jacks',40],['highknees',40],['burpee',8],['climbers',30],['jacks',30]]}];
+  {k:'core',n:'Core crusher',d:'Abs and plank work',c:'#7d5bb0',segs:[['situp',15],['plank',40],['situp',12],['bridge',15],['plank',30]]},
+  {k:'upper',n:'Upper body',d:'Push-ups and planks, no weights',c:'#3d8fd8',segs:[['pushup',10],['plank',30],['pushup',8],['plank',20],['pushup',6]]},
+  {k:'cardio',n:'Cardio burner',d:'Get your heart rate up',c:'#ef7d3c',segs:[['jacks',40],['highknees',40],['squat',15],['highknees',30],['jacks',30]]}];
 const segTxt=([ex,n])=>EX[ex].timed?`${n}s ${EX[ex].name.replace(' hold','')}`:`${n} ${EX[ex].name.toLowerCase()}`;
 function renderWorkouts(){const box=$('homeWo');if(!box)return;const done=(S.circ&&S.circ.d===ymd(Date.now()))?S.circ.done:[];
   box.innerHTML=WORKOUTS.map(w=>`<button class="wo${done.includes(w.k)?' done':''}" data-wo="${w.k}" style="--c:${w.c}"><span class="woI">${done.includes(w.k)?'✓':'▶'}</span><span class="hm"><b>${esc(w.n)}</b><span class="muted sm">${esc(w.d)} · ${w.segs.length} moves</span></span><span class="woR">${done.includes(w.k)?'Done today':'+30 gold'}</span></button>`).join('')}
@@ -4377,7 +4378,7 @@ let duelDraft=null;
 function openDuelSetup(uid){const p=SOC.profiles[uid]||{};duelDraft={uid,name:p.name||'Friend',hero:p.hero,ex:'squat',stake:50};renderDuelSetup();closeSheet('friendSheet');openSheet('duelSheet')}
 function renderDuelSetup(){const d=duelDraft,g=S.gold||0;$('dsBody').innerHTML=`<div class="dsVs"><span class="gav lg2${frameCls(S.frame)}">${myAv()}</span><b class="vs">VS</b><span class="gav lg2">${pAv(d)}</span></div>
   <p class="sm" style="text-align:center;margin:6px 0 12px">Most good reps in <b>60 seconds</b> wins. You go first, then ${esc(d.name)} has 48 hours to beat your score. <b>Winner takes all the gold.</b> A tie returns both stakes.</p>
-  <div class="lbl">Exercise</div><div class="exGrid light">${Object.entries(EX).filter(([k,v])=>!v.timed&&k!=='pullup').map(([k,v])=>`<button data-dex="${k}" class="${k===d.ex?'on':''}">${esc(v.name.replace('Jumping jacks','Jacks').replace('Mountain climbers','Climbers'))}</button>`).join('')}</div>
+  <div class="lbl">Exercise</div><div class="exGrid light">${Object.entries(EX).filter(([k,v])=>!v.timed&&!v.off&&k!=='pullup').map(([k,v])=>`<button data-dex="${k}" class="${k===d.ex?'on':''}">${esc(v.name.replace('Jumping jacks','Jacks').replace('Mountain climbers','Climbers'))}</button>`).join('')}</div>
   <div class="lbl">Stake (you have ${fmt(g)} gold)</div><div class="row" style="gap:6px;flex-wrap:wrap">${STAKES.map(x=>`<button class="chip${x===d.stake?' on':''}" data-stake="${x}" ${g<x?'disabled':''}>${COIN}${x}</button>`).join('')}</div>
   <p class="muted sm" style="margin-top:10px">The pot: <b>${d.stake*2} gold</b>. Your stake is held until the duel ends and comes back if they decline or don’t play in time.</p>`;
   $('dsBody').insertAdjacentHTML('beforeend',`<label class="row between voiceRow" style="color:var(--ink)"><span><b>Also send a push notification</b><span class="muted sm"> (it always goes to their inbox)</span></span><input type="checkbox" id="dsPush" ${d.push!==false?'checked':''} style="width:22px;min-height:22px;flex:none"></label>`);$('dsGo').disabled=g<d.stake;$('dsGo').textContent=g<d.stake?'Not enough gold':`Stake ${d.stake} gold and go first`}
@@ -4823,7 +4824,7 @@ function renderHeroSheet0(){const c=myAvCfg(),b=myBuild();$('hsTabs').querySelec
   else{const P=S.prof||{},titles=[...RANKS.filter(r=>game().lv.L>=r[0]).map(r=>r[1]),...Object.keys(EXB).filter(k=>exTier(k)>=0).map(k=>badgeTitle(k,exTier(k))),...petTitles()];
     $('hsBody').innerHTML=`<label class="f"><span>Motto (friends see this)</span><input id="pfMotto" maxlength="60" value="${esc(P.motto||'')}" placeholder="No days off"></label>
     <label class="f"><span>Title</span><select id="pfTitle"><option value="">Rank title (automatic)</option>${titles.map(t=>`<option ${t===P.title?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
-    <label class="f"><span>Favorite exercise</span><select id="pfFav"><option value="">None</option>${Object.entries(EX).map(([k,v])=>`<option value="${k}" ${k===P.fav?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>Favorite exercise</span><select id="pfFav"><option value="">None</option>${Object.entries(EX).filter(([k,v])=>!v.off||k===P.fav).map(([k,v])=>`<option value="${k}" ${k===P.fav?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
     <div class="lbl">Profile banner</div><div class="hGrid">${Object.entries(BANNERS).filter(([k,bn])=>!bn.wk||owns('bn:'+k)).map(([k,bn])=>tile('bn:'+k,bn.n,bn.g,(P.banner||'forest')===k,`<span class="bnSw" style="background:${bn.c}"></span>`)).join('')}</div>${shareHTML()}`}}
 const BANNERS={forest:{n:'Forest',g:0,c:'linear-gradient(135deg,#1d4a37,#2a6849)'},ocean:{n:'Ocean',g:300,c:'linear-gradient(135deg,#0b4f7a,#1b7bb5)'},ember:{n:'Ember',g:600,c:'linear-gradient(135deg,#a8321f,#f2b51f)'},royal:{n:'Royal',g:1500,c:'linear-gradient(135deg,#4b1fa8,#c063ff)'},gold:{n:'24k Gold',g:5000,c:'linear-gradient(135deg,#a8730a,#ffe58a,#a8730a)'},aurora:{n:'Aurora',g:9000,c:'linear-gradient(135deg,#0f2b4a,#3df5c8,#c063ff)'}};
 function heroGrid(c){const pv=o=>`<span class="hmini">${heroSVG(Object.assign({},c,o),myBuild())}</span>`;
@@ -5832,6 +5833,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.8',d:'Dec 2, 2026',t:'Fairer reps',items:['Burpees and mountain climbers are gone. They’ve been swapped out of the home circuits, and any badges you already earned for them stay.','Every exercise’s rep counting was re-checked. Real reps count at normal and fast pace, and half reps and cheats (arm-only push-ups, arms-only or feet-only jacks, lying flat in a plank) don’t.','Damage is more even: high knees do a bit less per knee, plank and wall sit a bit less per hold, and jumping jacks can now crit when your hands meet overhead with your feet wide.']});
 CHANGELOG.unshift({v:'25.7',d:'Dec 2, 2026',t:'Boss XP counts',items:['Bosses: XP from beating a boss now counts toward the level-up that unlocks the next one. If a win levels you up, the next boss opens right away, which helps newer players who level up faster.']});
 CHANGELOG.unshift({v:'25.6',d:'Dec 2, 2026',t:'One boss per level',items:['Bosses: you can now beat one new boss per level-up. After a win, the next boss unlocks when you level up again, so nobody can clear 10 bosses in a day. XP from the boss itself doesn’t count toward that level-up.','Beaten bosses can still be replayed any time, and the map shows a 🔒 “Level up to unlock” on the next boss.']});
 CHANGELOG.unshift({v:'25.5',d:'Dec 1, 2026',t:'Party invites fixed',items:['Party invites: friends who tap Join on a monthly boss invite now get into your party, any time until the boss is beaten. Before, it could wrongly say the party was over or didn’t exist.','Clearer messages: if a party really is beaten, full (10 people) or from last month, the invite says so. Tapping an invite twice no longer adds extra boss HP.']});
@@ -6262,7 +6264,7 @@ function sqClaim(){const q=wqS();if(q.sq[q.wk])return;const {tot,target}=sqInfo(
 
 // ---------- personal goal paths ----------
 const GOALS={strength:{n:'Get stronger',ic:'💪',d:'Hit a rep target in a 1-minute test'},consist:{n:'Work out more',ic:'📅',d:'Work out a set number of days a week'},protein:{n:'Eat more protein',ic:'🥩',d:'Hit your protein target most days'},weight:{n:'Reach a weight',ic:'⚖️',d:'Lose or gain to a target weight'}};
-const G_EX=['pushup','squat','situp','lunge','burpee','jacks'];
+const G_EX=['pushup','squat','situp','lunge','jacks'];
 let GPK=null; // goal picker state while choosing
 const lastW=()=>{const w=(S.weights||[]).slice().sort((a,b)=>String(a.d||a.date).localeCompare(String(b.d||b.date))).pop();return w?+w.lb:(+S.profile.w||0)};
 function gTitle(G){const ex=EX[G.ex];return G.k==='strength'?`${G.n} ${ex?ex.name.toLowerCase():'reps'} in 1 minute`:G.k==='consist'?`Work out ${G.per} days a week`:G.k==='protein'?`Hit protein ${G.per} days a week`:`Reach ${G.n} lb`}
