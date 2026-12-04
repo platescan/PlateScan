@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.8">
+<meta name="ps-version" content="25.9">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3326,23 +3326,26 @@ function makeCounter(ex,opt={}){
     }else if(ex==='pushup'){
       const [s,e,w,h,a]=side(lm,EX.pushup.pts[0],EX.pushup.pts[1]);
       if(!vis(lm,[s,e,w,h])){lostAt??=t;cue='Get your whole body in view';return null}lostAt=null;
-      const elb=sm(angAt(lm[s],lm[e],lm[w],asp));
+      // v25.9: fast reps. Smoothing blurs the bottom and top of a quick push-up, so the turn points use the raw elbow angle too.
+      const eRaw=angAt(lm[s],lm[e],lm[w],asp),elb=sm(eRaw),eLo=Math.min(elb,eRaw),eHi=Math.max(elb,eRaw);
       const ankleOk=lm[a]&&(lm[a].visibility??1)>=0.4,line=ankleOk?angAt(lm[s],lm[h],lm[a],asp):170;
       const tilt=Math.abs(Math.atan2(lm[h].y-lm[s].y,(lm[h].x-lm[s].x)*asp))*180/Math.PI,flat=Math.min(tilt,180-tilt)<50;
       if(!flat){cue='Get into a plank: body level with the floor';if(state==='down'){state='up';ext=null}return null}
       // v23: anti-cheat. A real push-up has your hands planted under your shoulders and your shoulders sinking toward the floor.
       // Just bending or raising your arms (lying down, or in a plank with still shoulders) no longer counts.
       const armL=Math.max(.02,Math.hypot((lm[s].x-lm[e].x)*asp,lm[s].y-lm[e].y)+Math.hypot((lm[e].x-lm[w].x)*asp,lm[e].y-lm[w].y));
-      if(state==='up'&&elb>150){PS.sy0=PS.sy0==null?lm[s].y:PS.sy0+(lm[s].y-PS.sy0)*.3;PS.w0={x:lm[w].x,y:lm[w].y};PS.gap=(lm[w].y-lm[s].y)/armL;PS.sMax=lm[s].y;PS.drift=0;PS.armL=armL}
+      if(state==='up'&&eHi>150){PS.sy0=PS.sy0==null?lm[s].y:PS.sy0+(lm[s].y-PS.sy0)*.3;PS.w0={x:lm[w].x,y:lm[w].y};PS.gap=(lm[w].y-lm[s].y)/armL;PS.sMax=lm[s].y;PS.drift=0;PS.armL=armL}
       else if(PS.w0){PS.sMax=Math.max(PS.sMax,lm[s].y);PS.drift=Math.max(PS.drift,Math.hypot((lm[w].x-PS.w0.x)*asp,lm[w].y-PS.w0.y)/PS.armL)}
       const real=()=>{if(!PS.w0)return 'Start at the top of a push-up';if(PS.gap<.4)return 'Hands on the floor, under your shoulders';if(PS.drift>.35)return 'Keep your hands planted on the floor';if((PS.sMax-PS.sy0)/PS.armL<.15)return 'Lower your whole body, not just your arms';return ''};
-      if(state==='up'){if(elb<100){if(line<145){cue='Keep your body straight';dropped=true;ext=Math.min(ext??999,elb)}else{state='down';ext=elb;cue='Push!'}}
-        else if(elb<130){dropped=true;ext=Math.min(ext??999,elb);cue='Lower your chest'}
-        else if(elb>155&&dropped){dropped=false;ext=null;cue='Go lower for it to count';ev={type:'partial'}}
-        else if(elb>155)cue=reps?'Nice. Keep going!':'Lower until your elbows bend past 90°'}
-      else{ext=Math.min(ext,elb);if(elb>155){state='up';dropped=false;const why=real();
+      if(state==='up'){if(eLo<100){if(line<145){cue='Keep your body straight';dropped=true;ext=Math.min(ext??999,eLo)}else{state='down';ext=eLo;cue='Push!'}}
+        else if(eLo<130){dropped=true;ext=Math.min(ext??999,eLo);cue='Lower your chest'}
+        else if(eHi>152&&dropped){dropped=false;ext=null;cue='Go lower for it to count';ev={type:'partial'}}
+        else if(eHi>152)cue=reps?'Nice. Keep going!':'Lower until your elbows bend past 90°'}
+      else{ext=Math.min(ext,eLo);if(eHi>152){state='up';dropped=false;const why=real();
         if(why){cue=why;ev={type:'partial'}}
-        else if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<80,depth:ext};cue=ext<80?'Perfect push-up!':'Good rep!'}else{cue='Slow down, control the rep';ev={type:'fast'}}ext=null;PS.w0=null}}
+        else if(t-lastRep>=Math.min(minGap,320)){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<80,depth:ext};cue=ext<80?'Perfect push-up!':'Good rep!'}else{cue='Slow down, control the rep';ev={type:'fast'}}ext=null;
+        // start the next rep from this top position right away (before, a quick next rep had no baseline and didn't count)
+        PS.w0={x:lm[w].x,y:lm[w].y};PS.sy0=lm[s].y;PS.sMax=lm[s].y;PS.drift=0;PS.gap=(lm[w].y-lm[s].y)/armL;PS.armL=armL}}
     }else if(ex==='lunge'){
       if(!vis(lm,[LM.lh,LM.lk,LM.la,LM.rh,LM.rk,LM.ra])&&!vis(lm,[LM.lk,LM.rk])){lostAt??=t;cue='Step back so both legs are in view';return null}lostAt=null;
       const a1=angAt(lm[LM.lh],lm[LM.lk],lm[LM.la],asp),a2=angAt(lm[LM.rh],lm[LM.rk],lm[LM.ra],asp),ang=sm(Math.min(a1,a2));
@@ -3667,7 +3670,7 @@ $('battle').addEventListener('click',e=>{const t=e.target;if(!BT)return;
   if(t.closest('#btPause')){if(BT.raid)return toast('Team fights can’t be paused');if(BT.pausedAt){chargeShift(performance.now()-BT.pausedAt);BT.atkAt+=performance.now()-BT.pausedAt;BT.pausedAt=0;$('btPause').textContent='❚❚';$('cue').textContent='Go!'}else{BT.pausedAt=performance.now();$('btPause').textContent='▶';$('cue').textContent='Paused. Tap ▶ to continue.'}return}
   if(t.closest('#btAgain')){const s=BT.s;closeBattle(true);openBattle(s);return}
 });
-function stopCam(){liveEnd();if(BT&&BT.stream){BT.stream.getTracks().forEach(t=>t.stop());BT.stream=null}if(BT&&BT.raf){cancelAnimationFrame(BT.raf);BT.raf=0}}
+function stopCam(){try{repFlush()}catch(e){}liveEnd();if(BT&&BT.stream){BT.stream.getTracks().forEach(t=>t.stop());BT.stream=null}if(BT&&BT.raf){cancelAnimationFrame(BT.raf);BT.raf=0}}
 function closeBattle(keep){liveEnd();if(BT&&BT.rUnsub){BT.rUnsub();BT.rUnsub=null}wake(false);stopCam();clearInterval(BT&&BT.cdT);BT=null;$('battle').classList.remove('on');if(!document.querySelector('.sheet.on'))document.body.classList.remove('lock');if(!keep)render()}
 document.addEventListener('change',e=>{if(e.target.id==='voiceTog')lsSet('platescan.voice',e.target.checked?'1':'0')});
 document.addEventListener('visibilitychange',()=>{if(!BT||BT.phase!=='fight'||BT.raid)return;if(document.hidden)BT.pausedAt=performance.now();else if(BT.pausedAt){chargeShift(performance.now()-BT.pausedAt);BT.atkAt+=performance.now()-BT.pausedAt;BT.pausedAt=0}});
@@ -3698,7 +3701,7 @@ function drawPose(lm){const c=$('btC'),v=$('btV');if(!c||!v)return;const W=v.vid
   const on=p=>p&&(p.sh??(p.visibility??1)>=.4);x.lineWidth=Math.max(3,W/120);x.lineCap='round';x.lineJoin='round';x.strokeStyle=BT.flash&&performance.now()-BT.flash<300?'#f2c230':'rgba(127,214,164,.95)';
   x.beginPath();for(const [a,b] of BONES){const p=lm[a],q=lm[b];if(!on(p)||!on(q))continue;x.moveTo(p.x*W,p.y*H);x.lineTo(q.x*W,q.y*H)}x.stroke();
   const r=W/90;x.fillStyle='#fff';x.beginPath();for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if(!on(p))continue;x.moveTo(p.x*W+r,p.y*H);x.arc(p.x*W,p.y*H,r,0,6.2832)}x.fill()}
-function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);BT.loopAt=performance.now();const v=$('btV');if(!v||v.readyState<2)return;const now=performance.now();if(now-BT.lastTs<33)return;
+function loop(){if(!BT||!BT.lmk)return;BT.raf=requestAnimationFrame(loop);BT.loopAt=performance.now();const v=$('btV');if(!v||v.readyState<2)return;if(v.paused&&!BT.pausedAt&&(!BT.vpT||performance.now()-BT.vpT>500)){BT.vpT=performance.now();v.play().catch(()=>{})}const now=performance.now();if(now-BT.lastTs<33)return;
   const gap=BT.lastTs?now-BT.lastTs:0;BT.lastTs=now;if(gap>700)stallShift(gap);if(BT.rebuild||BT.recov)return;
   let lm=null;const t1=performance.now();try{const r=BT.lmk.detectForVideo(v,Math.max(now,(BT.dts||0)+1));BT.dts=now;lm=r&&r.landmarks&&r.landmarks[0]||null;BT.detErr=0}catch(e){BT.detErr=(BT.detErr||0)+1;if(BT.detErr>=8){poseRebuild();return}}poseSpeed(performance.now()-t1);lm=lmSmooth(lm,now);
   try{loopBody(v,now,lm)}catch(e){if(!BT.loopErr){BT.loopErr=1;console.error('fight loop',e)}}}
@@ -3728,10 +3731,17 @@ function onRep(ev){BT.reps++;BT.flash=performance.now();sayRep(BT.reps);if(navig
   if(BT.b.dummy){if(BT.plan)circuitRep();sfx('hit');retrig($('bossWrap'),'hit');dmgNum(ev.perfect?'PERFECT':'+1',ev.perfect);if(ev.perfect)BT.crits++;return}
   const dd=DIFF[BT.diff],crit=!!ev.perfect,dmg=dd.dmg*EX[BT.ex].mult*(BT.useGloves?1.2:1)*(crit?1.5:1)*cheerMult();if(crit)BT.crits++;if(BT.mb){mbRep(dmg);BT.sess+=dmg;const r=mbNow().reps[ymd(Date.now())],I=mbInfo();if(I&&r===I.rec){toast('Recommended reps done for today ✅ Keep going to get ahead!');sfx('ach')}}
   BT.hp-=dmg;BT.atkAt=performance.now()+atkWin();sfx(crit?'crit':'hit');
-  if(BT.raid){const f=FB.fs,u='m.'+user.uid;f.updateDoc(raidRef(BT.raid.gid,BT.raid.rid),{hp:f.increment(-dmg),[u+'.dmg']:f.increment(dmg),[u+'.reps']:f.increment(1),[u+'.crits']:f.increment(crit?1:0)}).catch(()=>{})}
-  const w=$('bossWrap');w.classList.remove('hit','crit');requestAnimationFrame(()=>w.classList.add(crit?'crit':'hit'));dmgNum((crit?'CRIT ':'-')+Math.round(dmg),crit);
-  const r=BT.wr||(BT.wr=w.getBoundingClientRect());burst(r.left+r.width/2,r.top+r.height*.45,{n:crit?26:12,speed:crit?7:4.5,colors:crit?['#f2c230','#fff','#ff8a66']:['#ffffff','#ffe58a'],shape:crit?'star':'circle'});
+  if(BT.raid){repQ('raid',dmg,crit)}
+  setTimeout(()=>{if(!BT)return;const w=$('bossWrap');if(!w)return;w.classList.remove('hit','crit');requestAnimationFrame(()=>w.classList.add(crit?'crit':'hit'));dmgNum((crit?'CRIT ':'-')+Math.round(dmg),crit);
+  const r=BT.wr||(BT.wr=w.getBoundingClientRect());burst(r.left+r.width/2,r.top+r.height*.45,{n:crit?18:8,speed:crit?7:4.5,colors:crit?['#f2c230','#fff','#ff8a66']:['#ffffff','#ffe58a'],shape:crit?'star':'circle'})},16);
   paintHud();if(BT.hp<=0)endFight(true)}
+// v25.9: team fights and boss parties send reps in small batches (one database write per rep made phones stutter)
+const RPQ={raid:null,mp:null,t:0};
+function repQ(k,dmg,crit){const q=RPQ[k]||(RPQ[k]={dmg:0,reps:0,crits:0,ref:k==='raid'?{gid:BT.raid.gid,rid:BT.raid.rid}:{pid:(mbNow()||{}).pid,d:ymd(Date.now())}});q.dmg+=dmg;q.reps++;q.crits+=crit?1:0;if(!RPQ.t)RPQ.t=setTimeout(repFlush,1200)}
+function repFlush(){clearTimeout(RPQ.t);RPQ.t=0;const f=FB&&FB.fs;if(!f||!user)return;
+ const r=RPQ.raid;RPQ.raid=null;if(r&&r.reps){const u='m.'+user.uid;f.updateDoc(raidRef(r.ref.gid,r.ref.rid),{hp:f.increment(-r.dmg),[u+'.dmg']:f.increment(r.dmg),[u+'.reps']:f.increment(r.reps),[u+'.crits']:f.increment(r.crits)}).catch(()=>{})}
+ const m=RPQ.mp;RPQ.mp=null;if(m&&m.reps&&m.ref.pid){f.updateDoc(f.doc(FB.db,'mparty',m.ref.pid),{hp:f.increment(-m.dmg),[`reps.${user.uid}.${m.ref.d}`]:f.increment(m.reps)}).catch(()=>{})}}
+addEventListener('pagehide',()=>repFlush());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')repFlush()});
 function dmgNum(t,crit){const d=document.createElement('div');d.className='dmg'+(crit?' crit':'');d.textContent=t;d.style.left=(35+Math.random()*30)+'%';$('dmgL').appendChild(d);setTimeout(()=>d.remove(),1100)}
 function bossAttack(){BT.hearts--;if(BT.mb){heartsAdd(-1);if(BT.hearts<=0){setTimeout(()=>BT&&mbSession('Out of hearts! One comes back every 45 minutes, or grab one in the Shop.'),600)}}BT.atkAt=performance.now()+atkWin();sfx('bossAtk');const w=$('bossWrap');w.classList.remove('lunge');void w.offsetWidth;w.classList.add('lunge');
   const vg=$('btVig');vg.classList.remove('on');void vg.offsetWidth;vg.classList.add('on');if(navigator.vibrate)navigator.vibrate(200);
@@ -3953,7 +3963,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.8'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.9'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4157,7 +4167,8 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-raid]');if
 // v24.6: no spoken voice lines or spoken rep numbers. On iPhone, speaking froze the fight while it talked.
 // Reps still get the instant hit sound.
 const voiceOn=()=>false;
-function sayRep(n){if(!voiceOn()||!('speechSynthesis' in window))return;setTimeout(()=>{try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(String(n));u.rate=1.2;u.volume=1;ss.speak(u)}catch(e){}},0)}
+function sayRep(n){if(!voiceOn()||!('speechSynthesis' in window))return;setTimeout(()=>{try{const ss=speechSynthesis;if(ss.speaking||ss.pending)return; // v25.9: no cancel() — on iPhones it froze the camera after every rep
+ const u=new SpeechSynthesisUtterance(String(n));u.rate=1.3;u.volume=1;ss.speak(u)}catch(e){}},60)}
 async function wake(on){try{if(on&&'wakeLock' in navigator){BT.wl=await navigator.wakeLock.request('screen')}else if(!on&&BT&&BT.wl){BT.wl.release();BT.wl=null}}catch(e){}}
 function knockOut(){BT.phase='ko';const f=FB.fs,ref=raidRef(BT.raid.gid,BT.raid.rid);sfx('defeat');$('cue').textContent='💫 Knocked out! Your team is still fighting…';
   f.updateDoc(ref,{[`m.${user.uid}.ko`]:true}).then(()=>{const r=BT&&BT.rd;if(r&&!Object.entries(r.m).some(([id,m])=>id!==user.uid&&!m.ko))f.updateDoc(ref,{status:'lost'}).catch(()=>{})}).catch(()=>{})}
@@ -4695,7 +4706,7 @@ async function joinParty(inv){const fs=FB.fs,me=user.uid,ref=fs.doc(FB.db,'mpart
     enqueue({type:'ach',k:'Party joined',name:`You’re fighting ${inv.boss||'the monthly boss'} with ${inv.fromName||'your friend'}!`})}
   catch(er){toast('Couldn’t join: '+(er.code||'error'))}}
 function mbRep(dmg){const m=mbNow(),d=ymd(Date.now());m.reps=Object.assign({},m.reps,{[d]:((m.reps||{})[d]||0)+1});
-  if(m.pid){const f=FB.fs;f.updateDoc(f.doc(FB.db,'mparty',m.pid),{hp:f.increment(-dmg),[`reps.${user.uid}.${d}`]:f.increment(1)}).catch(()=>{})}else m.hp=Math.max(0,m.hp-dmg)}
+  if(m.pid)repQ('mp',dmg,false);else m.hp=Math.max(0,m.hp-dmg)}
 function mbWin(silent){const m=mbNow();if(!m||m.won)return null;m.won=true;const rp=m.replay?mbRepPct(m.replay):1,r={g:mbRew(m.diff).g*rp,xp:mbRew(m.diff).xp*rp},team=MBP&&MBP.members.length>1?1.5:1,today=ymd(Date.now()),b=eventBoss();
   const g=Math.round(r.g*team),xp=Math.round(r.xp*team*potionMult(today));S.gold=(S.gold||0)+g;S.bonus=(S.bonus||[]).concat([{d:today,xp,src:'monthly'}]);const DO=['easy','normal','hard','legend'],had=(S.evWins||{})[b.key];if(!had||DO.indexOf(m.diff)>DO.indexOf(had))S.evWins=Object.assign({},S.evWins,{[b.key]:m.diff});
   heartsAdd(HEART_MAX);if(!m.replay){S.inv=Object.assign({shield:0,gloves:0},S.inv);S.inv.elixir=(S.inv.elixir||0)+1;S.eggs=Object.assign({basic:0,gym:0,gold:0},S.eggs);S.eggs.gold++}
@@ -5833,6 +5844,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.9',d:'Dec 3, 2026',t:'Fast push-ups + smoother tracking',items:['Push-ups: fast reps count now. Quick back-to-back push-ups, and fast ones where you don’t fully lock out, used to get skipped. Half reps and arm-only cheats still don’t count.','Smoother live tracking: the camera no longer freezes for a moment after each rep. The rep-count voice skips a number instead of cutting itself off (that froze iPhone cameras), hit effects run a moment later, and team and party fights send reps in small batches instead of one by one.']});
 CHANGELOG.unshift({v:'25.8',d:'Dec 2, 2026',t:'Fairer reps',items:['Burpees and mountain climbers are gone. They’ve been swapped out of the home circuits, and any badges you already earned for them stay.','Every exercise’s rep counting was re-checked. Real reps count at normal and fast pace, and half reps and cheats (arm-only push-ups, arms-only or feet-only jacks, lying flat in a plank) don’t.','Damage is more even: high knees do a bit less per knee, plank and wall sit a bit less per hold, and jumping jacks can now crit when your hands meet overhead with your feet wide.']});
 CHANGELOG.unshift({v:'25.7',d:'Dec 2, 2026',t:'Boss XP counts',items:['Bosses: XP from beating a boss now counts toward the level-up that unlocks the next one. If a win levels you up, the next boss opens right away, which helps newer players who level up faster.']});
 CHANGELOG.unshift({v:'25.6',d:'Dec 2, 2026',t:'One boss per level',items:['Bosses: you can now beat one new boss per level-up. After a win, the next boss unlocks when you level up again, so nobody can clear 10 bosses in a day. XP from the boss itself doesn’t count toward that level-up.','Beaten bosses can still be replayed any time, and the map shows a 🔒 “Level up to unlock” on the next boss.']});
@@ -6425,7 +6437,8 @@ const VNAMES={f:['Samantha','Ava','Allison','Susan','Zoe','Karen','Moira','Tessa
 function vcVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;const g=AVG[coachCfg().av]||'f';for(const n of VNAMES[g]){const v=vs.find(x=>x.name.includes(n));if(v)return v}return vs.find(v=>/en-US/i.test(v.lang))||vs[0]}catch(e){return null}}
 function coachSay(t,pri){if(!voiceOn()||!('speechSynthesis' in window)||!t)return;const now=Date.now();if(!pri&&now-VC.last<2600)return;VC.last=now;
   const txt=String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\*\*/g,'').replace(/…/g,'.').trim();if(!txt)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt),st=VSTY[coachCfg().style]||[1,1],v=vcVoice();if(v)u.voice=v;u.rate=st[0];u.pitch=st[1];u.volume=1;VC.busy=now+txt.length*70+600;u.onend=()=>{VC.busy=0};speechSynthesis.speak(u)}catch(e){}}
+  try{const ss=speechSynthesis;if(ss.speaking||ss.pending){if(!pri||(BT&&BT.phase==='fight'))return}if(ss.speaking||ss.pending)ss.cancel(); // v25.9: don't cancel mid-fight (froze iPhone cameras)
+  const u=new SpeechSynthesisUtterance(txt),st=VSTY[coachCfg().style]||[1,1],v=vcVoice();if(v)u.voice=v;u.rate=st[0];u.pitch=st[1];u.volume=1;VC.busy=now+txt.length*70+600;u.onend=()=>{VC.busy=0};speechSynthesis.speak(u)}catch(e){}}
 {const _sr=sayRep;sayRep=function(n){if(Date.now()<VC.busy&&typeof n==='number')return;_sr(n)}}
 const vcStart=()=>({gentle:'Here we go. Nice and steady.',hype:'Let’s GO! Fight!',direct:'Fight. Good reps only.',playful:'Showtime! Let’s cook this boss.',analytical:'Begin. Full range on every rep.',savage:'Alright, lazy. Fight!'})[coachCfg().style]||'Fight!';
 const vcWin=()=>savage()?roastPick('win'):({gentle:'You did it. I’m so proud of you.',hype:'BOSS DOWN! Absolute beast!',direct:'Boss down. Good work.',playful:'Boss? Cooked. Chef’s kiss.',analytical:'Victory. Strong rep quality.'})[coachCfg().style]||'Boss down!';

@@ -2,7 +2,19 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.8: Burpees and mountain climbers removed, rep fairness pass (Dec 2, 2026)
+## v25.9: Fast push-ups count, no more freeze after each rep (Dec 3, 2026)
+- **Push-up counter:**
+  - After a rep, the anti-cheat baseline (`PS.w0`) was set to null and only refilled on the next frame with the elbow above 150°. A quick next rep started without a baseline and was rejected ("Start at the top"). Now the baseline is set from the top-of-rep frame.
+  - The bottom and top checks use the raw elbow angle as well as the smoothed one (`eLo` = min, `eHi` = max), so smoothing can't blur fast reps into "half reps". Lockout is 152° (was 155°).
+  - The minimum gap between push-ups is 320 ms (was 600).
+  - Synthetic tests: 0.45 s/rep, 0.4 s/rep without full lockout, and back-to-back reps all count 10/10 (the old counter got 5, 1 and 5). Half reps and the two arm-only cheats still count 0. The squat, lunge, sit-up, jack, plank, wall-sit, bridge, high-knee and pull-up suites all still pass.
+- **Freeze after every rep:**
+  - `sayRep` called `speechSynthesis.cancel()` before every number. On iPhones that stalls the audio session and briefly freezes the camera feed. It now skips a number if the voice is still talking, and `coachSay` doesn't cancel mid-fight either.
+  - Hit effects (damage number, burst, boss shake) run 16 ms after the rep instead of inside the pose frame, with smaller bursts.
+  - Team-fight (raid) and boss-party (`mparty`) damage used one Firestore write per rep. They're now batched every 1.2 s (`repQ`/`repFlush`) and flushed when the camera stops, the page hides or the fight ends.
+  - If the phone pauses the camera `<video>`, the fight loop restarts it.
+
+ Burpees and mountain climbers removed, rep fairness pass (Dec 2, 2026)
 - **Removed:** burpees and mountain climbers. They're marked `off` in `EX`, so they're hidden from the fight, team, duel and favorite pickers and from strength goals. A saved last-used exercise falls back to squats. Their badges only show for people who already have reps in them. The circuits were updated: Quick 7 ends with squats, Core crusher uses sit-ups, Upper body uses a plank, and Cardio burner uses squats and high knees.
 - **Rep check (synthetic pose tests, 30 cases):** squats, push-ups, lunges, sit-ups, jacks, plank, wall sit and bridges count real reps at normal and fast pace (~0.8 s/rep) and reject half reps. The cheats tested were push-ups lying flat, hands-only push-ups, jacks with arms only or feet only, plank lying flat, piked or standing, wall sit barely bent, and bridge twitches. The existing high-knee, pull-up, hand-wave and glitch suites still pass.
 - **Balance (damage per minute at a realistic good-form pace):** high knees ×0.3 → ×0.2 (was ~45/min, about double squats), plank and wall sit ×1 → ×0.8 (holding shouldn't out-earn squats), and jumping jacks get crits (hands meet overhead + feet > 1.7 shoulder widths). Most exercises now sit at about 22–30 damage per minute before crits.
