@@ -2,7 +2,17 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
-## v25.9: Fast push-ups count, no more freeze after each rep (Dec 3, 2026)
+## v25.10: Knee-lift exploit fixed, steady monthly boss pace (Dec 5, 2026)
+- **Squats:**
+  - The counter only looked at one knee's angle, so lifting a knee looked like a 70–90° squat and even scored crits.
+  - Now the hips must drop at least 0.2 leg-lengths below the standing baseline (`SQ.y0`) and both ankles must stay level when both are visible (`SQ.lift`).
+  - A crit needs a knee angle under 85° **and** a 0.3 hip drop.
+- **Lunges:** the same hip-drop check (≥ 0.14), and a crit needs a 0.22 drop. Both feet must stay roughly down, with a lenient threshold because the back heel lifts in a real lunge.
+- **Wall sit:** the hips must be low (floor-to-hip under 0.72 of leg length) and both feet down. Standing on one leg with the other thigh level no longer counts.
+- **Tests:** the knee-lift cheat (normal and fast) now gives 0 reps for squats, lunges and wall sit (before: 5 reps/5 crits, 8/8, 5/5, 5/5). Real squats, fast squats, deep squats (still crit), real lunges and all the other exercise suites still pass.
+- **Monthly boss pace:** `ahead` used to be (damage dealt − expected damage) ÷ base damage per rep. Exercise multipliers, crits, gloves and cheers made it jump unevenly. It's now your reps on this boss minus a fixed monthly rep target (`tgt = max / base dmg / members`), prorated by days elapsed. The midnight heart check uses the same rep measure. Tested: 10 reps with mixed damage (0.2× to crit push-ups) move the pace +1 each, and the value survives a reload.
+
+ Fast push-ups count, no more freeze after each rep (Dec 3, 2026)
 - **Push-up counter:**
   - After a rep, the anti-cheat baseline (`PS.w0`) was set to null and only refilled on the next frame with the elbow above 150°. A quick next rep started without a baseline and was rejected ("Start at the top"). Now the baseline is set from the top-of-rep frame.
   - The bottom and top checks use the raw elbow angle as well as the smoothed one (`eLo` = min, `eHi` = max), so smoothing can't blur fast reps into "half reps". Lockout is 152° (was 155°).

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.9">
+<meta name="ps-version" content="25.10">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3288,7 +3288,7 @@ const EX={
   burpee:{off:1,name:'Burpees',one:'burpee',mult:2,home:1,tip:'Side-on, 8 feet back. Drop to a plank, then jump back up with arms overhead.',pts:[[LM.ls,LM.lh,LM.la],[LM.rs,LM.rh,LM.ra]]}
 };
 function makeCounter(ex,opt={}){
-  const minGap=opt.minGap??600;const PU={hang:0,rise:0,peak:0,wy0:null,sy0:0,ay0:null,tLow:0,bad:'',fresh:true};const BR={lo:null};const PS={sy0:null,w0:null,gap:0,sMax:0,drift:0,armL:.2};const KN={th:.04,up:null,t0:0,pk:0,side:null,last:null,tEnd:0};let state='up',ema=null,lastRep=-1e9,ext=null,dropped=false,topY=null,botY=null,lostAt=null,cue='',reps=0,good=0;
+  const minGap=opt.minGap??600;const PU={hang:0,rise:0,peak:0,wy0:null,sy0:0,ay0:null,tLow:0,bad:'',fresh:true};const BR={lo:null};const SQ={y0:null,L:null,drop:0,lift:0};const PS={sy0:null,w0:null,gap:0,sMax:0,drift:0,armL:.2};const KN={th:.04,up:null,t0:0,pk:0,side:null,last:null,tEnd:0};let state='up',ema=null,lastRep=-1e9,ext=null,dropped=false,topY=null,botY=null,lostAt=null,cue='',reps=0,good=0;
   const sm=v=>ema=ema==null?v:ema*0.5+v*0.5;
   // a point only counts if the camera really sees it AND it's inside the picture (the pose model guesses hidden joints)
   const inF=p=>p.x>-.04&&p.x<1.04&&p.y>-.04&&p.y<1.04;
@@ -3318,11 +3318,18 @@ function makeCounter(ex,opt={}){
       const [h,k,a]=side(lm,EX.squat.pts[0],EX.squat.pts[1]);
       if(!vis(lm,[h,k,a])){lostAt??=t;cue='Step back so your legs are in view';return null}lostAt=null;
       const ang=sm(angAt(lm[h],lm[k],lm[a],asp));
+      // v25.10: a real squat drops your hips with both feet on the floor. Lifting one knee bends it too, but the hips stay up.
+      const legL=Math.max(.05,Math.hypot((lm[h].x-lm[a].x)*asp,lm[h].y-lm[a].y));
+      if(state==='up'&&ang>155){SQ.y0=SQ.y0==null?lm[h].y:SQ.y0+(lm[h].y-SQ.y0)*.3;SQ.L=SQ.L==null?legL:SQ.L+(legL-SQ.L)*.3;SQ.drop=0;SQ.lift=0}
+      else if(SQ.y0!=null){SQ.drop=Math.max(SQ.drop,(lm[h].y-SQ.y0)/SQ.L);const la=lm[LM.la],ra=lm[LM.ra];
+        if(la&&ra&&(la.visibility??1)>=.5&&(ra.visibility??1)>=.5&&inF(la)&&inF(ra))SQ.lift=Math.max(SQ.lift,Math.abs(la.y-ra.y)/SQ.L)}
+      const sqWhy=()=>SQ.y0==null?'Stand tall first':SQ.lift>.2?'Keep both feet on the floor':SQ.drop<.2?'Sit your hips down, both knees bent':'';
       if(state==='up'){if(ang<106){state='down';ext=ang;cue='Now drive up!'}else if(ang<140){dropped=true;ext=Math.min(ext??999,ang);cue='Lower… thighs to parallel'}
         else if(ang>160&&dropped){dropped=false;ext=null;cue='Go deeper for it to count';ev={type:'partial'}}
         else if(ang>160)cue=reps?'Great. Again!':'Squat down until your thighs are level'}
-      else{ext=Math.min(ext,ang);if(ang>160){state='up';dropped=false;
-        if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<85,depth:ext};cue=ext<85?'Perfect depth!':'Good rep!'}else{cue='Slow down, control the rep';ev={type:'fast'}}ext=null}}
+      else{ext=Math.min(ext,ang);if(ang>160){state='up';dropped=false;const why=sqWhy(),deep=ext<85&&SQ.drop>=.3;
+        if(why){cue=why;ev={type:'partial'}}
+        else if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:deep,depth:ext};cue=deep?'Perfect depth!':'Good rep!'}else{cue='Slow down, control the rep';ev={type:'fast'}}ext=null;SQ.drop=0;SQ.lift=0}}
     }else if(ex==='pushup'){
       const [s,e,w,h,a]=side(lm,EX.pushup.pts[0],EX.pushup.pts[1]);
       if(!vis(lm,[s,e,w,h])){lostAt??=t;cue='Get your whole body in view';return null}lostAt=null;
@@ -3349,9 +3356,14 @@ function makeCounter(ex,opt={}){
     }else if(ex==='lunge'){
       if(!vis(lm,[LM.lh,LM.lk,LM.la,LM.rh,LM.rk,LM.ra])&&!vis(lm,[LM.lk,LM.rk])){lostAt??=t;cue='Step back so both legs are in view';return null}lostAt=null;
       const a1=angAt(lm[LM.lh],lm[LM.lk],lm[LM.la],asp),a2=angAt(lm[LM.rh],lm[LM.rk],lm[LM.ra],asp),ang=sm(Math.min(a1,a2));
+      // v25.10: lifting one knee isn't a lunge: the hips have to drop and neither foot leaves the floor
+      const hy=(lm[LM.lh].y+lm[LM.rh].y)/2,legL=Math.max(.05,(Math.hypot((lm[LM.lh].x-lm[LM.la].x)*asp,lm[LM.lh].y-lm[LM.la].y)+Math.hypot((lm[LM.rh].x-lm[LM.ra].x)*asp,lm[LM.rh].y-lm[LM.ra].y))/2);
+      if(state==='up'&&ang>155){SQ.y0=SQ.y0==null?hy:SQ.y0+(hy-SQ.y0)*.3;SQ.L=SQ.L==null?legL:SQ.L+(legL-SQ.L)*.3;SQ.drop=0;SQ.lift=0}
+      else if(SQ.y0!=null){SQ.drop=Math.max(SQ.drop,(hy-SQ.y0)/SQ.L);if(vis(lm,[LM.la,LM.ra]))SQ.lift=Math.max(SQ.lift,(Math.max(lm[LM.la].y,lm[LM.ra].y)-Math.min(lm[LM.la].y,lm[LM.ra].y))/SQ.L)}
+      const luWhy=()=>SQ.y0==null?'Stand tall first':SQ.lift>.6?'Keep both feet on the floor':SQ.drop<.14?'Drop your hips: back knee toward the floor':'';
       if(state==='up'){if(ang<110){state='down';ext=ang;cue='Drive back up!'}else if(ang<145){dropped=true;cue='Lower… back knee toward the floor'}
         else if(ang>160&&dropped){dropped=false;ev={type:'partial'};cue='Go deeper for it to count'}else if(ang>160)cue=reps?'Nice. Switch legs and go!':'Step and lower until your front knee bends to 90°'}
-      else{ext=Math.min(ext,ang);if(ang>160){state='up';dropped=false;if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<90,depth:ext};cue=ext<90?'Perfect lunge!':'Good rep!'}else{ev={type:'fast'};cue='Slow down, control it'}ext=null}}
+      else{ext=Math.min(ext,ang);if(ang>160){state='up';dropped=false;const why=luWhy();if(why){cue=why;ev={type:'partial'}}else if(t-lastRep>=minGap){lastRep=t;reps++;good++;ev={type:'rep',perfect:ext<90&&SQ.drop>=.22,depth:ext};cue=ext<90?'Perfect lunge!':'Good rep!'}else{ev={type:'fast'};cue='Slow down, control it'}ext=null;SQ.drop=0;SQ.lift=0}}
     }else if(ex==='situp'){
       const [s,h,k]=side(lm,EX.situp.pts[0],EX.situp.pts[1]);
       if(!vis(lm,[s,h,k])){lostAt??=t;cue='Get your shoulders, hips and knees in view';return null}lostAt=null;
@@ -3410,6 +3422,10 @@ function makeCounter(ex,opt={}){
       const [h,k,a]=side(lm,EX.wallsit.pts[0],EX.wallsit.pts[1]);
       if(!vis(lm,[h,k,a])){lostAt??=t;cue='Get your hips, knees and ankles in view';ext=null;return null}lostAt=null;
       const ang=sm(angAt(lm[h],lm[k],lm[a],asp)),level=Math.abs(lm[h].y-lm[k].y)<Math.abs(lm[k].y-lm[a].y)*.35;
+      // v25.10: standing on one leg with the other knee up also has a level thigh. In a wall sit the hips are low and both feet are down.
+      const legL=Math.max(.05,Math.hypot((lm[h].x-lm[k].x)*asp,lm[h].y-lm[k].y)+Math.hypot((lm[k].x-lm[a].x)*asp,lm[k].y-lm[a].y));
+      const both=vis(lm,[LM.la,LM.ra]),floorY=both?Math.max(lm[LM.la].y,lm[LM.ra].y):lm[a].y,low=(floorY-lm[h].y)/legL<.72,feet=!both||Math.abs(lm[LM.la].y-lm[LM.ra].y)/legL<.2;
+      if(level&&!(low&&feet)){ext=null;cue='Back against the wall, both feet down, sit low';return null}
       if(ang>=70&&ang<=120&&level){if(ext==null)ext=t;const held=t-ext;cue=`Holding… ${Math.floor(held/1000)}s`;if(held>=2000){ext=t;reps++;good++;ev={type:'rep',perfect:ang<=100}}}
       else{ext=null;cue=ang>120?'Slide lower: thighs level with the floor':'Come up a little: knees at 90°'}
     }else if(ex==='burpee'){
@@ -3963,7 +3979,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.9'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.10'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4891,7 +4907,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
- ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
+ ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Pace is counted in reps: every rep you do moves it by 1, whatever the exercise. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
  ['Charge attacks','Every boss (not the training dummy or duels) charges up a big hit on a timer, even if you keep repping: every 60 seconds on Easy, 45 on Normal, 35 on Hard and 28 on Legend. When it glows and the ⚡ bar shows, do 3 quick reps within 6 seconds (or keep holding a plank or wall sit) to block it. If you don’t, you take a hit.'],
  ['Stage bosses','One new boss per level-up: after you beat a new boss, the next one unlocks when you level up again. XP from the boss counts, so a big win can level you up and unlock the next one right away. Beaten bosses can be replayed any time. Harder difficulties have more HP and less damage per rep, but pay much more. Winning on each difficulty earns its own badge line.'],
  ['Workouts and the camera','Each move has an animated demo on the fight screen showing the movement and where the phone goes. Your phone must see your whole body from the side or the front (each move tells you which). Prop it 6 to 8 feet (about 2 m) away in good light. Each move has “How to do it” steps. Only full, controlled reps count.'],
@@ -5079,11 +5095,12 @@ const HOLI=[['🎆','New Year’s'],['💘','Valentine’s Day'],['☘️','St. 
 const holi=()=>HOLI[new Date().getMonth()];
 function mbDays(m){const s=new Date(m.start+'T12:00'),dim=new Date(s.getFullYear(),s.getMonth()+1,0).getDate();return dim-s.getDate()+1}
 function mbInfo(){const m=mbNow();if(!m)return null;const p=MBP&&m.pid?MBP:null,hp=Math.max(0,p?p.hp:m.hp),max=Math.max(1,p?p.max:m.max),days=m.days||mbDays(m),dl=daysLeftInMonth(),mem=p?(p.members||[]).length||1:1,dmg=DIFF[m.diff].dmg,today=ymd(Date.now());
-  const elapsed=Math.max(0,days-dl),dealt=max-hp,per=max/days,ahead=Math.round((dealt-per*elapsed)/dmg/mem);
+  // v25.10: pace is counted in REPS (your reps vs. a fixed monthly rep target), so every rep moves it by exactly 1 no matter the exercise, crits or boosts
+  const elapsed=Math.max(0,days-dl),dealt=max-hp,per=max/days,tgt=Math.max(1,Math.round(max/dmg/mem)),myTot=Object.values(m.reps||{}).reduce((a,b)=>a+(+b||0),0),ahead=Math.round(myTot-tgt*elapsed/days);
   if(!m.recDay||m.recDay.d!==today)m.recDay={d:today,rec:Math.max(1,Math.ceil(hp/dl/dmg/mem))};
-  return {m,p,hp,max,days,dl,mem,dmg,dealt,per,elapsed,ahead,rec:m.recDay.rec,mine:(m.reps||{})[today]||0,pct:dealt/max,pace:Math.min(1,per*elapsed/max)}}
+  return {m,p,hp,max,days,dl,mem,dmg,dealt,per,elapsed,ahead,tgt,myTot,rec:m.recDay.rec,mine:(m.reps||{})[today]||0,pct:dealt/max,pace:Math.min(1,per*elapsed/max)}}
 function mbCheck(){const m=mbNow();if(!m||m.won||m.replay)return;if(m.pid&&!MBP)return;if(!m.days)m.days=mbDays(m);const y=ymd(dayOffset(1));let d=m.checked||m.start,lost=0;
-  const I=mbInfo();while(d<y){d=addDays(d,1);if(d<m.start)continue;const el=Math.round((new Date(d+'T12:00')-new Date(m.start+'T12:00'))/864e5)+1;if(I.dealt<I.per*(el-1)-1)lost++}
+  const I=mbInfo(),R0=m.reps||{},upTo=dd=>Object.keys(R0).filter(k=>k<dd).reduce((a,k)=>a+(+R0[k]||0),0);while(d<y){d=addDays(d,1);if(d<m.start)continue;const el=Math.round((new Date(d+'T12:00')-new Date(m.start+'T12:00'))/864e5)+1;if(upTo(d)<I.tgt*(el-1)/I.days-1)lost++}
   if(d!==m.checked){m.checked=y;if(lost){lost=Math.min(lost,HEART_MAX);heartsAdd(-lost);const b=eventBoss();enqueue({type:'quest',k:`${b.n} attacked!`,name:`You fell more than a day behind pace. -${lost} ❤ Catch up with a big session!`,xp:''});postEvent('mbhit:'+y,`got hit by ${b.n}`)}store.saveMeta()}}
 function paceLine(I){if(I.m.won)return '';const a=I.ahead;return a>=0?`<span class="paceOk">✅ ${a?fmt(a)+' reps ahead of pace':'right on pace'}</span>`:`<span class="paceBad">⚠️ ${fmt(-a)} reps behind pace</span>`}
 function renderMB(){const box=$('evCard');if(!box)return;const b=eventBoss(),m=mbNow(),dl=daysLeftInMonth(),h=heartsNow(),[he,hn]=holi();
@@ -5844,6 +5861,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.10',d:'Dec 5, 2026',t:'No knee-lift crits + steady pace',items:['Squats, lunges and wall sits: lifting one knee no longer counts (it used to score crits). A real rep needs your hips to drop, with both feet on the floor. Deep squats still crit.','Monthly boss pace is now counted in reps. Every rep moves “reps behind/ahead of pace” by exactly 1, whatever exercise you do and whether it crits.']});
 CHANGELOG.unshift({v:'25.9',d:'Dec 3, 2026',t:'Fast push-ups + smoother tracking',items:['Push-ups: fast reps count now. Quick back-to-back push-ups, and fast ones where you don’t fully lock out, used to get skipped. Half reps and arm-only cheats still don’t count.','Smoother live tracking: the camera no longer freezes for a moment after each rep. The rep-count voice skips a number instead of cutting itself off (that froze iPhone cameras), hit effects run a moment later, and team and party fights send reps in small batches instead of one by one.']});
 CHANGELOG.unshift({v:'25.8',d:'Dec 2, 2026',t:'Fairer reps',items:['Burpees and mountain climbers are gone. They’ve been swapped out of the home circuits, and any badges you already earned for them stay.','Every exercise’s rep counting was re-checked. Real reps count at normal and fast pace, and half reps and cheats (arm-only push-ups, arms-only or feet-only jacks, lying flat in a plank) don’t.','Damage is more even: high knees do a bit less per knee, plank and wall sit a bit less per hold, and jumping jacks can now crit when your hands meet overhead with your feet wide.']});
 CHANGELOG.unshift({v:'25.7',d:'Dec 2, 2026',t:'Boss XP counts',items:['Bosses: XP from beating a boss now counts toward the level-up that unlocks the next one. If a win levels you up, the next boss opens right away, which helps newer players who level up faster.']});
