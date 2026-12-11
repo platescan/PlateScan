@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.10">
+<meta name="ps-version" content="25.11">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -1253,6 +1253,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
   <div class="card"><div class="row between"><h3>Body composition</h3><button class="small ghost" id="scanAddBtn">+ Add scan</button></div>
     <div id="compForm" style="display:none" class="card"><div class="g2"><label class="f"><span>Date</span><input id="cDate" type="date"></label><label class="f"><span>Weight (lb)</span><input id="cW" type="text" autocomplete="off" inputmode="decimal"></label>
       <label class="f"><span>Body fat %</span><input id="cBf" type="text" autocomplete="off" inputmode="decimal"></label><label class="f"><span>Lean mass (lb, optional)</span><input id="cLean" type="text" autocomplete="off" inputmode="decimal" placeholder="from scan"></label></div>
+      <p class="muted sm" style="margin:2px 0 6px">Your body fat % is saved exactly as entered. Lean mass is only used to work it out if you leave body fat % blank.</p>
       <button class="small red" id="cSave">Save scan</button> <span class="muted sm">Updates your targets.</span></div>
     <div id="compBox"></div><div class="fig" style="height:120px" id="compFig"><svg id="compSvg"></svg></div><div class="legend" id="compLeg"></div><div id="compList" style="margin-top:6px"></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Progress photos</h3><label class="btn small" style="min-height:36px;padding:6px 12px;font-size:14px">+ Add photo<input type="file" id="phIn" accept="image/*" style="display:none"></label></div>
@@ -2254,7 +2255,9 @@ $('setTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(
 // ================= settings fields =================
 const fields={pFt:'ft',pIn:'inch',pW:'w',pBf:'bf',pAct:'act',gChange:'change',gWeeks:'weeks',gDaily:'daily',gPro:'pro',gFat:'fat',gWater:'waterGoal'};
 function fillFields(){for(const [id,k] of Object.entries(fields))$(id).value=S.profile[k]??(k==='act'?'1.55':'')}
-for(const [id,k] of Object.entries(fields)){$(id).addEventListener('input',()=>{S.profile[k]=$(id).value;store.saveMeta();renderGoal();render()})}
+for(const [id,k] of Object.entries(fields)){$(id).addEventListener('input',()=>{S.profile[k]=$(id).value;
+  if((k==='bf'||k==='w')&&(S.scans||[]).length){const z=S.scans.at(-1),v=+$(id).value;if(z.d===ymd(Date.now())&&(k==='bf'?v>2&&v<70:v>50&&v<700)){z[k]=v;delete z.lean}}
+  store.saveMeta();renderGoal();render()})}
 function renderGoal(){
   if(typeof renderTrain==='function')renderTrain();
   const t=calc();
@@ -2858,7 +2861,7 @@ function validate(){const s=OBS[obi].dataset.s;let ok=true;
   if(s==='act')ok=!!ob.act;
   if(s==='goal')ok=ob.goal==='keep'||(!!ob.goal&&Math.abs(+ob.change)>0&&Math.abs(+ob.change)<=200);
   $('obNext').disabled=!ok;return ok}
-function setBf(v){v=Math.max(5,Math.min(50,Math.round(+v)||20));ob.bf=v;$('obBf').value=v;$('obBfV').textContent=v;$('obBf').style.setProperty('--p',((v-5)/45*100)+'%');
+function setBf(v){v=Math.max(5,Math.min(50,Math.round(+v*10)/10||20));ob.bf=v;$('obBf').value=v;$('obBfV').textContent=v;$('obBf').style.setProperty('--p',((v-5)/45*100)+'%');
   document.querySelectorAll('[data-bf]').forEach(c=>c.classList.toggle('on',+c.dataset.bf===v))}
 function setWeeks(v){v=Math.max(4,Math.min(52,Math.round(+v)||16));ob.weeks=v;$('obWeeks').value=v;$('obWeeksV').textContent=v;$('obWeeks').style.setProperty('--p',((v-4)/48*100)+'%');pace()}
 function pace(){if(!ob.goal||ob.goal==='keep')return;const r=(+ob.change||0)/(ob.weeks||1),w=+ob.w||180,lose=ob.goal==='lose',lim=lose?Math.min(2,w*0.01):1;
@@ -2938,9 +2941,9 @@ function notFound(code,name){$('bcMsg').textContent='Not in the database yet';
 
 // ================= body composition =================
 $('scanAddBtn').onclick=()=>{const f=$('compForm'),open=f.style.display==='none';f.style.display=open?'':'none';if(open){$('cDate').value=ymd(Date.now());$('cW').value=S.profile.w||'';$('cBf').value=S.profile.bf||'';$('cLean').value=''}};
-$('cSave').onclick=()=>{const d=$('cDate').value||ymd(Date.now()),w=+$('cW').value,lean=+$('cLean').value;let bf=+$('cBf').value;
-  if(!(w>50&&w<700))return toast('Enter your weight in pounds');if(lean>0&&lean<w)bf=Math.round((1-lean/w)*1000)/10;if(!(bf>2&&bf<70))return toast('Enter body fat % or lean mass');
-  S.scans=(S.scans||[]).filter(x=>x.d!==d);S.scans.push({d,w,bf});S.scans.sort((a,b)=>a.d<b.d?-1:1);
+$('cSave').onclick=()=>{const d=$('cDate').value||ymd(Date.now()),w=+$('cW').value,lean=+$('cLean').value,bfIn=$('cBf').value.trim();let bf=Math.round(+bfIn*10)/10;
+  if(!(w>50&&w<700))return toast('Enter your weight in pounds');if(!bfIn&&lean>0&&lean<w)bf=Math.round((1-lean/w)*1000)/10;if(!(bf>2&&bf<70))return toast('Enter body fat % or lean mass');
+  S.scans=(S.scans||[]).filter(x=>x.d!==d);S.scans.push(lean>0&&lean<w?{d,w,bf,lean}:{d,w,bf});S.scans.sort((a,b)=>a.d<b.d?-1:1);
   if(S.scans.at(-1).d===d){S.profile.w=String(w);S.profile.bf=String(bf)}
   S.weights=S.weights.filter(x=>x.d!==d);S.weights.push({d,lb:w});store.saveMeta();fillFields();$('compForm').style.display='none';render();toast('Scan saved · targets updated')};
 $('compList').addEventListener('click',e=>{const b=e.target.closest('[data-delscan]');if(!b)return;S.scans=S.scans.filter(x=>x.d!==b.dataset.delscan);store.saveMeta();render()});
@@ -3979,7 +3982,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.10'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.11'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4906,6 +4909,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 // ================= in-app guide =================
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
+ ['Body scans','Body tab → Body composition → + Add scan. Enter your weight and body fat % from your InBody, DEXA or smart scale. Your body fat % is saved exactly as typed. Lean mass is optional and is only used to work out body fat if you leave that box blank. Changing body fat in Settings also updates today’s scan.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
  ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Pace is counted in reps: every rep you do moves it by 1, whatever the exercise. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
  ['Charge attacks','Every boss (not the training dummy or duels) charges up a big hit on a timer, even if you keep repping: every 60 seconds on Easy, 45 on Normal, 35 on Hard and 28 on Legend. When it glows and the ⚡ bar shows, do 3 quick reps within 6 seconds (or keep holding a plank or wall sit) to block it. If you don’t, you take a hit.'],
@@ -5861,6 +5865,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.11',d:'Dec 10, 2026',t:'Body scan fix',items:['Fixed: the body fat % you type on a scan now stays put. Before, filling in lean mass too replaced it with a different number worked out from lean mass.','Lean mass is still optional. Leave body fat blank and it’s worked out from lean mass.','Changing body fat or weight in Settings now updates today’s scan too, so the Body tab shows the same number.','Decimals like 18.4% no longer get rounded when you re-run Set up.']});
 CHANGELOG.unshift({v:'25.10',d:'Dec 5, 2026',t:'No knee-lift crits + steady pace',items:['Squats, lunges and wall sits: lifting one knee no longer counts (it used to score crits). A real rep needs your hips to drop, with both feet on the floor. Deep squats still crit.','Monthly boss pace is now counted in reps. Every rep moves “reps behind/ahead of pace” by exactly 1, whatever exercise you do and whether it crits.']});
 CHANGELOG.unshift({v:'25.9',d:'Dec 3, 2026',t:'Fast push-ups + smoother tracking',items:['Push-ups: fast reps count now. Quick back-to-back push-ups, and fast ones where you don’t fully lock out, used to get skipped. Half reps and arm-only cheats still don’t count.','Smoother live tracking: the camera no longer freezes for a moment after each rep. The rep-count voice skips a number instead of cutting itself off (that froze iPhone cameras), hit effects run a moment later, and team and party fights send reps in small batches instead of one by one.']});
 CHANGELOG.unshift({v:'25.8',d:'Dec 2, 2026',t:'Fairer reps',items:['Burpees and mountain climbers are gone. They’ve been swapped out of the home circuits, and any badges you already earned for them stay.','Every exercise’s rep counting was re-checked. Real reps count at normal and fast pace, and half reps and cheats (arm-only push-ups, arms-only or feet-only jacks, lying flat in a plank) don’t.','Damage is more even: high knees do a bit less per knee, plank and wall sit a bit less per hold, and jumping jacks can now crit when your hands meet overhead with your feet wide.']});

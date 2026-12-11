@@ -2,6 +2,13 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.11: Body scan fix (Dec 10, 2026)
+- **Bug:** on + Add scan, if lean mass was filled in, `cSave` always recomputed body fat as `1 - lean/weight` and overwrote the typed %. InBody shows several "lean" figures (lean body mass, skeletal muscle mass, fat-free mass), so the result rarely matched, and it was saved to the scan and `S.profile.bf`.
+- **Fix:** a typed body fat % always wins (rounded to 0.1). Lean mass is only used when body fat is blank, and is stored on the scan as `lean`.
+- Editing body fat or weight in Settings (`pBf`/`pW`) now also updates the latest scan when it's dated today, so the Body tab tiles match the profile.
+- `setBf` in Set up keeps one decimal instead of rounding to a whole number.
+- **Tests (t2511):** 190 lb + 18.4% + lean 86.2 saves 18.4% (before: 54.6%). Blank % + lean 155 gives 18.4%. A Settings edit to 17.2 updates today's scan and the Body tab, and survives a reload.
+
 ## v25.10: Knee-lift exploit fixed, steady monthly boss pace (Dec 5, 2026)
 - **Squats:**
   - The counter only looked at one knee's angle, so lifting a knee looked like a 70–90° squat and even scored crits.
