@@ -2,6 +2,17 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.12: Eating out (Dec 23, 2026)
+- **New: Eating out:** New meal → 🍽️ Eating out (`#restSheet`).
+  - **Near me:** asks for location (`navigator.geolocation`), then finds restaurants, fast food and cafes within about 1.5 miles using OpenStreetMap's free Overpass API (overpass-api.de, falling back to overpass.kumi.systems). No key needed. Results are sorted by distance, and duplicate locations of the same chain are merged.
+  - **Search:** search any restaurant by name. Restaurants that aren't on the map can still be used ("Use “…”").
+  - **Chain menus:** `RMENU` has 15 chains with their published US nutrition. Items are added as "Item (Restaurant)", and Chipotle is built part by part.
+  - **Other restaurants:** search that restaurant online (Open Food Facts + USDA, sorted to match the restaurant name), use an AI estimate (`aiMenu`: your Gemini key or the built-in AI, returning JSON items), or enter the numbers yourself. Online, AI and manual items are saved to My foods.
+  - Recent restaurants are remembered on the device (`platescan.rest.recent`).
+- **Simple names in online search:** the new `simpleName()` reorders USDA comma names ("Chicken, broilers or fryers, breast, meat only, cooked, roasted" → "Chicken breast (roasted)", "Beef, ground, 80% lean meat / 20% fat, raw" → "Ground beef 80/20 (raw)", "McDONALD'S, BIG MAC" → "Big Mac", brand McDonald's). Open Food Facts names drop a repeated brand, trailing sizes and ALL CAPS. The brand now shows on the line under the name (`f[8]`).
+- `fetchT` now accepts request options (needed for the Overpass POST).
+- **Tests:** nearby list (sorting, merging duplicates, menu tags), menu filter and add, AI estimate, manual entry, any-name restaurant, the added counter, 4 items reaching the meal, and simple names for OFF and USDA results. There were no page errors.
+
 ## v25.11: Body scan fix (Dec 10, 2026)
 - **Bug:** on + Add scan, if lean mass was filled in, `cSave` always recomputed body fat as `1 - lean/weight` and overwrote the typed %. InBody shows several "lean" figures (lean body mass, skeletal muscle mass, fat-free mass), so the result rarely matched, and it was saved to the scan and `S.profile.bf`.
 - **Fix:** a typed body fat % always wins (rounded to 0.1). Lean mass is only used when body fat is blank, and is stored on the scan as `lean`.

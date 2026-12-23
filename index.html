@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.11">
+<meta name="ps-version" content="25.12">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -142,6 +142,7 @@ label.f span{display:block;margin-bottom:3px;color:var(--mute)}
 .chip.on{background:linear-gradient(135deg,#1d4a37,#2a6849);border-color:transparent;color:#fff}
 .chip small{opacity:.7;font-weight:400;margin-left:4px}
 .res{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.rRow{cursor:pointer;padding:9px 0}.rGo{font-size:22px;color:var(--mute)}.rMenuTag{color:var(--fat);font-weight:700}.rH{margin:12px 0 2px;font-size:14px}.rWay{margin-top:10px}.rWay summary{cursor:pointer}#restSheet textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;resize:vertical;margin-bottom:6px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
 .item .mac{font-size:12px;color:var(--mute)}
 .qty{display:flex;align-items:center;gap:2px}
@@ -1368,6 +1369,7 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
     <div id="aiBox" style="display:none"></div>
     <div id="quick"></div>
     <div class="sugg" id="sugg"></div>
+    <button class="ghost wide" id="restBtn" style="margin:0 0 8px">🍽️ Eating out? Pick the restaurant</button>
     <input id="search" placeholder="Search foods: chicken, rice, pizza…" autocomplete="off">
     <div id="results"></div>
     <details><summary>Add a custom food from a label</summary>
@@ -1386,6 +1388,13 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
     <button class="ghost small" id="saveRecipe" style="margin-bottom:8px">Save these ingredients as a recipe</button>
     <button class="red wide" id="logBtn">Log meal</button>
   </div>
+</div>
+
+<!-- v25.12 RESTAURANTS -->
+<div class="sheet" id="restSheet" role="dialog" aria-label="Eating out" style="z-index:40">
+  <div class="sh"><button class="x" id="restBack" aria-label="Back" style="visibility:hidden">‹</button><h2 id="restTitle" style="flex:1">Eating out</h2><button class="x" data-close="restSheet" aria-label="Close">×</button></div>
+  <div class="sb" id="restBody"></div>
+  <div class="sf"><button class="red wide" id="restDone">Done</button></div>
 </div>
 
 <!-- v25.2 RECOVERY + BACKUPS -->
@@ -3982,7 +3991,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.11'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.12'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4577,10 +4586,10 @@ document.addEventListener('click',e=>{const t=e.target;let b;
 // v23.6: online search tries 3 free sources in order, caches results and never spams them:
 // 1) Open Food Facts' new search (fast), 2) Open Food Facts' old search (limited to 10 a minute), 3) USDA FoodData Central (great for everyday foods like parfaits).
 const USDA_KEY='DEMO_KEY',OFFC=new Map(),OFFT=[];
-const fetchT=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+const fetchT=(u,ms,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);return fetch(u,Object.assign({signal:c.signal},o||{})).finally(()=>clearTimeout(t))};
 function offRow(p,usOnly){const n=p.nutriments||{},srv=n['energy-kcal_serving']!=null&&+n['energy-kcal_serving']>0,g=k=>+(srv?n[k+'_serving']:n[k+'_100g'])||0;let k=srv?+n['energy-kcal_serving']:+(n['energy-kcal_100g']||0);if(!(k>0)&&n['energy_100g']&&!srv)k=n['energy_100g']/4.184;
-  const nm=p.product_name_en||p.product_name||'',br=Array.isArray(p.brands)?p.brands[0]:(p.brands||'').split(',')[0],name=((br?String(br).trim()+' ':'')+nm).trim().slice(0,60);
-  return name&&nm&&k>0?[name,srv&&p.serving_size?String(p.serving_size).slice(0,30):'100 g',Math.round(k),Math.round(g('proteins')*10)/10,Math.round(g('fat')*10)/10,Math.round(g('carbohydrates')*10)/10,p.code?String(p.code):'',offExtras(p,k=>+(srv?n[k+'_serving']:n[k+'_100g']),1)]:null}
+  const nm=p.product_name_en||p.product_name||'',br=Array.isArray(p.brands)?p.brands[0]:(p.brands||'').split(',')[0],sn=simpleName(nm,br),name=sn.n;
+  return name&&nm&&k>0?[name,srv&&p.serving_size?String(p.serving_size).slice(0,30):'100 g',Math.round(k),Math.round(g('proteins')*10)/10,Math.round(g('fat')*10)/10,Math.round(g('carbohydrates')*10)/10,p.code?String(p.code):'',offExtras(p,k=>+(srv?n[k+'_serving']:n[k+'_100g']),1),sn.b]:null}
 const usOrder=a=>a.sort((x,y)=>((y.countries_tags||[]).includes('en:united-states')?1:0)-((x.countries_tags||[]).includes('en:united-states')?1:0));
 async function srcNew(q){const r=await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=30&langs=en&fields=code,product_name,product_name_en,brands,nutriments,serving_size,countries_tags,ingredients_text_en,ingredients_text,allergens_tags`,6000);if(!r.ok)throw 0;const j=await r.json(),hits=usOrder(j.hits||[]);
   let out=hits.map(offRow).filter(Boolean);
@@ -4594,9 +4603,9 @@ async function srcUsda(q){const r=await fetchT(`https://api.nal.usda.gov/fdc/v1/
     let mul=1,serv='100 g';const fm=(f.foodMeasures||[]).find(m=>m.gramWeight>0&&m.disseminationText&&!/quantity not specified/i.test(m.disseminationText));
     if(f.dataType==='Branded'&&f.servingSize>0&&/^(g|grm|ml|mlt)$/i.test(f.servingSizeUnit||'')){mul=f.servingSize/100;serv=(f.householdServingFullText?f.householdServingFullText+' · ':'')+Math.round(f.servingSize)+(/^m/i.test(f.servingSizeUnit)?' ml':' g')}
     else if(fm){mul=fm.gramWeight/100;serv=fm.disseminationText.slice(0,30)}
-    const tc=t=>t.toLowerCase().replace(/(^|[\s,(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());const br=f.brandName||f.brandOwner||'',name=((br&&f.dataType==='Branded'?tc(br)+' ':'')+tc(f.description||'')).slice(0,60);
+    const tc=t=>t.toLowerCase().replace(/(^|[\s,(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());const br=f.dataType==='Branded'?(f.brandName||f.brandOwner||''):'',sn=simpleName(f.dataType==='Branded'?tc(f.description||''):(f.description||''),br?tc(br):'',f.dataType!=='Branded'),name=sn.n;
     const ex=offExtras({ingredients_text:f.ingredients||''},k=>({fiber:v(1079,'291'),sugars:v(2000,'269'),'saturated-fat':v(1258,'606'),sodium:v(1093,'307')!=null?v(1093,'307')/1000:null})[k],mul);
-    const r1=x=>Math.round((x||0)*mul*10)/10;return [name,serv,Math.round(kc*mul),r1(v(1003,'203')),r1(v(1004,'204')),r1(v(1005,'205')),f.gtinUpc?String(f.gtinUpc):'',ex]}).filter(Boolean)}
+    const r1=x=>Math.round((x||0)*mul*10)/10;return [name,serv,Math.round(kc*mul),r1(v(1003,'203')),r1(v(1004,'204')),r1(v(1005,'205')),f.gtinUpc?String(f.gtinUpc):'',ex,sn.b]}).filter(Boolean)}
 const OFFP=new Map();function offFind(q){const key=q.toLowerCase();if(OFFC.has(key))return Promise.resolve(OFFC.get(key));if(!OFFP.has(key))OFFP.set(key,offFind0(q,key).finally(()=>OFFP.delete(key)));return OFFP.get(key)}
 async function offFind0(q,key){let out=[],src='',ok=false;
   for(const [fn,nm] of [[srcNew,'Open Food Facts'],[srcOld,'Open Food Facts'],[srcUsda,'USDA FoodData Central']]){try{const r=await fn(q);ok=true;if(r.length){out=r;src=nm;break}}catch(e){}}
@@ -4605,11 +4614,135 @@ async function offFind0(q,key){let out=[],src='',ok=false;
   const res={ok,src,list:out.slice(0,15)};if(ok)OFFC.set(key,res);return res}
 async function offSearch(q){const box=$('offRes');if(!box||!q)return;box.innerHTML='<div class="aiLoad"><span class="spin"></span>Searching millions of foods…</div>';
   const res=await offFind(q);if($('search').value.trim().toLowerCase()!==q.toLowerCase()||!box.isConnected)return;OFF_RES=res.list;
-  box.innerHTML=OFF_RES.length?OFF_RES.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px"><button class="x finfoB" data-finfo-off="${i}" aria-label="Nutrition details">ⓘ</button><button class="small" data-offadd="${i}">Add</button></div></div>`).join('')+`<p class="muted sm" style="margin:4px 0 0">From ${res.src}. Check the label if numbers look off.</p>`
+  box.innerHTML=OFF_RES.length?OFF_RES.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${f[8]?esc(f[8])+' · ':''}${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px"><button class="x finfoB" data-finfo-off="${i}" aria-label="Nutrition details">ⓘ</button><button class="small" data-offadd="${i}">Add</button></div></div>`).join('')+`<p class="muted sm" style="margin:4px 0 0">From ${res.src}. Check the label if numbers look off.</p>`
    :res.ok?'<p class="muted sm">Nothing found online either. Try fewer words, or add it as a custom food.</p>':'<p class="muted sm">The online food databases are busy right now. Try again in a minute, or add it as a custom food.</p><button class="small ghost" data-offsearch>Try again</button>'}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-offsearch]');if(b){offSearch($('search').value.trim());return}
-  const a=e.target.closest('[data-offadd]');if(a){const f=OFF_RES[+a.dataset.offadd];if(f){addFood(f);saveMyFood(f);$('search').value='';$('results').innerHTML='';$('offRes').innerHTML='';toast(f[0]+' added and saved to My foods')}}});
+  const a=e.target.closest('[data-offadd]');if(a){let f=OFF_RES[+a.dataset.offadd];if(f){if(f[8])f=[f[0]+' ('+f[8]+')',...f.slice(1,8)];addFood(f);saveMyFood(f);$('search').value='';$('results').innerHTML='';$('offRes').innerHTML='';toast(f[0]+' added and saved to My foods')}}});
+
+// ================= v25.12: simple food names for online results =================
+// USDA names read like "Chicken, broilers or fryers, breast, meat only, cooked, roasted". This turns them into "Chicken breast (roasted)".
+const SN_NOISE=/^(nfs|ns as to .*|not further specified|meat only|broilers or fryers|regular|enriched|unenriched|commercial|commercially prepared|prepared|prepared from recipe|from restaurant|from fast food|from restaurant or fast food|fast foods?|restaurant|includes .*|with added .*|without salt|with salt|fluid|ready-to-eat|ready to eat|unprepared|separable lean only|separable lean and fat|all grades|choice|select|trimmed to .*|year round average|mature seeds|edible portion|unheated|unspecified|made with .*|family style|chinese|italian|mexican|latino|plain|original|upc:.*|gtin:.*|\d+% fat|\d+% lean)$/i;
+const SN_STATE=/^(raw|cooked|roasted|grilled|fried|baked|boiled|steamed|broiled|braised|stewed|scrambled|poached|canned|frozen|dried|dry|toasted|microwaved|pan-fried|deep-fried|smoked)$/i;
+const SN_AFTER=/^(breast|thigh|thighs|wing|wings|drumstick|leg|fillet|filet|loin|tenderloin|sirloin|ribeye|patty|patties|nuggets|strips|tenders|sandwich|burrito|bowl|salad|soup|bar|bars|sauce|juice|chips|pie|cake|roll|rolls|wrap|slice|slices)$/i;
+const snCaps=t=>{const L=(t.match(/[a-z]/g)||[]).length,U=(t.match(/[A-Z]/g)||[]).length;return U>3&&U>L*2};
+const snTitle=t=>t.toLowerCase().replace(/(^|[\s(/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bMc([a-z])/g,(m,a)=>'Mc'+a.toUpperCase()).replace(/'S\b/g,"'s");
+const snCap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function snShort(t,n){t=t.replace(/\s+/g,' ').trim();if(t.length<=n)return t;const c=t.slice(0,n);return c.slice(0,c.lastIndexOf(' ')>n*.6?c.lastIndexOf(' '):n).replace(/[\s,&-]+$/,'')}
+function simpleName(raw,brand,usda){let s=String(raw||'').replace(/,?\s*(upc|gtin)\s*:.*$/i,'').trim(),b=String(brand||'').trim();
+  if(snCaps(s))s=snTitle(s);if(snCaps(b))b=snTitle(b);
+  if(usda&&s.includes(',')){let parts=s.split(/\s*,\s*/).filter(Boolean);
+    // restaurant entries look like "McDONALD'S, BIG MAC"
+    let chain=false;if(!b&&parts.length>1&&(/'s$/i.test(parts[0])||restFind(parts[0]))){b=snTitle(parts[0]);parts=parts.slice(1);chain=true}
+    if(chain&&parts.length===1)return {n:snShort(snTitle(parts[0]),44),b:snShort(b,24)}
+    while(parts.length>1&&SN_NOISE.test(parts[0]))parts.shift();
+    const noun=parts[0],pre=[],post=[];let state='',ratio='';
+    for(const p of parts.slice(1)){const lr=p.match(/(\d+)% lean.*?(\d+)% fat/i);if(lr){ratio=lr[1]+'/'+lr[2];continue}
+      if(SN_STATE.test(p)){if(!state||state==='cooked')state=p.toLowerCase();continue}if(SN_NOISE.test(p)||p.split(' ').length>3||pre.length+post.length>=2)continue;(SN_AFTER.test(p)?post:pre).push(p.toLowerCase())}
+    s=snCap([...pre,noun.toLowerCase(),...post].join(' '))+(ratio?' '+ratio:'')+(state?` (${state})`:'')}
+  else{if(b&&s.toLowerCase().startsWith(b.toLowerCase()+' '))s=s.slice(b.length+1);
+    s=s.split(/\s[-|–—]\s/)[0].replace(/\s*[,(]?\s*\d+(\.\d+)?\s?(oz|fl\.? ?oz|g|kg|ml|l|lb|lbs|ct|count|pack|pk)\b\.?\)?\s*$/i,'').trim();s=snCap(s)}
+  return {n:snShort(s,44)||snShort(String(raw),44),b:snShort(b,24)}}
+
+// ================= v25.12: restaurants (nearby, chain menus, online lookup, AI estimate, manual) =================
+// Chain menu numbers are from each chain's published US nutrition info: [name, serving, kcal, protein, fat, carbs].
+const RMENU=[
+ {n:"McDonald's",k:['mcdonalds'],i:[['Big Mac','1 sandwich',590,25,34,46],['Quarter Pounder with Cheese','1 sandwich',520,30,26,42],['McDouble','1 sandwich',400,22,20,33],['Cheeseburger','1 sandwich',300,15,13,32],['McChicken','1 sandwich',400,14,21,39],['Filet-O-Fish','1 sandwich',390,16,19,38],['Chicken McNuggets','10 pieces',410,23,24,26],['Chicken McNuggets','6 pieces',250,14,15,15],['Fries','medium',320,5,15,43],['Fries','large',480,7,23,65],['Egg McMuffin','1 sandwich',310,17,13,30],['Sausage McMuffin with Egg','1 sandwich',480,20,31,30],['Hotcakes (butter and syrup)','3 hotcakes',580,9,15,101],['Hash Brown','1',140,1,8,16]]},
+ {n:'Chick-fil-A',k:['chickfila'],i:[['Chicken Sandwich','1 sandwich',420,29,18,41],['Spicy Chicken Sandwich','1 sandwich',450,28,19,45],['Grilled Chicken Sandwich','1 sandwich',390,28,12,44],['Nuggets','8 count',250,27,11,11],['Nuggets','12 count',380,40,17,16],['Grilled Nuggets','8 count',130,25,3,1],['Grilled Nuggets','12 count',200,38,5,2],['Chick-n-Strips','3 count',310,29,14,16],['Waffle Fries','medium',420,5,24,45],['Mac & Cheese','medium',450,20,28,29],['Chick-fil-A Sauce','1 packet',140,0,13,6],['Chicken Biscuit','1',460,19,23,45]]},
+ {n:'Chipotle',k:['chipotle'],note:'Build it like you ordered: add each part (one regular scoop each).',i:[['Flour tortilla (burrito)','1 tortilla',320,8,9,50],['Crispy corn tortilla','1 tortilla',70,1,3,10],['White rice','4 oz',210,4,4,40],['Brown rice','4 oz',210,4,6,36],['Black beans','4 oz',130,8,1.5,22],['Pinto beans','4 oz',130,8,1.5,21],['Chicken','4 oz',180,32,7,0],['Steak','4 oz',150,21,6,1],['Barbacoa','4 oz',170,24,7,2],['Carnitas','4 oz',210,23,12,0],['Sofritas','4 oz',150,8,10,9],['Fajita veggies','2 oz',20,1,0,5],['Fresh tomato salsa','4 oz',25,0,0,4],['Roasted chili-corn salsa','4 oz',80,3,1.5,16],['Sour cream','2 oz',110,2,9,2],['Cheese','1 oz',110,6,8,1],['Guacamole','4 oz',230,2,22,8],['Queso blanco','2 oz',120,5,9,4],['Chips','1 bag',540,7,25,73]]},
+ {n:'Taco Bell',k:['tacobell'],i:[['Crunchy Taco','1 taco',170,8,9,13],['Soft Taco','1 taco',180,9,8,18],['Crunchwrap Supreme','1',530,16,21,71],['Cheesy Gordita Crunch','1',500,20,28,41],['Chalupa Supreme (beef)','1',360,14,20,30],['Burrito Supreme (beef)','1',390,16,14,50],['Bean Burrito','1',350,13,9,54],['Chicken Quesadilla','1',510,27,27,37],['Mexican Pizza','1',540,20,30,46],['Nachos BellGrande','1',740,16,38,82],['Cinnamon Twists','1 order',170,1,6,27]]},
+ {n:'Subway',k:['subway'],note:'6-inch on Italian bread with lettuce, tomato and onion. A footlong is 2 servings.',i:[['Turkey','6-inch',280,20,3.5,41],['Ham','6-inch',290,18,4.5,43],['Oven Roasted Chicken','6-inch',300,23,4,43],['Rotisserie-Style Chicken','6-inch',320,26,6,41],['Italian B.M.T.','6-inch',410,20,20,41],['Spicy Italian','6-inch',470,20,27,40],['Meatball Marinara','6-inch',480,21,21,52],['Steak & Cheese','6-inch',340,24,11,42],['Tuna','6-inch',450,19,24,40],['Veggie Delite','6-inch',210,9,2,39],['Cookie','1',210,2,10,30]]},
+ {n:'Starbucks',k:['starbucks'],note:'Drinks are grande with 2% milk unless noted.',i:[['Caffè Latte','grande',190,13,7,19],['Cappuccino','grande',140,9,5,14],['Caramel Macchiato','grande',250,10,7,35],['Iced Caramel Macchiato','grande',250,10,7,37],['Caffè Mocha (whipped cream)','grande',370,14,15,44],['Caramel Frappuccino (whipped cream)','grande',380,4,16,55],['Iced Brown Sugar Oatmilk Shaken Espresso','grande',120,2,3,20],['Pink Drink','grande',140,1,2.5,27],['Cold Brew (black)','grande',5,0,0,0],['Bacon & Gruyère Egg Bites','2 bites',300,19,20,9],['Spinach, Feta & Egg White Wrap','1',290,20,8,34],['Butter Croissant','1',260,5,14,29]]},
+ {n:"Wendy's",k:['wendys'],i:[["Dave's Single",'1 burger',590,29,37,39],["Dave's Double",'1 burger',860,49,55,40],['Baconator','1 burger',960,57,66,38],['Jr. Bacon Cheeseburger','1 burger',370,19,22,25],['Spicy Chicken Sandwich','1 sandwich',500,28,20,51],['Chicken Nuggets','10 pieces',450,23,30,24],['Fries','medium',350,5,16,47],['Chili','small',250,17,9,23],['Chocolate Frosty','small',350,9,9,58]]},
+ {n:'In-N-Out Burger',k:['innout'],i:[['Hamburger','1 burger',360,16,16,37],['Cheeseburger','1 burger',430,20,21,39],['Double-Double','1 burger',610,37,34,41],['Double-Double Protein Style','1 burger',520,33,39,11],['French Fries','1 order',370,6,15,52],['Chocolate Shake','15 oz',590,16,29,72]]},
+ {n:"Raising Cane's",k:['raisingcanes','canes'],i:[['Chicken Finger','1 finger',130,13,6,6],["Cane's Sauce",'1 cup',190,0,19,3],['Crinkle-Cut Fries','1 order',390,5,19,51],['Texas Toast','1 slice',140,4,5,19],['Coleslaw','1 side',100,1,7,11],['The Box Combo (no drink)','4 fingers, fries, toast, slaw, sauce',1340,59,73,108],['3 Finger Combo (no drink)','3 fingers, fries, toast, sauce',1110,44,61,92]]},
+ {n:'Panda Express',k:['pandaexpress'],note:'Entrees and sides are one Panda serving each. A plate is 1 side + 2 entrees.',i:[['Orange Chicken','1 entree',490,25,23,51],['Beijing Beef','1 entree',470,13,26,46],['Broccoli Beef','1 entree',150,9,7,13],['Kung Pao Chicken','1 entree',290,16,19,14],['Grilled Teriyaki Chicken','1 entree',300,36,13,8],['Honey Walnut Shrimp','1 entree',360,13,23,35],['String Bean Chicken Breast','1 entree',210,12,12,13],['Chow Mein','1 side',510,13,20,80],['Fried Rice','1 side',520,11,16,85],['White Steamed Rice','1 side',380,7,0,87],['Super Greens','1 side',90,6,3,10]]},
+ {n:'Five Guys',k:['fiveguys'],i:[['Hamburger','1 burger (2 patties)',840,39,55,39],['Cheeseburger','1 burger (2 patties)',980,47,67,40],['Little Hamburger','1 burger (1 patty)',540,23,26,39],['Little Cheeseburger','1 burger (1 patty)',610,27,32,39],['Fries','little',526,8,23,72],['Fries','regular',953,13,41,131]]},
+ {n:'Burger King',k:['burgerking'],i:[['Whopper','1 burger',670,31,40,50],['Whopper with Cheese','1 burger',760,35,47,51],['Whopper Jr.','1 burger',330,15,18,27],['Chicken Fries','9 pieces',280,13,17,20],['Original Chicken Sandwich','1 sandwich',680,24,40,56],['Fries','medium',380,5,17,53]]},
+ {n:'Whataburger',k:['whataburger'],i:[['Whataburger','1 burger',590,29,25,62],['Whataburger with Cheese','1 burger',700,34,34,63],['Double Meat Whataburger','1 burger',820,49,42,63],['Whatachick\u2019n Strips','3 strips',400,31,19,26],['Fries','medium',400,5,20,53],['Honey Butter Chicken Biscuit','1',650,22,36,58]]},
+ {n:"Popeyes",k:['popeyes'],i:[['Chicken Sandwich (classic)','1 sandwich',700,28,42,50],['Chicken Sandwich (spicy)','1 sandwich',700,28,42,50],['Handcrafted Tenders','3 pieces',445,35,22,26],['Cajun Fries','regular',260,3,14,30],['Red Beans & Rice','regular',250,8,14,24],['Biscuit','1',210,3,11,24]]},
+ {n:"Domino's",k:['dominos'],note:'One slice of a large (14") pizza.',i:[['Cheese pizza, hand tossed','1 slice',290,12,11,36],['Pepperoni pizza, hand tossed','1 slice',300,13,12,36],['Cheese pizza, thin crust','1 slice',210,9,12,17],['Pepperoni pizza, thin crust','1 slice',230,10,14,17],['Boneless Chicken','8 pieces',580,28,28,51]]}
+];
+const rkey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+function restFind(name){const k=rkey(name);if(!k)return null;return RMENU.find(m=>m.k.some(x=>k===x||k.startsWith(x)))||null}
+const RS={view:'home',rest:null,near:null,nearT:0,loc:null,added:0,ai:null,on:null};
+const restRecent=()=>{try{return JSON.parse(lsGet('platescan.rest.recent')||'[]')}catch(e){return []}};
+function restRemember(n){lsSet('platescan.rest.recent',JSON.stringify([n,...restRecent().filter(x=>x!==n)].slice(0,6)))}
+const miles=(a,b,c,d)=>{const R=3958.8,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const distTxt=d=>d==null?'':d<.1?'nearby':d.toFixed(d<10?1:0)+' mi';
+function getLoc(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:'nogeo'});navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),e=>no({code:e.code===1?'denied':'unavail'}),{enableHighAccuracy:false,timeout:12000,maximumAge:300000})})}
+async function nearbyRestaurants(loc){const q=`[out:json][timeout:15];nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${loc.lat.toFixed(4)},${loc.lon.toFixed(4)});out center 80;`;
+  let j=null;for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const r=await fetchT(u,16000,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(r.ok){j=await r.json();break}}catch(e){}}
+  if(!j)throw {code:'net'};const seen=new Map();
+  for(const el of j.elements||[]){const t=el.tags||{},n=(t.brand||t.name||'').trim(),la=el.lat??(el.center&&el.center.lat),lo=el.lon??(el.center&&el.center.lon);if(!n||la==null)continue;
+    const d=miles(loc.lat,loc.lon,la,lo),k=rkey(n),cur=seen.get(k);if(!cur||d<cur.d)seen.set(k,{n:t.name&&restFind(t.name)?t.name:n,d,c:(t.cuisine||'').split(';')[0].replace(/_/g,' '),fast:t.amenity==='fast_food'})}
+  return [...seen.values()].sort((a,b)=>a.d-b.d).slice(0,40)}
+function restRow(r){const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}"><div><b>${esc(r.n)}</b><div class="muted sm">${[distTxt(r.d),r.c&&snCap(r.c),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}
+function renderRest(){const b=$('restBody');if(!b)return;$('restBack').style.visibility=RS.view==='menu'?'visible':'hidden';$('restDone').textContent=RS.added?`Done · ${RS.added} added`:'Done';
+  if(RS.view==='home'){$('restTitle').textContent='Eating out';
+    b.innerHTML=`<input id="restQ" placeholder="Search a restaurant, any name" autocomplete="off" value="${esc(RS.q||'')}"><button class="ghost wide" id="restNear" style="margin:8px 0">📍 Find restaurants near me</button><div id="restList"></div>`;renderRestList();return}
+  const R=RS.rest,m=R.menu;$('restTitle').textContent=R.n;
+  b.innerHTML=`${m?`${m.note?`<p class="muted sm" style="margin:0 0 6px">${esc(m.note)}</p>`:''}<input id="rItemQ" placeholder="Find an item on the menu" autocomplete="off"><div id="rMenu"></div>`:`<p class="muted sm" style="margin:0 0 6px">${esc(R.n)} isn’t in the menu list yet. Pick one of the ways below to add what you had.</p>`}
+   <div class="card rWay"><b>🔎 Search ${esc(R.n)} online</b><div class="row" style="gap:6px;margin-top:6px"><input id="rOnQ" placeholder="What did you get? e.g. chicken bowl" autocomplete="off" style="flex:1"><button class="small" id="rOnGo">Search</button></div><div id="rOnRes"></div></div>
+   <div class="card rWay"><b>✨ Describe it and let AI estimate</b>${aiKey()||aiBuiltIn()?`<textarea id="rAiQ" rows="2" placeholder="e.g. large carne asada burrito with rice, beans and cheese" style="margin-top:6px"></textarea><button class="small" id="rAiGo">Estimate macros</button><div id="rAiRes"></div>`:`<p class="muted sm" style="margin:4px 0">Turn on Smart answers to estimate meals from any restaurant.</p><button class="small ghost" id="rAiSetup">Turn on Smart answers</button>`}</div>
+   <details class="card rWay"><summary><b>✏️ Enter the numbers yourself</b></summary><label class="f" style="margin-top:6px"><span>What you had</span><input id="rMN" placeholder="e.g. Chicken burrito"></label><div class="g4"><label class="f"><span>kcal</span><input id="rMK" inputmode="decimal"></label><label class="f"><span>Protein</span><input id="rMP" inputmode="decimal"></label><label class="f"><span>Fat</span><input id="rMF" inputmode="decimal"></label><label class="f"><span>Carbs</span><input id="rMC" inputmode="decimal"></label></div><button class="small ghost" id="rMAdd">Add to meal</button><p class="muted sm" style="margin:4px 0 0">Many restaurants list nutrition on their website or app.</p></details>`;
+  if(m)renderRMenu('')}
+function renderRestList(){const box=$('restList');if(!box)return;const q=(RS.q||'').trim(),k=rkey(q);let h='';
+  if(RS.on==='loading')h+='<div class="aiLoad"><span class="spin"></span>Finding restaurants near you…</div>';
+  else if(RS.on)h+=`<p class="muted sm">${esc(RS.on)}</p>`;
+  if(q){const near=(RS.near||[]).filter(r=>rkey(r.n).includes(k)),chains=RMENU.filter(m=>rkey(m.n).includes(k)||m.k.some(x=>x.includes(k))).filter(m=>!near.some(r=>restFind(r.n)===m));
+    h+=near.map(restRow).join('')+chains.map(m=>restRow({n:m.n})).join('');
+    if(!near.some(r=>rkey(r.n)===k)&&!RMENU.some(m=>rkey(m.n)===k))h+=`<div class="res rRow" data-rpick="${esc(q)}"><div><b>Use “${esc(q)}”</b><div class="muted sm">Any restaurant works: search online, describe it or enter the numbers</div></div><span class="rGo">›</span></div>`}
+  else{const rec=restRecent();if(rec.length)h+=`<h3 class="rH">Recent</h3>`+rec.map(n=>restRow({n})).join('');
+    if(RS.near&&RS.near.length)h+=`<h3 class="rH">Near you</h3>`+RS.near.map(restRow).join('');
+    else if(RS.near)h+='<p class="muted sm">No restaurants found within about 1.5 miles. Search by name instead.</p>';
+    const shown=new Set([...rec,...(RS.near||[]).map(r=>r.n)].map(n=>restFind(n)).filter(Boolean));h+=`<h3 class="rH">${shown.size?'More chains':'Chains'} with menus</h3>`+RMENU.filter(m=>!shown.has(m)).map(m=>restRow({n:m.n})).join('')}
+  box.innerHTML=h}
+function renderRMenu(q){const box=$('rMenu');if(!box)return;const m=RS.rest.menu,k=q.trim().toLowerCase();const list=m.i.map((x,i)=>[x,i]).filter(([x])=>!k||x[0].toLowerCase().includes(k)||x[1].toLowerCase().includes(k));
+  box.innerHTML=list.length?list.map(([x,i])=>`<div class="res"><div><b>${esc(x[0])}</b><div class="muted sm">${esc(x[1])} · ${x[2]} kcal · P ${x[3]} F ${x[4]} C ${x[5]}</div></div><button class="small" data-rmadd="${i}">Add</button></div>`).join('')+`<p class="muted sm" style="margin:4px 0 8px">From ${esc(m.n)}’s published nutrition info. Your order may vary.</p>`:'<p class="muted sm">No match on the menu. Try the online search below.</p>'}
+function restAdd(food,save){const f=food.slice();if(meal.some(i=>i.n===f[0])){const it=meal.find(i=>i.n===f[0]);it.q=Math.round((it.q+1)*100)/100;renderMeal()}else addFood(f);if(save)saveMyFood(f);RS.added++;sfx('pop');toast(f[0]+' added');$('restDone').textContent=`Done · ${RS.added} added`}
+const restName=(item,rest)=>snShort(item,40)+' ('+snShort(rest,22)+')';
+function openRest(){RS.view='home';RS.added=0;RS.q='';renderRest();openSheet('restSheet')}
+function pickRest(n){const m=restFind(n);RS.rest={n:m?m.n:n,menu:m};RS.view='menu';restRemember(RS.rest.n);renderRest();$('restBody').scrollTop=0}
+async function aiMenu(rest,desc){const key=aiKey();if(!key&&!aiBuiltIn())throw {code:'nokey'};
+  const sys='You estimate nutrition for restaurant meals. Use the restaurant’s published nutrition facts when you know them; otherwise use typical values for that dish and portion at that kind of restaurant. Reply with only JSON and nothing else: {"items":[{"name":"short simple name","serving":"portion in everyday words","kcal":number,"protein":number,"fat":number,"carbs":number}],"note":"one short sentence on how sure you are"}. Use one item per thing ordered. If it is not food, return {"items":[],"note":"..."}.';
+  const contents=[{role:'user',parts:[{text:`Restaurant: ${rest}\nWhat I had: ${desc}`}]}];
+  const ok=lsGet('platescan.aimodel.ok'),models=key?[...new Set([ok,...AI_MODELS].filter(Boolean))]:['gemini-3.8-flash'];let last={code:404};
+  for(const m of models){let r;try{if(key)r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:.2,maxOutputTokens:900,responseMimeType:'application/json'}})});
+      else{const tok=await FB.auth.currentUser.getIdToken();r=await fetch(GCFG.ai,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({model:m,system:sys,contents})})}}catch(e){throw {code:'net'}}
+    if(!key&&r.status===429)throw {code:'bi429'};if(!key&&(r.status===401||r.status===403))throw {code:'biauth'};
+    const j=await r.json().catch(()=>({}));if(r.status===404){last={code:404};continue}if(!r.ok)throw {code:r.status};
+    const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+    try{const o=JSON.parse((txt.match(/\{[\s\S]*\}/)||[''])[0]);if(key)lsSet('platescan.aimodel.ok',m);return o}catch(e){last={code:'empty'}}}
+  throw last}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+  if(t.closest('#restBtn')){openRest();return}
+  if(!t.closest('#restSheet'))return;
+  if(t.closest('#restBack')){RS.view='home';renderRest();return}
+  if(t.closest('#restDone')){closeSheet('restSheet');return}
+  if(b=t.closest('[data-rpick]')){pickRest(b.dataset.rpick);return}
+  if(t.closest('#restNear')){RS.on='loading';renderRestList();
+    try{const loc=RS.loc&&Date.now()-RS.nearT<6e5?RS.loc:await getLoc();RS.loc=loc;if(!RS.near||Date.now()-RS.nearT>6e5){RS.near=await nearbyRestaurants(loc);RS.nearT=Date.now()}RS.on=null;RS.q='';if($('restQ'))$('restQ').value=''}
+    catch(er){RS.on=er.code==='denied'?'Location is off for PlateScan. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Or just search by name.':er.code==='net'?'The map service is busy right now. Try again in a minute, or search by name.':'Couldn’t get your location. Try again, or search by name.'}
+    renderRestList();return}
+  if(b=t.closest('[data-rmadd]')){const M=RS.rest.menu.i,x=M[+b.dataset.rmadd],dup=M.filter(y=>y[0]===x[0]).length>1;restAdd([restName(x[0]+(dup?' · '+x[1]:''),RS.rest.n),x[1],x[2],x[3],x[4],x[5]]);return}
+  if(t.closest('#rOnGo')){const q=$('rOnQ').value.trim(),box=$('rOnRes');if(!q)return toast('Type what you got first');box.innerHTML='<div class="aiLoad"><span class="spin"></span>Searching…</div>';
+    const rk=rkey(RS.rest.n),res=await offFind(RS.rest.n+' '+q);if(!box.isConnected)return;
+    const list=res.list.slice().sort((a,b)=>(rkey(b[8]||'').includes(rk.slice(0,6))?1:0)-(rkey(a[8]||'').includes(rk.slice(0,6))?1:0));RS.onl=list;
+    box.innerHTML=list.length?list.slice(0,10).map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${f[8]?esc(f[8])+' · ':''}${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><button class="small" data-ronadd="${i}">Add</button></div>`).join('')+'<p class="muted sm" style="margin:4px 0 0">Online results may not be from this exact restaurant. Check that the name matches.</p>'
+     :res.ok?'<p class="muted sm">Nothing found. Try the AI estimate or enter the numbers.</p>':'<p class="muted sm">The food databases are busy. Try again in a minute.</p>';return}
+  if(b=t.closest('[data-ronadd]')){const f=RS.onl[+b.dataset.ronadd];if(f)restAdd([rkey(f[8]||'').includes(rkey(RS.rest.n).slice(0,6))?restName(f[0],RS.rest.n):f[0]+(f[8]?' ('+f[8]+')':''),f[1],f[2],f[3],f[4],f[5],f[6]||'',f[7]],true);return}
+  if(t.closest('#rAiSetup')){renderCoachCfg&&renderCoachCfg();openSheet('coachCfg');return}
+  if(t.closest('#rAiGo')){const q=$('rAiQ').value.trim(),box=$('rAiRes');if(q.length<3)return toast('Describe what you had first');box.innerHTML='<div class="aiLoad"><span class="spin"></span>Estimating…</div>';
+    try{const o=await aiMenu(RS.rest.n,q.slice(0,400)),its=(o.items||[]).filter(x=>x&&x.name&&+x.kcal>=0).slice(0,8);if(!box.isConnected)return;
+      RS.ai=its.map(x=>[restName(String(x.name),RS.rest.n),String(x.serving||'1 serving').slice(0,40),Math.round(+x.kcal||0),Math.round((+x.protein||0)*10)/10,Math.round((+x.fat||0)*10)/10,Math.round((+x.carbs||0)*10)/10]);
+      box.innerHTML=its.length?`<div class="aiRes">${RS.ai.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]} F ${f[4]} C ${f[5]}</div></div><button class="small" data-raiadd="${i}">Add</button></div>`).join('')}${o.note?`<p class="muted sm" style="margin:4px 0">${esc(o.note)}</p>`:''}${RS.ai.length>1?'<button class="small red" data-raiadd="all">Add all</button>':''}</div>`:`<p class="muted sm">${esc(o.note||'I couldn’t estimate that. Try describing it differently.')}</p>`}
+    catch(er){box.innerHTML=`<p class="muted sm">${esc(aiErr(er))}</p>`}return}
+  if(b=t.closest('[data-raiadd]')){const v=b.dataset.raiadd;for(const f of v==='all'?RS.ai:[RS.ai[+v]])if(f)restAdd(f,true);return}
+  if(t.closest('#rMAdd')){const n=$('rMN').value.trim(),num=id=>Math.max(0,parseFloat($(id).value)||0),k=num('rMK');if(!n||!(k>0))return toast('Enter a name and calories');
+    restAdd([restName(n,RS.rest.n),'1 serving',Math.round(k),num('rMP'),num('rMF'),num('rMC')],true);for(const id of ['rMN','rMK','rMP','rMF','rMC'])$(id).value='';return}});
+document.addEventListener('input',e=>{if(e.target.id==='restQ'){RS.q=e.target.value;renderRestList()}else if(e.target.id==='rItemQ')renderRMenu(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rOnQ')$('rOnGo').click()});
 
 // ================= portion sizes: amounts, units and S/M/L =================
 const UNITS={g:['w',1],oz:['w',28.35],lb:['w',453.6],ml:['v',1],'fl oz':['v',29.57],tsp:['v',4.93],tbsp:['v',14.79],cup:['v',236.6]};
@@ -4909,6 +5042,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 // ================= in-app guide =================
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
+ ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or search any restaurant by name. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, search it online, describe your meal and let AI estimate it, or type the numbers in yourself. Tap Done to go back to your meal.'],
  ['Body scans','Body tab → Body composition → + Add scan. Enter your weight and body fat % from your InBody, DEXA or smart scale. Your body fat % is saved exactly as typed. Lean mass is optional and is only used to work out body fat if you leave that box blank. Changing body fat in Settings also updates today’s scan.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
  ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Pace is counted in reps: every rep you do moves it by 1, whatever the exercise. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
@@ -5865,6 +5999,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.12',d:'Dec 23, 2026',t:'Eating out',items:['New: 🍽️ Eating out in New meal. Find restaurants near you or search any restaurant by name.','15 popular chains have their menus built in (McDonald’s, Chick-fil-A, Chipotle, Taco Bell, Subway, Starbucks, Wendy’s, In-N-Out, Raising Cane’s, Panda Express, Five Guys, Burger King, Whataburger, Popeyes, Domino’s). Tap what you got and the macros are added.','Any other restaurant works too: search it online, describe your meal and let AI estimate it, or enter the numbers yourself.','Online food search now shows simple names, like “Chicken breast (roasted)” instead of “Chicken, broilers or fryers, breast, meat only, cooked, roasted”. The brand shows underneath.']});
 CHANGELOG.unshift({v:'25.11',d:'Dec 10, 2026',t:'Body scan fix',items:['Fixed: the body fat % you type on a scan now stays put. Before, filling in lean mass too replaced it with a different number worked out from lean mass.','Lean mass is still optional. Leave body fat blank and it’s worked out from lean mass.','Changing body fat or weight in Settings now updates today’s scan too, so the Body tab shows the same number.','Decimals like 18.4% no longer get rounded when you re-run Set up.']});
 CHANGELOG.unshift({v:'25.10',d:'Dec 5, 2026',t:'No knee-lift crits + steady pace',items:['Squats, lunges and wall sits: lifting one knee no longer counts (it used to score crits). A real rep needs your hips to drop, with both feet on the floor. Deep squats still crit.','Monthly boss pace is now counted in reps. Every rep moves “reps behind/ahead of pace” by exactly 1, whatever exercise you do and whether it crits.']});
 CHANGELOG.unshift({v:'25.9',d:'Dec 3, 2026',t:'Fast push-ups + smoother tracking',items:['Push-ups: fast reps count now. Quick back-to-back push-ups, and fast ones where you don’t fully lock out, used to get skipped. Half reps and arm-only cheats still don’t count.','Smoother live tracking: the camera no longer freezes for a moment after each rep. The rep-count voice skips a number instead of cutting itself off (that froze iPhone cameras), hit effects run a moment later, and team and party fights send reps in small batches instead of one by one.']});
