@@ -230,14 +230,6 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == me();
     }
 
-    // v25.16: restaurant menus looked up online, shared so each place is only looked up once
-    match /menus/{mid} {
-      allow read: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['n','city','items','note','web','searched','ts','by'])
-        && request.resource.data.items is list && request.resource.data.items.size() <= 40
-        && request.resource.data.ts is number && request.resource.data.by == me();
-    }
-
     // Monthly boss parties
     match /mparty/{pid} {
       // v25.5: friends you invited can look at the party before joining
@@ -480,9 +472,12 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
 
+## 20-mile restaurant search (v25.17)
+- Restaurant name search only shows places within 20 miles. Menu lookups show Google's Search Suggestions and aren't shared between users anymore (Google's rules). If you added the `menus` rule from v25.16, it's unused now, so you can delete it. No other changes.
+
 ## Restaurant menus with macros (v25.16)
 - **Redeploy the AI proxy:** paste the new `ai-proxy/worker.js` into your Cloudflare Worker and Deploy. It adds web search for menu lookups. Without it, menus still load but come from the AI's general knowledge (marked Estimate).
-- **Republish the database rules (step 4):** the new `menus` block lets everyone share looked-up menus. Without it, menus are only saved on each phone.
+- **No database rule change is needed.** As of v25.17, looked-up menus are kept only on each person's phone; Google's rules don't allow sharing web-search results.
 - **Web search and your Gemini key:** Google may not allow web search on a free key with no billing. Then PlateScan answers without search and labels everything Estimate. Keep the worker's key in a project **without billing** so it can never cost money. If someone puts their own key in the app and that project has billing on, web searches beyond Google's free allowance are charged to them.
 
 ## Find any restaurant (v25.15)

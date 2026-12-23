@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.16">
+<meta name="ps-version" content="25.17">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -142,6 +142,7 @@ label.f span{display:block;margin-bottom:3px;color:var(--mute)}
 .chip.on{background:linear-gradient(135deg,#1d4a37,#2a6849);border-color:transparent;color:#fff}
 .chip small{opacity:.7;font-weight:400;margin-left:4px}
 .res{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.gSugg{width:100%;height:64px;border:0;margin-top:8px;background:transparent}
 .pmX{border:0;background:none;color:var(--tomato);font-size:16px;font-weight:800;padding:0 2px 0 6px;cursor:pointer;line-height:1}
 .nGrp{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.nRow{padding:9px 0;border-top:1px solid var(--line)}.nRow .smc{margin-top:6px}
 .rRow{cursor:pointer;padding:9px 0}.rGo{font-size:22px;color:var(--mute)}.rMenuTag{color:var(--fat);font-weight:700}.rH{margin:12px 0 2px;font-size:14px}.rWay{margin-top:10px}.rWay summary{cursor:pointer}#restSheet textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;resize:vertical;margin-bottom:6px}
@@ -3993,7 +3994,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.16'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.17'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4722,8 +4723,10 @@ const RFIND=new Map();
 async function restSearchMap(q){const key=q.toLowerCase()+'|'+(RS.loc?RS.loc.lat.toFixed(2)+','+RS.loc.lon.toFixed(2):'');if(RFIND.has(key))return RFIND.get(key);
   if(!RS.loc){try{const st=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(st&&st.state==='granted')RS.loc=await getLoc()}catch(e){}}
   const L=RS.loc,tags=['restaurant','fast_food','cafe','bar','pub','food_court','ice_cream'].map(t=>'&osm_tag=amenity:'+t).join('');
-  const r=await fetchT(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&lang=en${L?`&lat=${L.lat.toFixed(4)}&lon=${L.lon.toFixed(4)}`:''}${tags}`,7000);if(!r.ok)throw 0;const j=await r.json();
-  const out=(j.features||[]).map(f=>{const p=f.properties||{},c=f.geometry&&f.geometry.coordinates;return {n:p.name,city:p.city||p.town||p.state||'',d:L&&c?miles(L.lat,L.lon,c[1],c[0]):null}}).filter(x=>x.n&&(x.d==null||x.d<30));
+  // v25.17: only places within 20 miles (a box around you for the map search, then an exact distance check)
+  const dy=20/69,dx=dy/Math.cos((L?L.lat:0)*Math.PI/180),box=L?`&bbox=${(L.lon-dx).toFixed(4)},${(L.lat-dy).toFixed(4)},${(L.lon+dx).toFixed(4)},${(L.lat+dy).toFixed(4)}`:'';
+  const r=await fetchT(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&lang=en${L?`&lat=${L.lat.toFixed(4)}&lon=${L.lon.toFixed(4)}`:''}${box}${tags}`,7000);if(!r.ok)throw 0;const j=await r.json();
+  const out=(j.features||[]).map(f=>{const p=f.properties||{},c=f.geometry&&f.geometry.coordinates;return {n:p.name,city:p.city||p.town||p.state||'',d:L&&c?miles(L.lat,L.lon,c[1],c[0]):null}}).filter(x=>x.n&&(x.d==null||x.d<=20));
   if(L)out.sort((a,b)=>a.d-b.d);const seen=new Set(),l=out.filter(x=>{const k=rkey(x.n)+x.city;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);RFIND.set(key,l);return l}
 function renderRestList(){const box=$('restList');if(!box)return;const q=(RS.q||'').trim(),k=rkey(q);let h='';
   if(RS.on==='loading')h+='<div class="aiLoad"><span class="spin"></span>Finding restaurants near you…</div>';
@@ -4737,10 +4740,12 @@ function renderRestList(){const box=$('restList');if(!box)return;const q=(RS.q||
     else if(RS.near)h+='<p class="muted sm">No restaurants found within about 1.5 miles. Search by name instead.</p>';
     const shown=new Set([...rec,...(RS.near||[]).map(r=>r.n)].map(n=>restFind(n)).filter(Boolean));h+=`<h3 class="rH">${shown.size?'More chains':'Chains'} with menus</h3>`+RMENU.filter(m=>!shown.has(m)).map(m=>restRow({n:m.n})).join('')}
   box.innerHTML=h+`<p class="muted sm" style="margin:14px 0 0;text-align:center">Places from © OpenStreetMap contributors · PlateScan v${APP_VERSION}</p>`;
-  if(q.length>=2){clearTimeout(RS.mt);const mine=q;RS.mt=setTimeout(async()=>{const mb=$('restMap');if(!mb)return;mb.innerHTML='<div class="aiLoad sm"><span class="spin"></span>Searching the map…</div>';
+  if(q.length>=2){clearTimeout(RS.mt);const mine=q;RS.mt=setTimeout(async()=>{const mb=$('restMap');if(!mb)return;
+    if(!RS.loc){try{const st=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(st&&st.state==='granted')RS.loc=await getLoc()}catch(e){}}
+    if(!RS.loc){mb.innerHTML='<p class="muted sm" style="margin:8px 0 0">Tap 📍 Find restaurants near me once to search the map for places within 20 miles.</p>';return}mb.innerHTML='<div class="aiLoad sm"><span class="spin"></span>Searching the map…</div>';
     try{const l=await restSearchMap(mine);if((RS.q||'').trim()!==mine||!$('restMap'))return;const shown=new Set([...box.querySelectorAll('[data-rpick]:not([data-use])')].map(x=>rkey(x.dataset.rpick)));
       const extra=l.filter(x=>!(shown.has(rkey(x.n))&&(x.d==null||x.d<2)));
-      $('restMap').innerHTML=extra.length?'<h3 class="rH">On the map</h3>'+extra.map(r=>{const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}" data-rcity="${esc(r.city||'')}"><div><b>${esc(r.n)}</b><div class="muted sm">${[r.d!=null?distTxt(r.d):'',esc(r.city),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}).join(''):''}
+      $('restMap').innerHTML=!RS.loc?'<p class="muted sm" style="margin:8px 0 0">Tap 📍 Find restaurants near me once to search the map for places within 20 miles.</p>':extra.length?'<h3 class="rH">Within 20 miles</h3>'+extra.map(r=>{const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}" data-rcity="${esc(r.city||'')}"><div><b>${esc(r.n)}</b><div class="muted sm">${[r.d!=null?distTxt(r.d):'',esc(r.city),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}).join(''):''}
     catch(e){if($('restMap'))$('restMap').innerHTML=''}},300)}}
 function renderRMenu(q){const box=$('rMenu');if(!box)return;const m=RS.rest.menu,k=q.trim().toLowerCase();const list=m.i.map((x,i)=>[x,i]).filter(([x])=>!k||x[0].toLowerCase().includes(k)||x[1].toLowerCase().includes(k));
   box.innerHTML=list.length?list.map(([x,i])=>`<div class="res"><div><b>${esc(x[0])}</b><div class="muted sm">${esc(x[1])} · ${x[2]} kcal · P ${x[3]} F ${x[4]} C ${x[5]}</div></div><button class="small" data-rmadd="${i}">Add</button></div>`).join('')+`<p class="muted sm" style="margin:4px 0 8px">From ${esc(m.n)}’s published nutrition info. Your order may vary.</p>`:'<p class="muted sm">No match on the menu. Try the online search below.</p>'}
@@ -4760,23 +4765,25 @@ async function aiCall(sys,text,o={}){const key=aiKey();if(!key&&!aiBuiltIn())thr
       if(!r.ok){if(srch&&key&&[400,403,429].includes(r.status)){blocked=true;break}throw {code:r.status}}
       const c=(j.candidates||[])[0]||{},txt=((c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');if(!txt){last={code:'empty'};continue}
       const gm=c.groundingMetadata||{},web=(gm.groundingChunks||[]).map(g=>g.web).filter(Boolean).map(w=>({t:String(w.title||'').slice(0,60),u:String(w.uri||'')})).filter(w=>/^https:\/\//.test(w.u)).slice(0,4);
-      if(key)lsSet('platescan.aimodel.ok',m);return {txt,web,searched:srch&&(key?true:r.headers.get('X-PS-Search')!=='off')}}
+      if(key)lsSet('platescan.aimodel.ok',m);const sugg=String((gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'').slice(0,20000);return {txt,web,sugg,searched:srch&&(key?true:r.headers.get('X-PS-Search')!=='off')}}
     if(!blocked)break}
   throw last}
 const aiJSON=t=>JSON.parse((String(t).match(/\{[\s\S]*\}/)||['{}'])[0]);
 async function aiMenu(rest,desc){
   const sys='You estimate nutrition for restaurant meals. If you can search the web, look up this restaurant’s published nutrition facts for what was ordered first; otherwise use typical values for that dish and portion at that kind of restaurant. Reply with only JSON and nothing else: {"items":[{"name":"short simple name","serving":"portion in everyday words","kcal":number,"protein":number,"fat":number,"carbs":number}],"note":"one short sentence on how sure you are and where the numbers came from"}. Use one item per thing ordered. If it is not food, return {"items":[],"note":"..."}.';
-  const r=await aiCall(sys,`Restaurant: ${rest}${RS.rest&&RS.rest.city?' ('+RS.rest.city+')':''}\nWhat I had: ${desc}`,{search:true});return aiJSON(r.txt)}
-// v25.16: look up a restaurant's menu with macros on the web. Saved on this phone for 30 days and shared with everyone (Firestore menus/), so each place is looked up once.
+  const r=await aiCall(sys,`Restaurant: ${rest}${RS.rest&&RS.rest.city?' ('+RS.rest.city+')':''}\nWhat I had: ${desc}`,{search:true});return Object.assign(aiJSON(r.txt),{_sugg:r.searched?r.sugg:''})}
+// v25.16: look up a restaurant's menu with macros on the web. v25.17: Google's rules for web-search answers: show them with Google's Search Suggestions,
+// only to the person who asked, and don't cache or share them. So a lookup is kept only as your own history on this phone (shown again with its suggestions), never shared.
+function suggHTML(h){return h?`<iframe class="gSugg" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">'+h)}" title="Google Search Suggestions"></iframe>`:''}
 const menuKey=R=>(rkey(R.n)+'_'+rkey(R.city||'')).slice(0,120);
 async function menuLookup(R,fresh){const k=menuKey(R),lk='platescan.menu.'+k;
   if(!fresh){try{const c=JSON.parse(lsGet(lk)||'null');if(c&&Date.now()-c.ts<30*864e5)return c}catch(e){}
-    if(mode==='cloud'&&FB&&FB.fs){try{const d=await FB.fs.getDoc(FB.fs.doc(FB.db,'menus',k));if(d.exists()){const c=d.data();if(Date.now()-c.ts<60*864e5&&(c.items||[]).length){lsSet(lk,JSON.stringify(c));return c}}}catch(e){}}}
+  }
   const sys=`You find restaurant menus and their nutrition. Search the web for this restaurant's current menu and any published nutrition facts: its own website or nutrition PDF first, then nutrition sites like Nutritionix, MyFitnessPal, FatSecret or CalorieKing. List only items that are really on this restaurant's menu (never invent dishes). For each item use the published calories and macros when you find them (src "published"); otherwise estimate typical values from the item's description and usual portion (src "estimate"). Reply with only JSON and nothing else: {"found":true,"items":[{"name":"menu item name","serving":"portion","kcal":number,"protein":number,"fat":number,"carbs":number,"src":"published" or "estimate"}],"note":"one short sentence about where the numbers came from"}. Give up to 30 of the most popular items. If you can't find this restaurant's menu, return {"found":false,"items":[],"note":"..."}.`;
   const r=await aiCall(sys,`Restaurant: ${R.n}${R.city?'\nCity: '+R.city:''}`,{search:true,long:true});const o=aiJSON(r.txt);
   const items=(o.items||[]).filter(x=>x&&x.name&&+x.kcal>0).slice(0,40).map(x=>[String(x.name).slice(0,50),String(x.serving||'1 serving').slice(0,30),Math.round(+x.kcal),Math.round((+x.protein||0)*10)/10,Math.round((+x.fat||0)*10)/10,Math.round((+x.carbs||0)*10)/10,r.searched&&x.src==='published'?'p':'e']);
-  const c={n:R.n.slice(0,60),city:(R.city||'').slice(0,40),items,note:String(o.note||'').slice(0,200),web:r.web,searched:!!r.searched,ts:Date.now()};
-  if(items.length){lsSet(lk,JSON.stringify(c));if(mode==='cloud'&&FB&&FB.fs&&r.searched)FB.fs.setDoc(FB.fs.doc(FB.db,'menus',k),Object.assign({},c,{items:items.map(a=>({n:a[0],s:a[1],k:a[2],p:a[3],f:a[4],c:a[5],src:a[6]})),by:user?user.uid:''})).catch(()=>{})}
+  const c={n:R.n.slice(0,60),city:(R.city||'').slice(0,40),items,note:String(o.note||'').slice(0,200),web:r.web,sugg:r.searched?r.sugg:'',searched:!!r.searched,ts:Date.now()};
+  if(items.length)try{lsSet(lk,JSON.stringify(c))}catch(e){}
   return c}
 const menuItems=c=>(c.items||[]).map(a=>Array.isArray(a)?a:[a.n,a.s,a.k,a.p,a.f,a.c,a.src]);
 function renderWebMenu(){const box=$('rWeb');if(!box||!RS.web)return;const c=RS.web,q=(($('rWebQ')||{}).value||'').trim().toLowerCase(),its=menuItems(c);
@@ -4784,7 +4791,7 @@ function renderWebMenu(){const box=$('rWeb');if(!box||!RS.web)return;const c=RS.
   const list=its.map((x,i)=>[x,i]).filter(([x])=>!q||x[0].toLowerCase().includes(q));const pub=its.filter(x=>x[6]==='p').length;
   box.innerHTML=`${its.length>8?`<input id="rWebQ" placeholder="Find an item" autocomplete="off" value="${esc(q)}" style="margin-top:6px">`:''}<div id="rWebList">${list.map(([x,i])=>`<div class="res"><div><b>${esc(x[0])}</b><div class="muted sm">${esc(x[1])} · ${x[2]} kcal · P ${x[3]} F ${x[4]} C ${x[5]} · ${x[6]==='p'?'<span class="rMenuTag">Published</span>':'Estimate'}</div></div><button class="small" data-rwadd="${i}">Add</button></div>`).join('')}</div>
     <p class="muted sm" style="margin:6px 0 0">${pub?`${pub} of ${its.length} items use published nutrition; the rest are estimates. `:c.searched?'No published nutrition found, so these are estimates from the menu descriptions. ':'Web search wasn’t available, so this is from the AI’s general knowledge and may be out of date. '}${c.web&&c.web.length?'Sources: '+c.web.map(w=>`<a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.t||new URL(w.u).hostname)}</a>`).join(' · '):''}</p>
-    <button class="small ghost" data-rweb="again" style="margin-top:6px">Look again</button>`}
+    ${suggHTML(c.sugg)}<button class="small ghost" data-rweb="again" style="margin-top:6px">Look again</button>`}
 async function runWebMenu(fresh){const box=$('rWeb');if(!box)return;const R=RS.rest;box.innerHTML='<div class="aiLoad"><span class="spin"></span>Looking up the menu and nutrition online…</div>';
   try{const c=await menuLookup(R,fresh);if(RS.rest!==R)return;RS.web=c;renderWebMenu()}catch(er){if(RS.rest!==R||!$('rWeb'))return;$('rWeb').innerHTML=`<p class="muted sm" style="margin:6px 0">${esc(aiErr(er))}</p><button class="small ghost" data-rweb="again">Try again</button>`}}
 
@@ -4811,7 +4818,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(t.closest('#rAiGo')){const q=$('rAiQ').value.trim(),box=$('rAiRes');if(q.length<3)return toast('Describe what you had first');box.innerHTML='<div class="aiLoad"><span class="spin"></span>Estimating…</div>';
     try{const o=await aiMenu(RS.rest.n,q.slice(0,400)),its=(o.items||[]).filter(x=>x&&x.name&&+x.kcal>=0).slice(0,8);if(!box.isConnected)return;
       RS.ai=its.map(x=>[restName(String(x.name),RS.rest.n),String(x.serving||'1 serving').slice(0,40),Math.round(+x.kcal||0),Math.round((+x.protein||0)*10)/10,Math.round((+x.fat||0)*10)/10,Math.round((+x.carbs||0)*10)/10]);
-      box.innerHTML=its.length?`<div class="aiRes">${RS.ai.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]} F ${f[4]} C ${f[5]}</div></div><button class="small" data-raiadd="${i}">Add</button></div>`).join('')}${o.note?`<p class="muted sm" style="margin:4px 0">${esc(o.note)}</p>`:''}${RS.ai.length>1?'<button class="small red" data-raiadd="all">Add all</button>':''}</div>`:`<p class="muted sm">${esc(o.note||'I couldn’t estimate that. Try describing it differently.')}</p>`}
+      box.innerHTML=its.length?`<div class="aiRes">${RS.ai.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]} F ${f[4]} C ${f[5]}</div></div><button class="small" data-raiadd="${i}">Add</button></div>`).join('')}${o.note?`<p class="muted sm" style="margin:4px 0">${esc(o.note)}</p>`:''}${RS.ai.length>1?'<button class="small red" data-raiadd="all">Add all</button>':''}${suggHTML(o._sugg)}</div>`:`<p class="muted sm">${esc(o.note||'I couldn’t estimate that. Try describing it differently.')}</p>`}
     catch(er){box.innerHTML=`<p class="muted sm">${esc(aiErr(er))}</p>`}return}
   if(b=t.closest('[data-raiadd]')){const v=b.dataset.raiadd;for(const f of v==='all'?RS.ai:[RS.ai[+v]])if(f)restAdd(f,true);return}
   if(t.closest('#rMAdd')){const n=$('rMN').value.trim(),num=id=>Math.max(0,parseFloat($(id).value)||0),k=num('rMK');if(!n||!(k>0))return toast('Enter a name and calories');
@@ -5132,7 +5139,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 // ================= in-app guide =================
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
- ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or type any restaurant’s name to search the map; if it’s not on the map, tap Use “name”. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, PlateScan looks up its menu and nutrition online (with Smart answers on): published numbers are marked Published, the rest are estimates, with links to the sources. You can also search it in the food databases, describe your meal for an AI estimate, or type the numbers in yourself. Tap Done to go back to your meal.'],
+ ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or type any restaurant’s name to search the map within 20 miles; if it’s not on the map, tap Use “name”. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, PlateScan looks up its menu and nutrition online (with Smart answers on): published numbers are marked Published, the rest are estimates, with links to the sources. You can also search it in the food databases, describe your meal for an AI estimate, or type the numbers in yourself. Tap Done to go back to your meal.'],
  ['Body scans','Body tab → Body composition → + Add scan. Enter your weight and body fat % from your InBody, DEXA or smart scale. Your body fat % is saved exactly as typed. Lean mass is optional and is only used to work out body fat if you leave that box blank. Changing body fat in Settings also updates today’s scan.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
  ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Pace is counted in reps: every rep you do moves it by 1, whatever the exercise. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
@@ -6091,6 +6098,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.17',d:'Dec 23, 2026',t:'20-mile restaurant search',items:['Searching a restaurant by name now only shows places within 20 miles of you, closest first.','If your location isn’t on yet, it asks you to tap Find restaurants near me once.','Online menu lookups now show Google’s search suggestions, and are saved only on your own phone (not shared), following Google’s rules for web search results.']});
 CHANGELOG.unshift({v:'25.16',d:'Dec 23, 2026',t:'Restaurant menus with macros',items:['New: pick any restaurant and PlateScan looks up its menu and nutrition online for you. It checks the restaurant’s website, nutrition guides and nutrition sites.','Each item shows Published (the restaurant’s own numbers) or Estimate, with links to where the numbers came from.','Menus are saved and shared, so the next time you or anyone picks that place, it opens instantly.','Chains with a built-in menu now have a Look up the full menu button for anything that isn’t listed.','Describe-it estimates now look up the restaurant’s real nutrition too, when they can.']});
 CHANGELOG.unshift({v:'25.15',d:'Dec 23, 2026',t:'Find any restaurant',items:['Find restaurants near me now lists many more places (up to 120 within about 2 miles), including bars and pubs. Before, busy areas only showed the closest 50.','Type any restaurant name to search the map. The closest matches show first with their distance and city, so places farther away show up too.','If a place still isn’t on the map, tap Use “name” and add your meal anyway.','The bottom of Eating out shows your PlateScan version, so you can check you’re up to date.']});
 CHANGELOG.unshift({v:'25.14',d:'Dec 23, 2026',t:'Faster search, nearby fixed',items:['Fixed: Find restaurants near me no longer says the map service is busy. It now asks three free map services at once and shows whichever answers first.','Nearby restaurants open instantly the next time you’re in the same spot (saved for 12 hours).','Online food search is much faster: both food databases are searched at the same time, and the first results show right away while more load.']});

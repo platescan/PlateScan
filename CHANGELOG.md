@@ -2,6 +2,18 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.17: 20-mile restaurant search (Dec 23, 2026)
+- `restSearchMap`:
+  - The Photon search now sends a `bbox` of ±20 miles around you, so the 15 results it returns are all local.
+  - Results are then filtered to ≤ 20 miles by exact distance (before: < 30 miles, with no box).
+  - The section is titled "Within 20 miles".
+- **Without a location:** the map search doesn't run (it can't keep to 20 miles). It shows "Tap 📍 Find restaurants near me once…". If location permission is already granted, it gets the location silently.
+- The nearby list is unchanged (about 2 miles). Chains, recents and "Use “name”" still show as before.
+- **Google's rules for web-search answers:**
+  - **Search Suggestions:** web-search answers must be shown with Google's Search Suggestions, only to the person who asked, and can't be cached or shared. `aiCall` now returns `groundingMetadata.searchEntryPoint.renderedContent`, shown in a sandboxed iframe (`suggHTML`) under the web menu and the describe-it estimate.
+  - **No shared menus:** the shared Firestore `menus` cache from v25.16 is removed (no reads or writes). A lookup is kept only as the user's own history on their phone, shown again with its suggestions. "Look again" fetches it fresh.
+  - **Rules:** the `menus` block from step 4 is no longer used. It's harmless to leave in, or you can delete it.
+
 ## v25.16: Restaurant menus with macros (Dec 23, 2026)
 - **Web menu lookup:**
   - The new `aiCall(sys, text, {search, long})` uses Gemini's Google Search tool (`tools: [{google_search: {}}]`) and returns the text, the web sources (`groundingMetadata.groundingChunks`) and whether search was used.
