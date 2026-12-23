@@ -2,6 +2,20 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.15: Find any restaurant (Dec 23, 2026)
+- **Diagnosis (live site, built-in browser):**
+  - overpass-api.de answered "502, at capacity", and overpass.private.coffee and overpass.kumi.systems failed (CORS/blocked).
+  - Photon answered in about 0.5 s, and the v25.14 Near me button worked on the live site.
+  - Photon returns at most 50 places per lookup, though. In Old Town Scottsdale that's only 0.33 mi of restaurants, so nearby places were missing.
+- **Nearby:** 9 parallel Photon lookups: restaurants at your spot and 4 spots ~0.55 mi away, plus fast food, cafes, bars and pubs at your spot. Overpass-api.de stays as an extra.
+  - The first answer shows, and the rest merge in (debounced 250 ms, `onMore`).
+  - The list is up to 120 places within 2 miles. overpass.private.coffee is dropped.
+- **Name search:** the new `restSearchMap(q)` uses Photon `/api` search with location bias and amenity filters (restaurant, fast_food, cafe, bar, pub, food_court, ice_cream). Results within 30 mi are sorted by distance, with the city shown, under "On the map" (300 ms after typing; cached).
+  - If location was already allowed, the search uses it even before tapping Near me.
+  - The "Use “name”" row is marked `data-use` so it no longer hides a real match.
+- **Footer:** "Places from © OpenStreetMap contributors · PlateScan vX" (the attribution OSM data requires, plus the version so you can check for updates).
+- **Tests:** 120 nearby rows from 9 lookups, with Overpass down. "postino" lists Scottsdale 0.9 mi first and Phoenix 8.8 mi, and drops San Diego. Tapping opens it, and "Use “postino”" is still there. There were no page errors.
+
 ## v25.14: Faster search, nearby fixed (Dec 23, 2026)
 - **Nearby restaurants:**
   - The single Overpass POST (often overloaded, which showed "map service is busy") is replaced by three requests at once: Photon reverse search (`photon.komoot.io/reverse`, amenity restaurant/fast_food/cafe, 3 km), plus a lighter Overpass GET (node+way, `qt`, 8 s timeout) to overpass-api.de and overpass.private.coffee.

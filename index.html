@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.14">
+<meta name="ps-version" content="25.15">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -3993,7 +3993,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.14'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.15'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4689,40 +4689,56 @@ function getLoc(){return new Promise((ok,no)=>{if(!navigator.geolocation)return 
 // Results are kept for 12 hours per ~100 m, so reopening is instant.
 function nearList(els,loc){const seen=new Map();for(const e of els){const n=(e.n||'').trim();if(!n||e.lat==null)continue;const d=miles(loc.lat,loc.lon,e.lat,e.lon);if(d>2)continue;const k=rkey(n),cur=seen.get(k);
     if(!cur||d<cur.d)seen.set(k,{n:restFind(n)&&e.name0?e.name0:n,d,c:e.c||(cur&&cur.c)||''});else if(!cur.c&&e.c)cur.c=e.c}
-  return [...seen.values()].sort((a,b)=>a.d-b.d).slice(0,40)}
+  return [...seen.values()].sort((a,b)=>a.d-b.d).slice(0,120)}
 async function nearbyRestaurants(loc,onMore){const ck='platescan.near.'+loc.lat.toFixed(3)+','+loc.lon.toFixed(3);try{const c=JSON.parse(lsGet(ck)||'null');if(c&&Date.now()-c.t<432e5&&c.l.length)return c.l}catch(e){}
   const la=loc.lat.toFixed(4),lo=loc.lon.toFixed(4),all=[];
-  const photon=async()=>{const r=await fetchT(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&radius=3&limit=50&lang=en&osm_tag=amenity:restaurant&osm_tag=amenity:fast_food&osm_tag=amenity:cafe`,8000);if(!r.ok)throw 0;const j=await r.json();
-    return (j.features||[]).map(f=>({n:(f.properties||{}).name,lat:f.geometry&&f.geometry.coordinates[1],lon:f.geometry&&f.geometry.coordinates[0],c:''}))};
+  // Photon returns at most 50 places per lookup, so in busy areas we look around 5 spots for restaurants, plus fast food, cafes, bars and pubs
+  const ph=(a,b,tag)=>async()=>{const r=await fetchT(`https://photon.komoot.io/reverse?lat=${(+a).toFixed(4)}&lon=${(+b).toFixed(4)}&radius=3&limit=50&lang=en&osm_tag=amenity:${tag}`,8000);if(!r.ok)throw 0;const j=await r.json();
+    return (j.features||[]).map(f=>({n:(f.properties||{}).name,lat:f.geometry&&f.geometry.coordinates[1],lon:f.geometry&&f.geometry.coordinates[0],c:tag==='bar'||tag==='pub'?'Bar':''}))};
+  const dy=.008,dx=.008/Math.cos(loc.lat*Math.PI/180),pts=[[0,0],[dy,0],[-dy,0],[0,dx],[0,-dx]];
   const oq=`[out:json][timeout:8];(node["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${la},${lo});way["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${la},${lo}););out center 80 qt;`;
   const over=u=>async()=>{const r=await fetchT(u+'?data='+encodeURIComponent(oq),9000);if(!r.ok)throw 0;const j=await r.json();
     return (j.elements||[]).map(el=>{const t=el.tags||{};return {n:t.brand||t.name,name0:t.name,lat:el.lat??(el.center&&el.center.lat),lon:el.lon??(el.center&&el.center.lon),c:(t.cuisine||'').split(';')[0].replace(/_/g,' ')}})};
-  const jobs=[photon,over('https://overpass-api.de/api/interpreter'),over('https://overpass.private.coffee/api/interpreter')].map(f=>f().then(els=>{all.push(...els);return nearList(all,loc)}));
+  const jobs=[...pts.map(([a,b])=>ph(loc.lat+a,loc.lon+b,'restaurant')),...['fast_food','cafe','bar','pub'].map(t=>ph(loc.lat,loc.lon,t)),over('https://overpass-api.de/api/interpreter')].map(f=>f().then(els=>{all.push(...els);return nearList(all,loc)}));
   let first;try{first=await Promise.any(jobs.map(p=>p.then(l=>{if(!l.length)throw 0;return l})))}catch(e){const st=await Promise.allSettled(jobs);if(st.some(x=>x.status==='fulfilled'))return [];throw {code:'net'}}
   const save=l=>{try{lsSet(ck,JSON.stringify({t:Date.now(),l}))}catch(e){}};save(first);
-  Promise.allSettled(jobs).then(()=>{const l=nearList(all,loc);if(l.length>first.length){save(l);if(onMore)onMore(l)}});
+  let tm=0;const more=()=>{clearTimeout(tm);tm=setTimeout(()=>{const l=nearList(all,loc);if(l.length>first.length){first=l;save(l);if(onMore)onMore(l)}},250)};jobs.forEach(j=>j.then(more,()=>{}));
   return first}
 function restRow(r){const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}"><div><b>${esc(r.n)}</b><div class="muted sm">${[distTxt(r.d),r.c&&snCap(r.c),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}
 function renderRest(){const b=$('restBody');if(!b)return;$('restBack').style.visibility=RS.view==='menu'?'visible':'hidden';$('restDone').textContent=RS.added?`Done · ${RS.added} added`:'Done';
   if(RS.view==='home'){$('restTitle').textContent='Eating out';
-    b.innerHTML=`<input id="restQ" placeholder="Search a restaurant, any name" autocomplete="off" value="${esc(RS.q||'')}"><button class="ghost wide" id="restNear" style="margin:8px 0">📍 Find restaurants near me</button><div id="restList"></div>`;renderRestList();return}
+    b.innerHTML=`<input id="restQ" placeholder="Search any restaurant by name" autocomplete="off" value="${esc(RS.q||'')}"><button class="ghost wide" id="restNear" style="margin:8px 0">📍 Find restaurants near me</button><div id="restList"></div>`;renderRestList();return}
   const R=RS.rest,m=R.menu;$('restTitle').textContent=R.n;
   b.innerHTML=`${m?`${m.note?`<p class="muted sm" style="margin:0 0 6px">${esc(m.note)}</p>`:''}<input id="rItemQ" placeholder="Find an item on the menu" autocomplete="off"><div id="rMenu"></div>`:`<p class="muted sm" style="margin:0 0 6px">${esc(R.n)} isn’t in the menu list yet. Pick one of the ways below to add what you had.</p>`}
    <div class="card rWay"><b>🔎 Search ${esc(R.n)} online</b><div class="row" style="gap:6px;margin-top:6px"><input id="rOnQ" placeholder="What did you get? e.g. chicken bowl" autocomplete="off" style="flex:1"><button class="small" id="rOnGo">Search</button></div><div id="rOnRes"></div></div>
    <div class="card rWay"><b>✨ Describe it and let AI estimate</b>${aiKey()||aiBuiltIn()?`<textarea id="rAiQ" rows="2" placeholder="e.g. large carne asada burrito with rice, beans and cheese" style="margin-top:6px"></textarea><button class="small" id="rAiGo">Estimate macros</button><div id="rAiRes"></div>`:`<p class="muted sm" style="margin:4px 0">Turn on Smart answers to estimate meals from any restaurant.</p><button class="small ghost" id="rAiSetup">Turn on Smart answers</button>`}</div>
    <details class="card rWay"><summary><b>✏️ Enter the numbers yourself</b></summary><label class="f" style="margin-top:6px"><span>What you had</span><input id="rMN" placeholder="e.g. Chicken burrito"></label><div class="g4"><label class="f"><span>kcal</span><input id="rMK" inputmode="decimal"></label><label class="f"><span>Protein</span><input id="rMP" inputmode="decimal"></label><label class="f"><span>Fat</span><input id="rMF" inputmode="decimal"></label><label class="f"><span>Carbs</span><input id="rMC" inputmode="decimal"></label></div><button class="small ghost" id="rMAdd">Add to meal</button><p class="muted sm" style="margin:4px 0 0">Many restaurants list nutrition on their website or app.</p></details>`;
   if(m)renderRMenu('')}
+// v25.15: typing a name also searches the map (Photon), closest first, so places beyond the nearby list show up
+const RFIND=new Map();
+async function restSearchMap(q){const key=q.toLowerCase()+'|'+(RS.loc?RS.loc.lat.toFixed(2)+','+RS.loc.lon.toFixed(2):'');if(RFIND.has(key))return RFIND.get(key);
+  if(!RS.loc){try{const st=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(st&&st.state==='granted')RS.loc=await getLoc()}catch(e){}}
+  const L=RS.loc,tags=['restaurant','fast_food','cafe','bar','pub','food_court','ice_cream'].map(t=>'&osm_tag=amenity:'+t).join('');
+  const r=await fetchT(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&lang=en${L?`&lat=${L.lat.toFixed(4)}&lon=${L.lon.toFixed(4)}`:''}${tags}`,7000);if(!r.ok)throw 0;const j=await r.json();
+  const out=(j.features||[]).map(f=>{const p=f.properties||{},c=f.geometry&&f.geometry.coordinates;return {n:p.name,city:p.city||p.town||p.state||'',d:L&&c?miles(L.lat,L.lon,c[1],c[0]):null}}).filter(x=>x.n&&(x.d==null||x.d<30));
+  if(L)out.sort((a,b)=>a.d-b.d);const seen=new Set(),l=out.filter(x=>{const k=rkey(x.n)+x.city;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);RFIND.set(key,l);return l}
 function renderRestList(){const box=$('restList');if(!box)return;const q=(RS.q||'').trim(),k=rkey(q);let h='';
   if(RS.on==='loading')h+='<div class="aiLoad"><span class="spin"></span>Finding restaurants near you…</div>';
   else if(RS.on)h+=`<p class="muted sm">${esc(RS.on)}</p>`;
   if(q){const near=(RS.near||[]).filter(r=>rkey(r.n).includes(k)),chains=RMENU.filter(m=>rkey(m.n).includes(k)||m.k.some(x=>x.includes(k))).filter(m=>!near.some(r=>restFind(r.n)===m));
     h+=near.map(restRow).join('')+chains.map(m=>restRow({n:m.n})).join('');
-    if(!near.some(r=>rkey(r.n)===k)&&!RMENU.some(m=>rkey(m.n)===k))h+=`<div class="res rRow" data-rpick="${esc(q)}"><div><b>Use “${esc(q)}”</b><div class="muted sm">Any restaurant works: search online, describe it or enter the numbers</div></div><span class="rGo">›</span></div>`}
+    h+='<div id="restMap"></div>';
+    if(!near.some(r=>rkey(r.n)===k)&&!RMENU.some(m=>rkey(m.n)===k))h+=`<div class="res rRow" data-use="1" data-rpick="${esc(q)}"><div><b>Use “${esc(q)}”</b><div class="muted sm">Any restaurant works: search online, describe it or enter the numbers</div></div><span class="rGo">›</span></div>`}
   else{const rec=restRecent();if(rec.length)h+=`<h3 class="rH">Recent</h3>`+rec.map(n=>restRow({n})).join('');
     if(RS.near&&RS.near.length)h+=`<h3 class="rH">Near you</h3>`+RS.near.map(restRow).join('');
     else if(RS.near)h+='<p class="muted sm">No restaurants found within about 1.5 miles. Search by name instead.</p>';
     const shown=new Set([...rec,...(RS.near||[]).map(r=>r.n)].map(n=>restFind(n)).filter(Boolean));h+=`<h3 class="rH">${shown.size?'More chains':'Chains'} with menus</h3>`+RMENU.filter(m=>!shown.has(m)).map(m=>restRow({n:m.n})).join('')}
-  box.innerHTML=h}
+  box.innerHTML=h+`<p class="muted sm" style="margin:14px 0 0;text-align:center">Places from © OpenStreetMap contributors · PlateScan v${APP_VERSION}</p>`;
+  if(q.length>=2){clearTimeout(RS.mt);const mine=q;RS.mt=setTimeout(async()=>{const mb=$('restMap');if(!mb)return;mb.innerHTML='<div class="aiLoad sm"><span class="spin"></span>Searching the map…</div>';
+    try{const l=await restSearchMap(mine);if((RS.q||'').trim()!==mine||!$('restMap'))return;const shown=new Set([...box.querySelectorAll('[data-rpick]:not([data-use])')].map(x=>rkey(x.dataset.rpick)));
+      const extra=l.filter(x=>!(shown.has(rkey(x.n))&&(x.d==null||x.d<2)));
+      $('restMap').innerHTML=extra.length?'<h3 class="rH">On the map</h3>'+extra.map(r=>{const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}"><div><b>${esc(r.n)}</b><div class="muted sm">${[r.d!=null?distTxt(r.d):'',esc(r.city),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}).join(''):''}
+    catch(e){if($('restMap'))$('restMap').innerHTML=''}},300)}}
 function renderRMenu(q){const box=$('rMenu');if(!box)return;const m=RS.rest.menu,k=q.trim().toLowerCase();const list=m.i.map((x,i)=>[x,i]).filter(([x])=>!k||x[0].toLowerCase().includes(k)||x[1].toLowerCase().includes(k));
   box.innerHTML=list.length?list.map(([x,i])=>`<div class="res"><div><b>${esc(x[0])}</b><div class="muted sm">${esc(x[1])} · ${x[2]} kcal · P ${x[3]} F ${x[4]} C ${x[5]}</div></div><button class="small" data-rmadd="${i}">Add</button></div>`).join('')+`<p class="muted sm" style="margin:4px 0 8px">From ${esc(m.n)}’s published nutrition info. Your order may vary.</p>`:'<p class="muted sm">No match on the menu. Try the online search below.</p>'}
 function restAdd(food,save){const f=food.slice();if(meal.some(i=>i.n===f[0])){const it=meal.find(i=>i.n===f[0]);it.q=Math.round((it.q+1)*100)/100;renderMeal()}else addFood(f);if(save)saveMyFood(f);RS.added++;sfx('pop');toast(f[0]+' added');$('restDone').textContent=`Done · ${RS.added} added`}
@@ -5082,7 +5098,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 // ================= in-app guide =================
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
- ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or search any restaurant by name. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, search it online, describe your meal and let AI estimate it, or type the numbers in yourself. Tap Done to go back to your meal.'],
+ ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or type any restaurant’s name to search the map; if it’s not on the map, tap Use “name”. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, search it online, describe your meal and let AI estimate it, or type the numbers in yourself. Tap Done to go back to your meal.'],
  ['Body scans','Body tab → Body composition → + Add scan. Enter your weight and body fat % from your InBody, DEXA or smart scale. Your body fat % is saved exactly as typed. Lean mass is optional and is only used to work out body fat if you leave that box blank. Changing body fat in Settings also updates today’s scan.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
  ['Monthly boss','A holiday-themed boss every month with one big total health pool. Pick a difficulty: Easy 4,500, Normal 6,500, Hard 8,500 or Legend 10,500 HP. Already beat it? Replay it on any difficulty for 30% of the rewards. Recommended reps per day are just a guide. Pace is counted in reps: every rep you do moves it by 1, whatever the exercise. Fall more than a day behind pace and it attacks overnight (-1 heart). Stop repping or miss a charge-attack block during a fight and it hits you too. Invite friends to your party: each adds 80% HP and everyone gets +50% rewards.'],
@@ -6041,6 +6057,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.15',d:'Dec 23, 2026',t:'Find any restaurant',items:['Find restaurants near me now lists many more places (up to 120 within about 2 miles), including bars and pubs. Before, busy areas only showed the closest 50.','Type any restaurant name to search the map. The closest matches show first with their distance and city, so places farther away show up too.','If a place still isn’t on the map, tap Use “name” and add your meal anyway.','The bottom of Eating out shows your PlateScan version, so you can check you’re up to date.']});
 CHANGELOG.unshift({v:'25.14',d:'Dec 23, 2026',t:'Faster search, nearby fixed',items:['Fixed: Find restaurants near me no longer says the map service is busy. It now asks three free map services at once and shows whichever answers first.','Nearby restaurants open instantly the next time you’re in the same spot (saved for 12 hours).','Online food search is much faster: both food databases are searched at the same time, and the first results show right away while more load.']});
 CHANGELOG.unshift({v:'25.13',d:'Dec 23, 2026',t:'Choose your notifications + party leader',items:['New: choose exactly which notifications you get (Settings → Reminders). Turn off any of them, like the monthly boss, party invites, duels, nudges, friend requests, live workouts, friend streaks or the daily streak reminder.','The monthly boss warning has its own switch now, separate from smart reminders.','Monthly boss parties have a leader (👑): the person who started the party. The leader can remove people, and the boss loses the HP they added.','Anyone can leave a party and keep fighting solo. Your reps still count. If the leader leaves, the next person takes over.','If you’re removed, the app tells you and switches you to solo.']});
 CHANGELOG.unshift({v:'25.12',d:'Dec 23, 2026',t:'Eating out',items:['New: 🍽️ Eating out in New meal. Find restaurants near you or search any restaurant by name.','15 popular chains have their menus built in (McDonald’s, Chick-fil-A, Chipotle, Taco Bell, Subway, Starbucks, Wendy’s, In-N-Out, Raising Cane’s, Panda Express, Five Guys, Burger King, Whataburger, Popeyes, Domino’s). Tap what you got and the macros are added.','Any other restaurant works too: search it online, describe your meal and let AI estimate it, or enter the numbers yourself.','Online food search now shows simple names, like “Chicken breast (roasted)” instead of “Chicken, broilers or fryers, breast, meat only, cooked, roasted”. The brand shows underneath.']});
