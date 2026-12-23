@@ -30,7 +30,7 @@ export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
     const allow = (env.ORIGIN || 'https://platescan.github.io').split(',').map(s => s.trim());
-    const cors = { 'Access-Control-Allow-Origin': allow.includes(origin) ? origin : allow[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' };
+    const cors = { 'Access-Control-Allow-Origin': allow.includes(origin) ? origin : allow[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'X-PS-Search', 'Vary': 'Origin' };
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (req.method !== 'POST') return out({ ok: true, msg: 'PlateScan AI proxy is running' });
@@ -46,17 +46,22 @@ export default {
     const clip = (t, n) => String(t || '').slice(0, n);
     const contents = (Array.isArray(b.contents) ? b.contents : []).slice(-14).map(c => ({ role: c.role === 'model' ? 'model' : 'user', parts: [{ text: clip(c.parts && c.parts[0] && c.parts[0].text, 4000) }] }));
     if (!contents.length) return out({ error: { message: 'empty' } }, 400);
+    // v25.16: search:true lets Gemini look things up on Google (restaurant menus and nutrition). long:true allows a longer answer (a whole menu).
+    const search = b.search === true, long = b.long === true;
+    const call = (m, withSearch) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: clip(b.system, 24000) }] }, contents, ...(withSearch ? { tools: [{ google_search: {} }] } : {}), generationConfig: { temperature: search ? .2 : .8, maxOutputTokens: long ? 4000 : 1400 } })
+    });
     // best model first; if it's busy or out of free quota, fall back to the lighter ones
     const order = [model, ...MODELS.filter(m => m !== model)];
-    let r, txt = '';
+    let r, txt = '', searched = search;
     for (const m of order) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: clip(b.system, 24000) }] }, contents, generationConfig: { temperature: .8, maxOutputTokens: 1400 } })
-      });
+      r = await call(m, search);
       txt = await r.text();
       if (![404, 429, 500, 503].includes(r.status)) break;
     }
-    return new Response(txt, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    // web search not allowed on this key (or its free quota is used up): answer without it and tell the app
+    if (search && !r.ok) { searched = false; for (const m of order) { r = await call(m, false); txt = await r.text(); if (![404, 429, 500, 503].includes(r.status)) break; } }
+    return new Response(txt, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json', 'X-PS-Search': searched ? 'on' : 'off' } });
   }
 };

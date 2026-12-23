@@ -2,6 +2,24 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.16: Restaurant menus with macros (Dec 23, 2026)
+- **Web menu lookup:**
+  - The new `aiCall(sys, text, {search, long})` uses Gemini's Google Search tool (`tools: [{google_search: {}}]`) and returns the text, the web sources (`groundingMetadata.groundingChunks`) and whether search was used.
+  - **Your own key:** if search is refused (400/403/429), it retries without search.
+  - **Built-in AI:** the worker does that fallback and reports it with an `X-PS-Search: on/off` header.
+- **`menuLookup(R)`:** asks for up to 30 real menu items for this restaurant and city, as JSON with kcal/protein/fat/carbs and `src` published/estimate.
+  - Items only count as "published" when search was really used.
+  - **Cache:** on the phone for 30 days (`platescan.menu.<key>`), then the shared Firestore `menus/<name_city>` (60 days, written only when search was used), then the AI.
+  - "Look again" skips the cache.
+- **Menu view (`#rWeb`):**
+  - For places without a built-in menu, the lookup runs as soon as you open them (cached menus open instantly). Chains get a "Look up the menu online" button instead.
+  - Each row shows Published or Estimate, the footer says how many items are published and links up to 4 sources, and there's a filter box for long menus.
+  - The city is now kept with places (Photon `city`/`town`, OSM `addr:city`) and passed to the lookup.
+- **`aiMenu` (describe it):** now uses `aiCall` with search, so it can use the restaurant's real numbers.
+- **ai-proxy/worker.js:** accepts `search` and `long` (4000 tokens, temperature .2), falls back to no search when Google refuses it, and exposes `X-PS-Search`. **Redeploy the worker.**
+- **Rules (step 4):** a new `menus` block. Signed-in users can read; writes are limited to known fields, at most 40 items, and `by == me`.
+- **Tests (stand-in Gemini):** the menu loads automatically with 2 Published and 1 Estimate and source links. Add works. A second visit makes no AI call. Chains show the button without calling the AI. With search blocked, the app retries without search, marks everything Estimate and explains why.
+
 ## v25.15: Find any restaurant (Dec 23, 2026)
 - **Diagnosis (live site, built-in browser):**
   - overpass-api.de answered "502, at capacity", and overpass.private.coffee and overpass.kumi.systems failed (CORS/blocked).

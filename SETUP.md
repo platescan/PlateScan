@@ -230,6 +230,14 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == me();
     }
 
+    // v25.16: restaurant menus looked up online, shared so each place is only looked up once
+    match /menus/{mid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['n','city','items','note','web','searched','ts','by'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 40
+        && request.resource.data.ts is number && request.resource.data.by == me();
+    }
+
     // Monthly boss parties
     match /mparty/{pid} {
       // v25.5: friends you invited can look at the party before joining
@@ -471,6 +479,11 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
+
+## Restaurant menus with macros (v25.16)
+- **Redeploy the AI proxy:** paste the new `ai-proxy/worker.js` into your Cloudflare Worker and Deploy. It adds web search for menu lookups. Without it, menus still load but come from the AI's general knowledge (marked Estimate).
+- **Republish the database rules (step 4):** the new `menus` block lets everyone share looked-up menus. Without it, menus are only saved on each phone.
+- **Web search and your Gemini key:** Google may not allow web search on a free key with no billing. Then PlateScan answers without search and labels everything Estimate. Keep the worker's key in a project **without billing** so it can never cost money. If someone puts their own key in the app and that project has billing on, web searches beyond Google's free allowance are charged to them.
 
 ## Find any restaurant (v25.15)
 - Nearby lists up to 120 places (several free Photon/OpenStreetMap lookups), and typing a restaurant name searches the map. No rules changes and no keys. After uploading, the bottom of Eating out should say v25.15. If it doesn't, close and reopen the app or tap Refresh on the update bar.
