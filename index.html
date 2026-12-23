@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.13">
+<meta name="ps-version" content="25.14">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -2534,7 +2534,7 @@ $('items').addEventListener('change',e=>{const q=e.target.closest('[data-q]');if
 $('search').addEventListener('input',()=>{const q=$('search').value.trim().toLowerCase();if(!q){$('results').innerHTML='';return}
   const words=q.split(/\s+/),match=f=>words.every(w=>f[0].toLowerCase().includes(w));
   const hits=[...(S.myFoods||[]).filter(match).map(f=>({f,mine:true})),...FOODS.filter(match).map(f=>({f}))].slice(0,7);
-  $('results').innerHTML=(hits.length?hits.map(({f,mine})=>`<div class="res"><div><b>${esc(f[0])}</b>${mine?'<span class="mine">My food</span>':''}<div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px">${mine?`<button class="x" style="min-width:32px;font-size:18px" data-delfood="${esc(f[0])}" aria-label="Remove from My foods">×</button>`:''}<button class="x finfoB" data-finfo-food="${esc(f[0])}" data-mine="${mine?1:''}" aria-label="Nutrition details">ⓘ</button><button class="small" data-add="${esc(f[0])}" data-mine="${mine?1:''}">Add</button></div></div>`).join(''):'<p class="muted sm">Not in the built-in list.</p>')+(q.length>=3?'<button class="small ghost wide" data-offsearch>🔎 Search millions of foods online</button>':'')+'<div id="offRes"></div>';clearTimeout(window.__offT);if(q.length>=3&&hits.length<4)window.__offT=setTimeout(()=>{if($('search').value.trim().toLowerCase()===q&&$('offRes'))offSearch(q)},700)});
+  $('results').innerHTML=(hits.length?hits.map(({f,mine})=>`<div class="res"><div><b>${esc(f[0])}</b>${mine?'<span class="mine">My food</span>':''}<div class="muted sm">${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px">${mine?`<button class="x" style="min-width:32px;font-size:18px" data-delfood="${esc(f[0])}" aria-label="Remove from My foods">×</button>`:''}<button class="x finfoB" data-finfo-food="${esc(f[0])}" data-mine="${mine?1:''}" aria-label="Nutrition details">ⓘ</button><button class="small" data-add="${esc(f[0])}" data-mine="${mine?1:''}">Add</button></div></div>`).join(''):'<p class="muted sm">Not in the built-in list.</p>')+(q.length>=3?'<button class="small ghost wide" data-offsearch>🔎 Search millions of foods online</button>':'')+'<div id="offRes"></div>';clearTimeout(window.__offT);if(q.length>=3&&hits.length<4)window.__offT=setTimeout(()=>{if($('search').value.trim().toLowerCase()===q&&$('offRes'))offSearch(q)},450)});
 $('results').addEventListener('click',e=>{const d=e.target.closest('[data-delfood]');if(d){S.myFoods=(S.myFoods||[]).filter(f=>f[0]!==d.dataset.delfood);store.saveMeta();$('search').dispatchEvent(new Event('input'));return}
   const b=e.target.closest('[data-add]');if(!b)return;const f=(b.dataset.mine?(S.myFoods||[]):FOODS).find(f=>f[0]===b.dataset.add);addFood(f);$('search').value='';$('results').innerHTML=''});
 $('cAdd').onclick=()=>{const n=$('cName').value.trim()||'Custom food';let k=parseFloat($('cK').value);if(!(k>=0)){const m=['cP','cF','cC'].map(id=>$(id)?parseFloat($(id).value)||0:0);k=m[0]*4+m[1]*9+m[2]*4;if($('cK'))$('cK').value=k?Math.round(k):''}if(!(k>0))return toast('Add calories, or protein, carbs and fat, and we’ll work out the calories');const food=[n,'1 serving',k,parseFloat($('cP').value)||0,parseFloat($('cF').value)||0,parseFloat($('cC').value)||0];saveMyFood(food);addFood(food);toast(n+' saved to My foods');['cName','cK','cP','cF','cC'].forEach(i=>$(i).value='');renderMeal()};
@@ -3993,7 +3993,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.13'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.14'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4602,7 +4602,7 @@ function offRow(p,usOnly){const n=p.nutriments||{},srv=n['energy-kcal_serving']!
   const nm=p.product_name_en||p.product_name||'',br=Array.isArray(p.brands)?p.brands[0]:(p.brands||'').split(',')[0],sn=simpleName(nm,br),name=sn.n;
   return name&&nm&&k>0?[name,srv&&p.serving_size?String(p.serving_size).slice(0,30):'100 g',Math.round(k),Math.round(g('proteins')*10)/10,Math.round(g('fat')*10)/10,Math.round(g('carbohydrates')*10)/10,p.code?String(p.code):'',offExtras(p,k=>+(srv?n[k+'_serving']:n[k+'_100g']),1),sn.b]:null}
 const usOrder=a=>a.sort((x,y)=>((y.countries_tags||[]).includes('en:united-states')?1:0)-((x.countries_tags||[]).includes('en:united-states')?1:0));
-async function srcNew(q){const r=await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=30&langs=en&fields=code,product_name,product_name_en,brands,nutriments,serving_size,countries_tags,ingredients_text_en,ingredients_text,allergens_tags`,6000);if(!r.ok)throw 0;const j=await r.json(),hits=usOrder(j.hits||[]);
+async function srcNew(q){const r=await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&langs=en&fields=code,product_name,product_name_en,brands,nutriments,serving_size,countries_tags,ingredients_text_en,ingredients_text,allergens_tags`,6000);if(!r.ok)throw 0;const j=await r.json(),hits=usOrder(j.hits||[]);
   let out=hits.map(offRow).filter(Boolean);
   if(!out.length&&hits.length){const ps=await Promise.all(hits.slice(0,8).filter(h=>h.code).map(h=>fetchT(`https://world.openfoodfacts.org/api/v2/product/${h.code}.json?fields=code,product_name,brands,nutriments,serving_size,ingredients_text,ingredients_text_en,allergens_tags`,6000).then(r=>r.json()).then(j=>j.product).catch(()=>null)));out=ps.filter(Boolean).map(offRow).filter(Boolean)}
   return out}
@@ -4617,16 +4617,19 @@ async function srcUsda(q){const r=await fetchT(`https://api.nal.usda.gov/fdc/v1/
     const tc=t=>t.toLowerCase().replace(/(^|[\s,(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());const br=f.dataType==='Branded'?(f.brandName||f.brandOwner||''):'',sn=simpleName(f.dataType==='Branded'?tc(f.description||''):(f.description||''),br?tc(br):'',f.dataType!=='Branded'),name=sn.n;
     const ex=offExtras({ingredients_text:f.ingredients||''},k=>({fiber:v(1079,'291'),sugars:v(2000,'269'),'saturated-fat':v(1258,'606'),sodium:v(1093,'307')!=null?v(1093,'307')/1000:null})[k],mul);
     const r1=x=>Math.round((x||0)*mul*10)/10;return [name,serv,Math.round(kc*mul),r1(v(1003,'203')),r1(v(1004,'204')),r1(v(1005,'205')),f.gtinUpc?String(f.gtinUpc):'',ex,sn.b]}).filter(Boolean)}
-const OFFP=new Map();function offFind(q){const key=q.toLowerCase();if(OFFC.has(key))return Promise.resolve(OFFC.get(key));if(!OFFP.has(key))OFFP.set(key,offFind0(q,key).finally(()=>OFFP.delete(key)));return OFFP.get(key)}
-async function offFind0(q,key){let out=[],src='',ok=false;
-  for(const [fn,nm] of [[srcNew,'Open Food Facts'],[srcOld,'Open Food Facts'],[srcUsda,'USDA FoodData Central']]){try{const r=await fn(q);ok=true;if(r.length){out=r;src=nm;break}}catch(e){}}
-  // generic foods (like "parfait") are often better in USDA: add a few if the product search found little
-  if(ok&&out.length<5&&src!=='USDA FoodData Central'){try{const u=await srcUsda(q);if(u.length){out=[...out,...u];src=src?src+' and USDA':'USDA FoodData Central'}}catch(e){}}
-  const res={ok,src,list:out.slice(0,15)};if(ok)OFFC.set(key,res);return res}
+const OFFP=new Map();function offFind(q,onPart){const key=q.toLowerCase();if(OFFC.has(key))return Promise.resolve(OFFC.get(key));if(!OFFP.has(key))OFFP.set(key,offFind0(q,key,onPart).finally(()=>OFFP.delete(key)));return OFFP.get(key)}
+// v25.14: Open Food Facts and USDA run at the same time (was one after another, up to ~20 s). The first answer shows right away.
+async function offFind0(q,key,onPart){let ok=false;const got={off:null,usda:null};
+  const mix=()=>{const a=got.off||[],b=got.usda||[];const out=[...a.slice(0,9),...b.slice(0,6)];for(const x of [...a.slice(9),...b.slice(6)])if(out.length<15)out.push(x);
+    return {ok,src:[a.length&&'Open Food Facts',b.length&&'USDA FoodData Central'].filter(Boolean).join(' and '),list:out}};
+  const offJob=(async()=>{try{got.off=await srcNew(q);ok=true}catch(e){try{got.off=await srcOld(q);ok=true}catch(e2){}}if(onPart&&got.off&&got.off.length)onPart(mix())})();
+  const usdaJob=(async()=>{try{got.usda=await srcUsda(q);ok=true}catch(e){}if(onPart&&got.usda&&got.usda.length)onPart(mix())})();
+  await Promise.all([offJob,usdaJob]);const res=mix();if(ok)OFFC.set(key,res);return res}
 async function offSearch(q){const box=$('offRes');if(!box||!q)return;box.innerHTML='<div class="aiLoad"><span class="spin"></span>Searching millions of foods…</div>';
-  const res=await offFind(q);if($('search').value.trim().toLowerCase()!==q.toLowerCase()||!box.isConnected)return;OFF_RES=res.list;
+  const paint=(res,part)=>{if($('search').value.trim().toLowerCase()!==q.toLowerCase()||!box.isConnected)return;OFF_RES=res.list;
   box.innerHTML=OFF_RES.length?OFF_RES.map((f,i)=>`<div class="res"><div><b>${esc(f[0])}</b><div class="muted sm">${f[8]?esc(f[8])+' · ':''}${esc(f[1])} · ${f[2]} kcal · P ${f[3]}g</div></div><div class="row" style="gap:4px"><button class="x finfoB" data-finfo-off="${i}" aria-label="Nutrition details">ⓘ</button><button class="small" data-offadd="${i}">Add</button></div></div>`).join('')+`<p class="muted sm" style="margin:4px 0 0">From ${res.src}. Check the label if numbers look off.</p>`
-   :res.ok?'<p class="muted sm">Nothing found online either. Try fewer words, or add it as a custom food.</p>':'<p class="muted sm">The online food databases are busy right now. Try again in a minute, or add it as a custom food.</p><button class="small ghost" data-offsearch>Try again</button>'}
+   :res.ok?'<p class="muted sm">Nothing found online either. Try fewer words, or add it as a custom food.</p>':'<p class="muted sm">The online food databases are busy right now. Try again in a minute, or add it as a custom food.</p><button class="small ghost" data-offsearch>Try again</button>';if(part)box.insertAdjacentHTML('beforeend','<div class="aiLoad sm"><span class="spin"></span>Finding more…</div>')};
+  const res=await offFind(q,r=>paint(r,true));paint(res)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-offsearch]');if(b){offSearch($('search').value.trim());return}
   const a=e.target.closest('[data-offadd]');if(a){let f=OFF_RES[+a.dataset.offadd];if(f){if(f[8])f=[f[0]+' ('+f[8]+')',...f.slice(1,8)];addFood(f);saveMyFood(f);$('search').value='';$('results').innerHTML='';$('offRes').innerHTML='';toast(f[0]+' added and saved to My foods')}}});
@@ -4681,13 +4684,24 @@ const restRecent=()=>{try{return JSON.parse(lsGet('platescan.rest.recent')||'[]'
 function restRemember(n){lsSet('platescan.rest.recent',JSON.stringify([n,...restRecent().filter(x=>x!==n)].slice(0,6)))}
 const miles=(a,b,c,d)=>{const R=3958.8,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const distTxt=d=>d==null?'':d<.1?'nearby':d.toFixed(d<10?1:0)+' mi';
-function getLoc(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:'nogeo'});navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),e=>no({code:e.code===1?'denied':'unavail'}),{enableHighAccuracy:false,timeout:12000,maximumAge:300000})})}
-async function nearbyRestaurants(loc){const q=`[out:json][timeout:15];nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${loc.lat.toFixed(4)},${loc.lon.toFixed(4)});out center 80;`;
-  let j=null;for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const r=await fetchT(u,16000,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(r.ok){j=await r.json();break}}catch(e){}}
-  if(!j)throw {code:'net'};const seen=new Map();
-  for(const el of j.elements||[]){const t=el.tags||{},n=(t.brand||t.name||'').trim(),la=el.lat??(el.center&&el.center.lat),lo=el.lon??(el.center&&el.center.lon);if(!n||la==null)continue;
-    const d=miles(loc.lat,loc.lon,la,lo),k=rkey(n),cur=seen.get(k);if(!cur||d<cur.d)seen.set(k,{n:t.name&&restFind(t.name)?t.name:n,d,c:(t.cuisine||'').split(';')[0].replace(/_/g,' '),fast:t.amenity==='fast_food'})}
+function getLoc(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:'nogeo'});navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),e=>no({code:e.code===1?'denied':'unavail'}),{enableHighAccuracy:false,timeout:10000,maximumAge:600000})})}
+// v25.14: ask 3 free map services at once (Photon + 2 Overpass servers) and show whichever answers first; later answers fill in more places.
+// Results are kept for 12 hours per ~100 m, so reopening is instant.
+function nearList(els,loc){const seen=new Map();for(const e of els){const n=(e.n||'').trim();if(!n||e.lat==null)continue;const d=miles(loc.lat,loc.lon,e.lat,e.lon);if(d>2)continue;const k=rkey(n),cur=seen.get(k);
+    if(!cur||d<cur.d)seen.set(k,{n:restFind(n)&&e.name0?e.name0:n,d,c:e.c||(cur&&cur.c)||''});else if(!cur.c&&e.c)cur.c=e.c}
   return [...seen.values()].sort((a,b)=>a.d-b.d).slice(0,40)}
+async function nearbyRestaurants(loc,onMore){const ck='platescan.near.'+loc.lat.toFixed(3)+','+loc.lon.toFixed(3);try{const c=JSON.parse(lsGet(ck)||'null');if(c&&Date.now()-c.t<432e5&&c.l.length)return c.l}catch(e){}
+  const la=loc.lat.toFixed(4),lo=loc.lon.toFixed(4),all=[];
+  const photon=async()=>{const r=await fetchT(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&radius=3&limit=50&lang=en&osm_tag=amenity:restaurant&osm_tag=amenity:fast_food&osm_tag=amenity:cafe`,8000);if(!r.ok)throw 0;const j=await r.json();
+    return (j.features||[]).map(f=>({n:(f.properties||{}).name,lat:f.geometry&&f.geometry.coordinates[1],lon:f.geometry&&f.geometry.coordinates[0],c:''}))};
+  const oq=`[out:json][timeout:8];(node["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${la},${lo});way["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2500,${la},${lo}););out center 80 qt;`;
+  const over=u=>async()=>{const r=await fetchT(u+'?data='+encodeURIComponent(oq),9000);if(!r.ok)throw 0;const j=await r.json();
+    return (j.elements||[]).map(el=>{const t=el.tags||{};return {n:t.brand||t.name,name0:t.name,lat:el.lat??(el.center&&el.center.lat),lon:el.lon??(el.center&&el.center.lon),c:(t.cuisine||'').split(';')[0].replace(/_/g,' ')}})};
+  const jobs=[photon,over('https://overpass-api.de/api/interpreter'),over('https://overpass.private.coffee/api/interpreter')].map(f=>f().then(els=>{all.push(...els);return nearList(all,loc)}));
+  let first;try{first=await Promise.any(jobs.map(p=>p.then(l=>{if(!l.length)throw 0;return l})))}catch(e){const st=await Promise.allSettled(jobs);if(st.some(x=>x.status==='fulfilled'))return [];throw {code:'net'}}
+  const save=l=>{try{lsSet(ck,JSON.stringify({t:Date.now(),l}))}catch(e){}};save(first);
+  Promise.allSettled(jobs).then(()=>{const l=nearList(all,loc);if(l.length>first.length){save(l);if(onMore)onMore(l)}});
+  return first}
 function restRow(r){const m=restFind(r.n);return `<div class="res rRow" data-rpick="${esc(r.n)}"><div><b>${esc(r.n)}</b><div class="muted sm">${[distTxt(r.d),r.c&&snCap(r.c),m?'<span class="rMenuTag">Menu with macros</span>':''].filter(Boolean).join(' · ')}</div></div><span class="rGo">›</span></div>`}
 function renderRest(){const b=$('restBody');if(!b)return;$('restBack').style.visibility=RS.view==='menu'?'visible':'hidden';$('restDone').textContent=RS.added?`Done · ${RS.added} added`:'Done';
   if(RS.view==='home'){$('restTitle').textContent='Eating out';
@@ -4733,8 +4747,8 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(t.closest('#restDone')){closeSheet('restSheet');return}
   if(b=t.closest('[data-rpick]')){pickRest(b.dataset.rpick);return}
   if(t.closest('#restNear')){RS.on='loading';renderRestList();
-    try{const loc=RS.loc&&Date.now()-RS.nearT<6e5?RS.loc:await getLoc();RS.loc=loc;if(!RS.near||Date.now()-RS.nearT>6e5){RS.near=await nearbyRestaurants(loc);RS.nearT=Date.now()}RS.on=null;RS.q='';if($('restQ'))$('restQ').value=''}
-    catch(er){RS.on=er.code==='denied'?'Location is off for PlateScan. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Or just search by name.':er.code==='net'?'The map service is busy right now. Try again in a minute, or search by name.':'Couldn’t get your location. Try again, or search by name.'}
+    try{const loc=RS.loc&&Date.now()-RS.nearT<6e5?RS.loc:await getLoc();RS.loc=loc;if(!RS.near||Date.now()-RS.nearT>6e5){RS.near=await nearbyRestaurants(loc,l=>{RS.near=l;if(RS.view==='home'&&!(RS.q||'').trim())renderRestList()});RS.nearT=Date.now()}RS.on=null;RS.q='';if($('restQ'))$('restQ').value=''}
+    catch(er){RS.on=er.code==='denied'?'Location is off for PlateScan. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Or just search by name.':er.code==='net'?'Couldn’t reach the map services (check your connection). Try again, or search by name.':'Couldn’t get your location. Try again, or search by name.'}
     renderRestList();return}
   if(b=t.closest('[data-rmadd]')){const M=RS.rest.menu.i,x=M[+b.dataset.rmadd],dup=M.filter(y=>y[0]===x[0]).length>1;restAdd([restName(x[0]+(dup?' · '+x[1]:''),RS.rest.n),x[1],x[2],x[3],x[4],x[5]]);return}
   if(t.closest('#rOnGo')){const q=$('rOnQ').value.trim(),box=$('rOnRes');if(!q)return toast('Type what you got first');box.innerHTML='<div class="aiLoad"><span class="spin"></span>Searching…</div>';
@@ -6027,6 +6041,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.14',d:'Dec 23, 2026',t:'Faster search, nearby fixed',items:['Fixed: Find restaurants near me no longer says the map service is busy. It now asks three free map services at once and shows whichever answers first.','Nearby restaurants open instantly the next time you’re in the same spot (saved for 12 hours).','Online food search is much faster: both food databases are searched at the same time, and the first results show right away while more load.']});
 CHANGELOG.unshift({v:'25.13',d:'Dec 23, 2026',t:'Choose your notifications + party leader',items:['New: choose exactly which notifications you get (Settings → Reminders). Turn off any of them, like the monthly boss, party invites, duels, nudges, friend requests, live workouts, friend streaks or the daily streak reminder.','The monthly boss warning has its own switch now, separate from smart reminders.','Monthly boss parties have a leader (👑): the person who started the party. The leader can remove people, and the boss loses the HP they added.','Anyone can leave a party and keep fighting solo. Your reps still count. If the leader leaves, the next person takes over.','If you’re removed, the app tells you and switches you to solo.']});
 CHANGELOG.unshift({v:'25.12',d:'Dec 23, 2026',t:'Eating out',items:['New: 🍽️ Eating out in New meal. Find restaurants near you or search any restaurant by name.','15 popular chains have their menus built in (McDonald’s, Chick-fil-A, Chipotle, Taco Bell, Subway, Starbucks, Wendy’s, In-N-Out, Raising Cane’s, Panda Express, Five Guys, Burger King, Whataburger, Popeyes, Domino’s). Tap what you got and the macros are added.','Any other restaurant works too: search it online, describe your meal and let AI estimate it, or enter the numbers yourself.','Online food search now shows simple names, like “Chicken breast (roasted)” instead of “Chicken, broilers or fryers, breast, meat only, cooked, roasted”. The brand shows underneath.']});
 CHANGELOG.unshift({v:'25.11',d:'Dec 10, 2026',t:'Body scan fix',items:['Fixed: the body fat % you type on a scan now stays put. Before, filling in lean mass too replaced it with a different number worked out from lean mass.','Lean mass is still optional. Leave body fat blank and it’s worked out from lean mass.','Changing body fat or weight in Settings now updates today’s scan too, so the Body tab shows the same number.','Decimals like 18.4% no longer get rounded when you re-run Set up.']});

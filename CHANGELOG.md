@@ -2,6 +2,15 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.14: Faster search, nearby fixed (Dec 23, 2026)
+- **Nearby restaurants:**
+  - The single Overpass POST (often overloaded, which showed "map service is busy") is replaced by three requests at once: Photon reverse search (`photon.komoot.io/reverse`, amenity restaurant/fast_food/cafe, 3 km), plus a lighter Overpass GET (node+way, `qt`, 8 s timeout) to overpass-api.de and overpass.private.coffee.
+  - `Promise.any` shows the first non-empty answer, and the others merge in when they arrive (`onMore`).
+  - Results are cached in localStorage for 12 hours per ~100 m (`platescan.near.lat,lon`).
+  - The error only shows if every service fails ("Couldn't reach the map services").
+- **Food search:** `offFind0` runs Open Food Facts (new search, then the old search as a fallback) and USDA in parallel, instead of one after another (up to ~20 s before). `offSearch` paints the first source's results right away with a "Finding more…" line, then the merged list (up to 9 OFF + 6 USDA). The typing delay is 700 → 450 ms, and the OFF page size is 30 → 20. The restaurant online search gets the same speed-up.
+- **Tests (stand-in services):** with Overpass down, Photon still lists restaurants. With Overpass fast and Photon slow, the list shows at once, then grows. With all services down, a clear message shows. Reopening uses the saved list in 0.03 s. Food results appear in 0.5 s while USDA takes 3 s, then fill in. The restaurant suite passes again.
+
 ## v25.13: Choose your notifications + party leader (Dec 23, 2026)
 - **Notification choices** (Settings → Reminders, `#remMore`):
   - The master switch is now "Notifications" (the same `remOn`). Below it, one list with a switch for every type: streak reminder (with its time), meals, water, weigh-in, smart reminders (streak saves / logging / pet), monthly boss, party invites, boss rewards are back, friend requests, nudges, duels, friends working out live and friend streaks.
