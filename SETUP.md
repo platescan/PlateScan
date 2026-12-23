@@ -236,13 +236,25 @@ service cloud.firestore {
       allow read: if signedIn() && (resource == null || me() in resource.data.members
         || exists(/databases/$(database)/documents/mpInv/$(pid + '_' + me())));
       allow create: if signedIn() && request.resource.data.owner == me() && request.resource.data.members == [me()];
-      allow update: if signedIn() && (me() in resource.data.members
+      allow update: if signedIn() && (
+        // v25.13: the party leader can do anything, including removing people
+        resource.data.owner == me()
+        // other members can fight, invite and leave, but can't remove anyone else, change the leader or un-remove people
+        || (me() in resource.data.members
+            && request.resource.data.owner == resource.data.owner
+            && (request.resource.data.members.toSet() == resource.data.members.toSet()
+                || request.resource.data.members.toSet() == resource.data.members.toSet().difference([me()].toSet()))
+            && request.resource.data.get('kicked', []).toSet() == resource.data.get('kicked', []).toSet())
+        // joining from an invite (someone the leader removed can only come back with the leader's invite)
         || (exists(/databases/$(database)/documents/mpInv/$(pid + '_' + me()))
+            && (!(me() in resource.data.get('kicked', []))
+                || get(/databases/$(database)/documents/mpInv/$(pid + '_' + me())).data.from == resource.data.owner)
             && resource.data.won != true && resource.data.hp > 0
             && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
             && request.resource.data.members.size() <= 10)
-        // v25.4: joining with the party's invite link (any time this month, up to 10 people)
+        // v25.4: joining with the party's invite link (any time this month, up to 10 people, not if the leader removed you)
         || (resource.data.code is string && request.resource.data.joinCode == resource.data.code
+            && !(me() in resource.data.get('kicked', []))
             && resource.data.won != true && resource.data.hp > 0
             && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
             && request.resource.data.members.size() <= 10));
@@ -459,6 +471,10 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Difficulty**: reps to beat a stage-1 boss are Easy 10, Normal 14, Hard 20, Legend 26 (bosses get tougher each stage). Reward multipliers are Easy ×1, Normal ×1.4, Hard ×1.9, Legend ×2.5. Monthly boss daily targets: 10 / 14 / 18 / 24 reps. Monthly bosses already in progress keep their current health.
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
+
+## Notification choices + party leader (v25.13)
+- **Republish the database rules (step 4).** The `mparty` update rule changed so only the party leader can remove people. Without the new rules, removing still works but any member could remove others. Copy the whole rules block from step 4 into Firebase → Firestore → Rules and tap Publish.
+- **Upload `reminders/send.mjs` too.** It's what skips the notification types people turn off. Until it's updated, everyone still gets every type.
 
 ## Eating out (v25.12)
 - New meal → 🍽️ Eating out: nearby restaurants (location + OpenStreetMap, free, no key), 15 chain menus with macros, plus online search, AI estimate or manual entry for any restaurant. Online search names are simpler. No rules changes and no new keys. The site must be on HTTPS (GitHub Pages is) for location to work.

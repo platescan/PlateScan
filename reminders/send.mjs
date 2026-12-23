@@ -18,6 +18,9 @@ webpush.setVapidDetails('mailto:' + (process.env.CONTACT_EMAIL || 'reminders@pla
 // reminder.subs holds all of them; reminder.sub is the older single-device field.
 const subsOf = r => { const a = Array.isArray(r.subs) ? r.subs.filter(x => x && x.endpoint) : []; if (r.sub && r.sub.endpoint && !a.some(x => x.endpoint === r.sub.endpoint)) a.push(r.sub); return a; };
 const hasSub = r => subsOf(r).length > 0;
+// v25.13: people choose which notifications they get. reminder.more.off = { streak, mboss, party, bosscap, freq, nudge, duel, live, fstreak: true } turns that type off.
+// Older settings: turning off the "Boss battles" smart chip also meant no monthly boss or boss-cap pushes.
+const offOf = r => { const m = r.more || {}, o = { ...(m.off || {}) }; if (m.off == null && m.smart && m.smart.cats && m.smart.cats.battle === false) { o.mboss = true; o.bosscap = true; } return o; };
 async function pushAll(r, body, opts, ref) {
   let ok = 0; const dead = [];
   for (const s of subsOf(r)) {
@@ -46,7 +49,7 @@ const snap = await db.collection('users').where('reminder.on', '==', true).get()
 let sent = 0, skipped = 0;
 for (const doc of snap.docs) {
   const u = doc.data(), r = u.reminder || {};
-  if (!hasSub(r)) { skipped++; continue; }
+  if (!hasSub(r) || offOf(r).streak) { skipped++; continue; }
   const { today, yest, hour } = localNow(r.tz || 'America/Phoenix');
   const st = u.status || {};
   if (hour < (r.hour ?? 19) || r.lastSent === today || st.lastLogDay === today) { skipped++; continue; }
@@ -89,9 +92,11 @@ for (const doc of snap.docs) {
   }
   // smart reminders: up to 3 a day (noon, 4 PM, 8 PM), only when something needs attention
   let extraKey = null;
-  const sm = m.smart || {}, smartOn = sm.on !== false && !(m.pet && m.pet.on === false && !m.smart);
-  if (!msg && smartOn && [12, 16, 20].includes(hour) && !sentKeys.includes(`${today}-smart-${hour}`)) {
-    const cats = Object.assign({ pet: true, log: true, streak: true, battle: true }, sm.cats || {});
+  const sm = m.smart || {}, smartOn = sm.on !== false && !(m.pet && m.pet.on === false && !m.smart), off = offOf(r), bossOn = !off.mboss;
+  // the monthly boss warning has its own switch now, so it can come even with smart reminders off (and the other way around)
+  if (!msg && (smartOn || bossOn) && [12, 16, 20].includes(hour) && !sentKeys.includes(`${today}-smart-${hour}`)) {
+    const cats = smartOn ? Object.assign({ pet: true, log: true, streak: true }, sm.cats || {}) : { pet: false, log: false, streak: false };
+    cats.battle = bossOn;
     const goal = st.waterGoal || 8, had = isToday ? (st.water || 0) : 0, reps = isToday ? (st.reps || 0) : 0;
     const nMeals = isToday ? (st.types || []).length : 0, logged = st.lastLogDay === today, mb = st.mb && st.mb.d === today ? st.mb : null, pet = st.pet;
     const C = [];
@@ -127,7 +132,7 @@ let fsSent = 0;
 const dayBefore = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
 for (const doc of snap.docs) {
   const r = (doc.data().reminder) || {};
-  if (!hasSub(r)) continue;
+  if (!hasSub(r) || offOf(r).fstreak) continue;
   const { today, hour } = localNow(r.tz || 'America/Phoenix');
   const key = `${today}-fstreak`;
   if (hour !== 19 || (r.sentKeys || []).includes(key)) continue;
@@ -167,7 +172,7 @@ for (const doc of pings.docs) {
       for (const f of fr.docs) {
         const other = f.data().members.find(x => x !== pg.from);
         const u = await db.collection('users').doc(other).get(), r = (u.exists && u.data().reminder) || {};
-        if (!r.on || !hasSub(r)) continue;
+        if (!r.on || !hasSub(r) || offOf(r).live) continue;
         await pushAll(r, JSON.stringify({ title: `🔴 ${(pg.name || 'A friend').slice(0, 30)} is working out live`, body: 'Tap to watch and send some cheers 🔥', url: (r.url || './') + '#live-' + pg.from, tag: 'live-' + pg.from }), { TTL: 1200 }).then(() => lSent++).catch(() => {});
       }
     }
@@ -179,8 +184,8 @@ console.log(`Live alerts sent: ${lSent}`);
 // ---- boss reward cap reset (1 hour after hitting 5 rewarded replays of a boss) ----
 let caps = 0;
 for (const doc of snap.docs) {
-  const u = doc.data(), r = u.reminder || {}, sm = (r.more || {}).smart || {};
-  if (!hasSub(r) || (sm.cats && sm.cats.battle === false)) continue;
+  const u = doc.data(), r = u.reminder || {};
+  if (!hasSub(r) || offOf(r).bosscap) continue;
   const B = u.boss || {}, rc = B.rc || {}, rcT = B.rcT || {}, now = Date.now();
   const due = Object.keys(rcT).filter(k => (rc[k] || 0) >= 5 && now - rcT[k] >= 3600000);
   if (!due.length) continue;
@@ -205,7 +210,7 @@ for (const doc of nudges.docs) {
   try {
     const to = await db.collection('users').doc(n.to).get();
     const r = (to.exists && to.data().reminder) || {};
-    if (r.on && hasSub(r) && Date.now() - (n.ts || 0) < 864e5) {
+    if (r.on && hasSub(r) && !offOf(r).nudge && Date.now() - (n.ts || 0) < 864e5) {
       await pushAll(r, JSON.stringify({
         title: `${(n.fromName || 'A friend').slice(0, 30)} nudged you 👊`,
         body: 'Time to get a workout in! Fight a boss or log your meals in PlateScan.',
@@ -227,7 +232,7 @@ for (const side of ['a', 'b']) {
     const d = doc.data(), to = side === 'a' ? d.a : d.b;
     try {
       const u = await db.collection('users').doc(to).get(), r = (u.exists && u.data().reminder) || {};
-      if (r.on && hasSub(r)) {
+      if (r.on && hasSub(r) && !offOf(r).duel) {
         const msg = side === 'b'
           ? { title: `⚔️ ${d.aName} challenged you to a duel`, body: `${d.stake * 2} gold pot. Beat ${d.aScore} reps in 60 seconds!` }
           : d.status === 'declined' ? { title: 'Duel declined', body: `${d.bName} passed. Your ${d.stake} gold is back.` }
@@ -245,7 +250,7 @@ for (const doc of reqs.docs) {
   const q = doc.data();
   try {
     const u = await db.collection('users').doc(q.to).get(), r = (u.exists && u.data().reminder) || {};
-    if (r.on && hasSub(r)) await pushAll(r, JSON.stringify({ title: `${q.fromName || 'Someone'} wants to be friends`, body: q.mutual ? `${q.mutual} mutual friend${q.mutual > 1 ? 's' : ''}. Tap to accept in PlateScan.` : 'Tap to accept in PlateScan.', url: (r.url || './') + '#friends', tag: 'req-' + doc.id }), { TTL: 24 * 3600 });
+    if (r.on && hasSub(r) && !offOf(r).freq) await pushAll(r, JSON.stringify({ title: `${q.fromName || 'Someone'} wants to be friends`, body: q.mutual ? `${q.mutual} mutual friend${q.mutual > 1 ? 's' : ''}. Tap to accept in PlateScan.` : 'Tap to accept in PlateScan.', url: (r.url || './') + '#friends', tag: 'req-' + doc.id }), { TTL: 24 * 3600 });
   } catch (e) { console.error('req', doc.id, e.statusCode, e.body || e.message); }
   await doc.ref.update({ ping: false });
 }
@@ -256,7 +261,7 @@ for (const doc of pinv.docs) {
   const q = doc.data();
   try {
     const u = await db.collection('users').doc(q.to).get(), r = (u.exists && u.data().reminder) || {};
-    if (r.on && hasSub(r)) await pushAll(r, JSON.stringify({ title: `${q.fromName || 'A friend'} invited you to a boss party 🐲`, body: `Team up against ${q.boss} this month. Open PlateScan to join.`, url: (r.url || './') + '#friends', tag: 'party-' + doc.id }), { TTL: 24 * 3600 });
+    if (r.on && hasSub(r) && !offOf(r).party) await pushAll(r, JSON.stringify({ title: `${q.fromName || 'A friend'} invited you to a boss party 🐲`, body: `Team up against ${q.boss} this month. Open PlateScan to join.`, url: (r.url || './') + '#friends', tag: 'party-' + doc.id }), { TTL: 24 * 3600 });
   } catch (e) { console.error('party', doc.id, e.statusCode, e.body || e.message); }
   await doc.ref.update({ ping: false });
 }

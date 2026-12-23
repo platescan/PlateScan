@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.12">
+<meta name="ps-version" content="25.13">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -142,6 +142,8 @@ label.f span{display:block;margin-bottom:3px;color:var(--mute)}
 .chip.on{background:linear-gradient(135deg,#1d4a37,#2a6849);border-color:transparent;color:#fff}
 .chip small{opacity:.7;font-weight:400;margin-left:4px}
 .res{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.pmX{border:0;background:none;color:var(--tomato);font-size:16px;font-weight:800;padding:0 2px 0 6px;cursor:pointer;line-height:1}
+.nGrp{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.nRow{padding:9px 0;border-top:1px solid var(--line)}.nRow .smc{margin-top:6px}
 .rRow{cursor:pointer;padding:9px 0}.rGo{font-size:22px;color:var(--mute)}.rMenuTag{color:var(--fat);font-weight:700}.rH{margin:12px 0 2px;font-size:14px}.rWay{margin-top:10px}.rWay summary{cursor:pointer}#restSheet textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;resize:vertical;margin-bottom:6px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
 .item .mac{font-size:12px;color:var(--mute)}
@@ -1448,8 +1450,8 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
         <div class="row between" style="margin-top:12px"><div><b>Visual effects</b><div class="muted sm">Confetti, sparkles and splashes.</div></div><label class="switch"><input type="checkbox" id="fxOn" aria-label="Visual effects"><i></i></label></div>
       </div>
       <div class="card">
-        <div class="row between"><div><b>Streak reminder</b><div class="muted sm">A lock screen notification if you haven't logged by this time.</div></div><label class="switch"><input type="checkbox" id="remOn" aria-label="Streak reminder"><i></i></label></div>
-        <label class="f" style="margin-top:10px"><span>Remind me at</span><select id="remHour"></select></label>
+        <div class="row between"><div><b>Notifications</b><div class="muted sm">Lock screen notifications on this device. Choose which ones you get below.</div></div><label class="switch"><input type="checkbox" id="remOn" aria-label="Notifications"><i></i></label></div>
+        <label class="f" style="display:none"><span>Remind me at</span><select id="remHour"></select></label>
         <div class="muted sm" id="remMsg"></div>
         <button class="ghost small" id="remTest" style="margin-top:8px;display:none">Send a test notification</button>
       </div>
@@ -2756,7 +2758,7 @@ function renderRemind(){
   if(typeof renderWidgetCfg==='function')setTimeout(renderWidgetCfg,0);
   const r=S.reminder||{},b=remBlocker(),granted=pushOK()&&Notification.permission==='granted';
   $('remOn').checked=!!r.on&&granted&&!b;$('remOn').disabled=!!b;$('remHour').value=String(r.hour??19);
-  $('remMsg').textContent=b||(r.on&&granted?`On. If you haven’t logged a meal by ${hourLabel(r.hour??19)}, you’ll get a reminder.`:'Off.');
+  $('remMsg').textContent=b||(r.on&&granted?'On. Choose which notifications you get below.':'Off.');
   $('remTest').style.display=r.on&&granted&&!b?'':'none';
   const canBadge='setAppBadge' in navigator;$('badgeOn').disabled=!canBadge;$('badgeOn').checked=canBadge&&lsGet('platescan.badge')==='1';
   $('badgeMsg').textContent=canBadge?'':'Works once PlateScan is opened from your Home Screen.';
@@ -3991,7 +3993,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.12'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.13'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4231,16 +4233,25 @@ document.addEventListener('click',e=>{if(e.target.closest('#saveRecipe'))saveRec
 
 // ================= extra reminders =================
 function remMore(){return Object.assign({meals:{on:false,b:8,l:12,d:18},water:{on:false},weigh:{on:false,dow:1},pet:{on:true},smart:{on:true,cats:{pet:true,log:true,streak:true,battle:true}}},(S.reminder&&S.reminder.more)||{})}
-function renderMoreRem(){const box=$('remMore');if(!box)return;const m=remMore(),on=S.reminder&&S.reminder.on,hs=h=>Array.from({length:18},(_,i)=>i+5).map(x=>`<option value="${x}" ${x===h?'selected':''}>${hourLabel(x)}</option>`).join('');
-  box.innerHTML=`<div class="row between"><div><b>Meal reminders</b><div class="muted sm">A nudge at meal times if you haven’t logged that meal.</div></div><label class="switch"><input type="checkbox" data-rm="meals" ${m.meals.on?'checked':''} ${on?'':'disabled'}><span></span></label></div>
-   ${m.meals.on?`<div class="g3" style="margin-top:8px"><label class="f"><span>Breakfast</span><select data-rh="b">${hs(m.meals.b)}</select></label><label class="f"><span>Lunch</span><select data-rh="l">${hs(m.meals.l)}</select></label><label class="f"><span>Dinner</span><select data-rh="d">${hs(m.meals.d)}</select></label></div>`:''}
-   <div class="row between" style="margin-top:12px"><div><b>Water reminders</b><div class="muted sm">At 11 AM, 2 PM and 5 PM if you’re behind on water.</div></div><label class="switch"><input type="checkbox" data-rm="water" ${m.water.on?'checked':''} ${on?'':'disabled'}><span></span></label></div>
-   <div class="row between" style="margin-top:12px"><div><b>Weekly weigh-in</b><div class="muted sm">8 AM on your chosen day if you haven’t weighed in this week.</div></div><label class="switch"><input type="checkbox" data-rm="weigh" ${m.weigh.on?'checked':''} ${on?'':'disabled'}><span></span></label></div>
-   <div class="row between" style="margin-top:12px"><div><b>Smart reminders ✨</b><div class="muted sm">Up to 3 a day (around noon, 4 PM and 8 PM), only when they matter.</div></div><label class="switch"><input type="checkbox" data-rm="smart" ${m.smart.on!==false?'checked':''} ${on?'':'disabled'}><span></span></label></div>${m.smart.on!==false&&on?`<div class="smc">${Object.entries(SMC).map(([k,n])=>{const c=Object.assign({pet:true,log:true,streak:true,battle:true},m.smart.cats);return `<button class="chip${c[k]?' on':''}" data-smc="${k}">${c[k]?'✓ ':''}${n}</button>`}).join('')}</div>`:''}
-   ${m.weigh.on?`<label class="f" style="margin-top:8px"><span>Day</span><select data-rw>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}" ${i===m.weigh.dow?'selected':''}>${d}</option>`).join('')}</select></label>`:''}
-   ${on?'':'<p class="muted sm" style="margin:8px 0 0">Turn on the streak reminder above first. These use the same notifications.</p>'}`}
+// v25.13: one list to choose every notification type. more.off[key]=true turns that type off (reminders/send.mjs checks it).
+const NOTIF_GROUPS=[['Bosses',[['mboss','Monthly boss','When you’re behind pace and it’s about to attack, or your hearts are full'],['party','Party invites','When a friend invites you to their boss party'],['bosscap','Boss rewards are back','When a boss reward cap resets']]],
+  ['Friends',[['freq','Friend requests','When someone wants to be friends'],['nudge','Nudges','When a friend nudges you to work out'],['duel','Duels','Challenges and duel results'],['live','Friends working out live','When a friend starts a live workout'],['fstreak','Friend streaks','When a workout streak with a friend is about to end']]]];
+function notifOff(m){const o=Object.assign({},m.off||{});if(m.off==null&&m.smart&&m.smart.cats&&m.smart.cats.battle===false){o.mboss=true;o.bosscap=true}return o}
+function renderMoreRem(){const box=$('remMore');if(!box)return;const m=remMore(),on=S.reminder&&S.reminder.on,off=notifOff(m),hs=h=>Array.from({length:18},(_,i)=>i+5).map(x=>`<option value="${x}" ${x===h?'selected':''}>${hourLabel(x)}</option>`).join(''),dis=on?'':'disabled';
+  const row=(k,n,d,chk,attr,extra)=>`<div class="nRow"><div class="row between"><div><b>${n}</b><div class="muted sm">${d}</div></div><label class="switch"><input type="checkbox" ${attr} ${chk?'checked':''} ${dis} aria-label="${n}"><i></i></label></div>${chk&&on&&extra?extra:''}</div>`;
+  const rh=S.reminder&&S.reminder.hour!=null?S.reminder.hour:19;
+  box.innerHTML=`<b>Choose your notifications</b><div class="muted sm" style="margin-bottom:4px">${on?'Turn off anything you don’t want. This applies to all your devices.':'Turn on notifications above first, then pick which ones you get.'}</div>
+   <div class="nGrp">Daily reminders</div>
+   ${row('streak','Streak reminder','If you haven’t logged anything by this time',!off.streak,'data-noff="streak"',`<label class="f" style="margin-top:6px"><span>Remind me at</span><select data-rhr>${Array.from({length:18},(_,i)=>i+6).map(h=>`<option value="${h}" ${h===rh?'selected':''}>${hourLabel(h)}</option>`).join('')}</select></label>`)}
+   ${row('meals','Meal reminders','At meal times if you haven’t logged that meal',m.meals.on,'data-rm="meals"',`<div class="g3" style="margin-top:6px"><label class="f"><span>Breakfast</span><select data-rh="b">${hs(m.meals.b)}</select></label><label class="f"><span>Lunch</span><select data-rh="l">${hs(m.meals.l)}</select></label><label class="f"><span>Dinner</span><select data-rh="d">${hs(m.meals.d)}</select></label></div>`)}
+   ${row('water','Water reminders','At 11 AM, 2 PM and 5 PM if you’re behind on water',m.water.on,'data-rm="water"')}
+   ${row('weigh','Weekly weigh-in','8 AM on your chosen day if you haven’t weighed in that week',m.weigh.on,'data-rm="weigh"',`<label class="f" style="margin-top:6px"><span>Day</span><select data-rw>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}" ${i===m.weigh.dow?'selected':''}>${d}</option>`).join('')}</select></label>`)}
+   ${row('smart','Smart reminders ✨','Up to 3 a day (around noon, 4 PM and 8 PM), only when they matter',m.smart.on!==false,'data-rm="smart"',`<div class="smc">${Object.entries(SMC).filter(([k])=>k!=='battle').map(([k,n])=>{const c=Object.assign({pet:true,log:true,streak:true,battle:true},m.smart.cats);return `<button class="chip${c[k]?' on':''}" data-smc="${k}">${c[k]?'✓ ':''}${n}</button>`}).join('')}</div>`)}
+   ${NOTIF_GROUPS.map(([g,list])=>`<div class="nGrp">${g}</div>`+list.map(([k,n,d])=>row(k,n,d,!off[k],`data-noff="${k}"`)).join('')).join('')}`}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#remMore'))return;const m=remMore();
   if(t.dataset.rm)m[t.dataset.rm].on=t.checked;if(t.dataset.rh)m.meals[t.dataset.rh]=+t.value;if(t.dataset.rw!=null)m.weigh.dow=+t.value;
+  if(t.dataset.noff){const o=notifOff(m);if(t.checked)delete o[t.dataset.noff];else o[t.dataset.noff]=true;m.off=o;if(t.dataset.noff==='mboss')m.smart=Object.assign({},m.smart,{cats:Object.assign({pet:true,log:true,streak:true,battle:true},m.smart.cats,{battle:t.checked})})}
+  if(t.dataset.rhr!=null){const h=$('remHour');h.value=t.value;h.dispatchEvent(new Event('change'))}
   S.reminder=Object.assign({},S.reminder,{more:m});store.saveMeta();renderMoreRem();sfx('tap')});
 
 // ================= progress photos (stay on this phone) =================
@@ -4821,7 +4832,21 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-mbchg]')){e.pre
 function mbStart(diff){S.mb={key:monthKey(),diff,days:daysLeftInMonth(),start:ymd(Date.now()),checked:ymd(dayOffset(1)),hp:mbBase(diff),max:mbBase(diff),reps:{},won:false,pid:null};store.saveMeta();sfx('ach');render()}
 let MBP=null,mbpUnsub=null;
 function mbPartyWatch(){if(mbpUnsub){mbpUnsub();mbpUnsub=null}const m=mbNow();if(!m||!m.pid||mode!=='cloud'||!user)return;
-  mbpUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'mparty',m.pid),d=>{MBP=d.exists()?{id:d.id,...d.data()}:null;if(MBP){m.hp=Math.max(0,MBP.hp);m.max=MBP.max;if(MBP.won&&!m.won&&!(BT&&BT.mb))mbWin(true)}if(BT&&BT.mb&&BT.phase==='fight'&&MBP){BT.hp=MBP.hp;BT.max=MBP.max;paintHud();if(MBP.hp<=0)endFight(true)}if(view==='level')renderMB()},e=>console.warn('party',e.code))}
+  const pid=m.pid;mbpUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'mparty',pid),d=>{if(!d.exists()||!(d.data().members||[]).includes(user.uid)){const cur=mbNow();if(cur&&cur.pid===pid)mbGoSolo('removed');return}MBP={id:d.id,...d.data()};if(MBP){m.hp=Math.max(0,MBP.hp);m.max=MBP.max;if(MBP.won&&!m.won&&!(BT&&BT.mb))mbWin(true)}if(BT&&BT.mb&&BT.phase==='fight'&&MBP){BT.hp=MBP.hp;BT.max=MBP.max;paintHud();if(MBP.hp<=0)endFight(true)}if(view==='level')renderMB()},e=>{console.warn('party',e.code);const cur=mbNow();if(e.code==='permission-denied'&&cur&&cur.pid===pid)mbGoSolo('removed')})}
+// v25.13: leaving a party (or being removed) turns it back into your own solo boss. Your reps still count.
+function mbGoSolo(why){const m=mbNow();if(mbpUnsub){mbpUnsub();mbpUnsub=null}MBP=null;if(!m)return;const base=mbBase(m.diff),done=Object.values(m.reps||{}).reduce((a,b)=>a+(+b||0),0);
+  Object.assign(m,{pid:null,max:base,hp:m.won?0:Math.max(1,Math.round(base-done*DIFF[m.diff].dmg))});store.saveMeta();if(BT&&BT.mb)closeBattle();
+  if(why==='removed'){enqueue({type:'quest',k:'Removed from the party',name:'The party leader removed you. You’re fighting the monthly boss solo now, and your reps still count.',xp:''});sfx('miss')}
+  if(view==='level')renderMB()}
+async function mbPartyLeave(kick){const m=mbNow();if(!m||!m.pid||!user)return;const fs=FB.fs,me=user.uid,who=kick||me,ref=fs.doc(FB.db,'mparty',m.pid);
+  try{await fs.runTransaction(FB.db,async tx=>{const d=await tx.get(ref);if(!d.exists())return;const p=d.data(),mem=p.members||[];if(!mem.includes(who))return;if(kick&&p.owner!==me)throw {code:'notleader'};
+      const left=mem.filter(u=>u!==who),share=left.length?Math.round((p.base||mbBase(p.diff))*.8):0,max=Math.max(1,(p.max||1)-share),upd={members:left,max,['names.'+who]:fs.deleteField()};
+      if(!p.won)upd.hp=Math.max(1,Math.min(max,(p.hp||0)-share));if(p.owner===who)upd.owner=left[0]||who;if(kick)upd.kicked=fs.arrayUnion(who);tx.update(ref,upd)});
+    if(kick){sfx('pop');toast('Removed from the party')}else{mbGoSolo();sfx('pop');toast('You left the party. Keep going solo!')}}
+  catch(er){console.warn('party leave',er);toast(er.code==='notleader'?'Only the party leader can remove people.':er.code==='permission-denied'?'The database said no. Make sure the rules from this update are published, then try again.':'Couldn’t update the party: '+(er.code||'error'))}}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-mbkick]');if(k){const p=MBP,nm=(p&&p.names||{})[k.dataset.mbkick]||'this friend';if(confirm(`Remove ${nm} from the party? The boss loses the extra HP they added.`))mbPartyLeave(k.dataset.mbkick);return}
+  if(e.target.closest('[data-mbleave]')){const p=MBP,lead=p&&p.owner===user.uid&&p.members.length>1,nxt=lead?(p.names||{})[p.members.find(u=>u!==user.uid)]||'the next member':'';
+    if(confirm(`Leave the party? You’ll keep fighting ${eventBoss().n} solo, and your reps so far still count.${lead?` ${nxt} becomes the party leader.`:''}`))mbPartyLeave()}});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-mbd]');if(d){mbStart(d.dataset.mbd);return}const rp=e.target.closest('[data-mbr]');if(rp){mbReplay(rp.dataset.mbr);return}if(e.target.closest('#mbInvite'))openMbInvite()});
 async function mbEnsureParty(){const m=mbNow();if(m.pid)return m.pid;const fs=FB.fs,ref=await fs.addDoc(fs.collection(FB.db,'mparty'),{key:m.key,diff:m.diff,owner:user.uid,members:[user.uid],names:{[user.uid]:S.name||'Friend'},base:m.max,hp:m.hp,max:m.max,reps:{},won:false,ts:Date.now(),code:randTok().slice(0,12)});m.pid=ref.id;store.saveMeta();mbPartyWatch();return ref.id}
 function openMbInvite(){const list=SOC.friends.map(f=>[f.uid,SOC.profiles[f.uid]]).filter(x=>x[1]);const p=MBP;
@@ -4849,9 +4874,10 @@ async function joinParty(inv){const fs=FB.fs,me=user.uid,ref=fs.doc(FB.db,'mpart
     if(pd){if(pd.key&&pd.key!==monthKey())return drop('That invite was for last month’s boss. Invite removed.');
       if(pd.won||pd.hp<=0)return drop(`${inv.fromName||'Your friend'}’s party already defeated ${inv.boss||'this boss'}. Invite removed.`);
       if((pd.members||[]).includes(me)){fs.deleteDoc(invRef).catch(()=>{});adopt(pd);toast('You’re already in this party 💪');return}
-      if((pd.members||[]).length>=10)return drop('That party is full (10 people max). Invite removed.')}
+      if((pd.members||[]).length>=10)return drop('That party is full (10 people max). Invite removed.');
+      if((pd.kicked||[]).includes(me)&&inv.from!==pd.owner)return drop('The party leader removed you from this party, so only they can invite you back. Invite removed.')}
     const base=(pd&&pd.base)||mbBase(inv.diff);
-    try{await fs.updateDoc(ref,{members:fs.arrayUnion(me),['names.'+me]:(S.name||'Friend').slice(0,30),hp:fs.increment(Math.round(base*.8)),max:fs.increment(Math.round(base*.8))})}
+    try{await fs.updateDoc(ref,Object.assign({members:fs.arrayUnion(me),['names.'+me]:(S.name||'Friend').slice(0,30),hp:fs.increment(Math.round(base*.8)),max:fs.increment(Math.round(base*.8))},pd&&(pd.kicked||[]).includes(me)?{kicked:fs.arrayRemove(me)}:{}))}
     catch(er){if(er.code==='not-found')return drop('That party doesn’t exist anymore. Invite removed.');
       if(er.code==='permission-denied'){toast('Couldn’t join: that party may be full or already beat the boss. Ask your friend to send a new invite.');sfx('miss');return}throw er}
     fs.deleteDoc(invRef).catch(()=>{});const d2=await fs.getDoc(ref).catch(()=>null);adopt(d2&&d2.exists()?d2.data():null);
@@ -5054,6 +5080,8 @@ const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanne
  ['Friends','Add friends by link, by friend code (bell icon) or from People you may know. Requests, duel challenges and party invites all land in your notification box; push notifications are optional. Keep workout streaks going, duel for gold and nudge each other.'],
  ['Goals','Quest → Goals: pick one personal goal (get stronger, work out more, eat more protein or reach a weight) and get a 6 or 8 week path. Clear the weekly checkpoint to claim 150 gold and 250 XP. Finish the goal for 1,000 gold and the Goal Crusher banner and frame, which you can’t buy. The monthly fitness test is optional: try push-ups and squats for 1 minute, and a plank for as long as you can. Beat your best for a record bonus.'],
  ['Challenge rewards','Friends → Challenge now pays out. Hit 90, 180 and 270 points in a week for gold and XP. Finish top 3 on your friends leaderboard for 400 / 250 / 150 gold, and win a group’s weekly board for 200 gold. Placings count when 3+ people scored, and you claim them the next week.'],
+ ['Party leader','Whoever starts a monthly boss party is its leader (👑). The leader can tap × next to someone’s name to remove them. The boss loses the extra HP they added, and they can only come back if the leader invites them again. Anyone can tap Leave party to go back to fighting solo, and their reps still count. If the leader leaves, the next person becomes leader.'],
+ ['Notifications','Settings → Reminders. Turn on Notifications for this device, then choose which ones you get: streak, meals, water, weigh-in, smart reminders, monthly boss, party invites, boss rewards, friend requests, nudges, duels, live workouts and friend streaks. Your choices apply to all your devices.'],
  ['Boss party link','On the monthly boss, tap + Invite friends → Share a party invite link. Anyone who opens it can join your party any time this month, even after you’ve started or while someone is mid-fight (up to 10 people). Each new member adds 80% HP, and everyone gets +50% rewards. Invites sent to a friend’s inbox work the same way: they can join any time until the boss is beaten.'],
  ['Weekly quests','Quest → Weekly has 5 big quests that reset every Monday. Each pays 80 gold and 120 XP. Finish 3 to open the Weekly chest, and all 5 to open the Legendary chest with this week’s exclusive banner. In a group, your squad shares a rep goal for a Squad chest.'],
  ['Gold','Earn gold from bosses, daily rewards, workouts and streak milestones. Spend it on potions, hearts, hero items, pet treats and app themes. The best items take a while to earn on purpose.']];
@@ -5252,8 +5280,8 @@ function renderMB(){const box=$('evCard');if(!box)return;const b=eventBoss(),m=m
     <div class="paceBar" title="Damage dealt vs. pace"><i style="width:${I.pct*100}%"></i><b style="left:${I.pace*100}%"></b></div>
     <div class="row between sm" style="margin-top:4px;flex-wrap:wrap;gap:4px">${paceLine(I)}${heartRow(h.n)}</div></div></div>
     ${m.won?'':`<p class="sm" style="margin:8px 0 0">Recommended today: <b>${Math.min(I.mine,I.rec)}/${I.rec}</b> reps ${I.mine>=I.rec?'✅':''} <span class="muted">· just a guide, do more to get ahead</span></p>`}
-    ${p?`<div class="party">${p.members.map(u=>{const nm=u===user.uid?'You':(p.names||{})[u]||'Friend',r=((p.reps||{})[u]||{}),t=r[today]||0;return `<span class="pm${t>=I.rec?' ok':''}"><b>${esc(nm)}</b> ${fmt(sumR(r))} reps${t?` · ${t} today`:''}</span>`}).join('')}</div>`:''}
-    ${m.won?`<p class="sm">You beat it${m.replay?' again':''}! Your exclusive badge is in Badges. A new holiday boss arrives next month.</p><p class="sm" style="margin:8px 0 4px"><b>Replay it</b> for ${mbRepPct((m.replay||0)+1)*100}% of the rewards${(m.replay||0)?'':' (30% after that)'} (no extra egg or elixir). Pick a difficulty:</p><div class="mbDiffs">${Object.keys(MB_HP).map(k=>`<button data-mbr="${k}"><b>${DIFF[k].n}</b><span>${fmt(mbBase(k))} HP</span><em>${COIN}${fmt(Math.round(mbRew(k).g*mbRepPct((m.replay||0)+1)))} · ${fmt(Math.round(mbRew(k).xp*mbRepPct((m.replay||0)+1)))} XP</em></button>`).join('')}</div>`:`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="small red" data-evfight ${h.n?'':'disabled'}>${h.n?'Fight':'No hearts: next in '+Math.ceil(h.next/6e4)+'m'}</button>${mbCanChange(m)?`<button class="small ghost" data-mbchg>Change difficulty (${DIFF[m.diff].n})</button>`:''}${mode==='cloud'?`<button class="small ghost" id="mbInvite">+ Invite friends${I.mem>1?` (${I.mem} in party)`:''}</button>`:''}</div>
+    ${p?`<div class="party">${p.members.map(u=>{const nm=u===user.uid?'You':(p.names||{})[u]||'Friend',r=((p.reps||{})[u]||{}),t=r[today]||0,lead=p.owner===u;return `<span class="pm${t>=I.rec?' ok':''}">${lead?'<span title="Party leader">👑</span> ':''}<b>${esc(nm)}</b> ${fmt(sumR(r))} reps${t?` · ${t} today`:''}${p.owner===user.uid&&u!==user.uid&&!m.won?`<button class="pmX" data-mbkick="${u}" aria-label="Remove ${esc(nm)} from the party">×</button>`:''}</span>`}).join('')}</div>`:''}
+    ${m.won?`<p class="sm">You beat it${m.replay?' again':''}! Your exclusive badge is in Badges. A new holiday boss arrives next month.</p><p class="sm" style="margin:8px 0 4px"><b>Replay it</b> for ${mbRepPct((m.replay||0)+1)*100}% of the rewards${(m.replay||0)?'':' (30% after that)'} (no extra egg or elixir). Pick a difficulty:</p><div class="mbDiffs">${Object.keys(MB_HP).map(k=>`<button data-mbr="${k}"><b>${DIFF[k].n}</b><span>${fmt(mbBase(k))} HP</span><em>${COIN}${fmt(Math.round(mbRew(k).g*mbRepPct((m.replay||0)+1)))} · ${fmt(Math.round(mbRew(k).xp*mbRepPct((m.replay||0)+1)))} XP</em></button>`).join('')}</div>`:`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="small red" data-evfight ${h.n?'':'disabled'}>${h.n?'Fight':'No hearts: next in '+Math.ceil(h.next/6e4)+'m'}</button>${mbCanChange(m)?`<button class="small ghost" data-mbchg>Change difficulty (${DIFF[m.diff].n})</button>`:''}${mode==='cloud'?`<button class="small ghost" id="mbInvite">+ Invite friends${I.mem>1?` (${I.mem} in party)`:''}</button>`:''}${p&&I.mem>1?`<button class="small ghost" data-mbleave>Leave party</button>`:''}</div>
     <p class="muted sm" style="margin:6px 0 0">${I.mem>1?`Party of ${I.mem}: boss HP grows 80% per friend, rewards +50%. Pace is shared.`:'Each friend who joins adds 80% HP, and everyone gets +50% rewards.'} Hearts: 1 back every 45 min, 1 per daily quest, or buy them in the Shop.</p>`}`}
 
 // ================= v18: live leaderboard =================
@@ -5999,6 +6027,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.13',d:'Dec 23, 2026',t:'Choose your notifications + party leader',items:['New: choose exactly which notifications you get (Settings → Reminders). Turn off any of them, like the monthly boss, party invites, duels, nudges, friend requests, live workouts, friend streaks or the daily streak reminder.','The monthly boss warning has its own switch now, separate from smart reminders.','Monthly boss parties have a leader (👑): the person who started the party. The leader can remove people, and the boss loses the HP they added.','Anyone can leave a party and keep fighting solo. Your reps still count. If the leader leaves, the next person takes over.','If you’re removed, the app tells you and switches you to solo.']});
 CHANGELOG.unshift({v:'25.12',d:'Dec 23, 2026',t:'Eating out',items:['New: 🍽️ Eating out in New meal. Find restaurants near you or search any restaurant by name.','15 popular chains have their menus built in (McDonald’s, Chick-fil-A, Chipotle, Taco Bell, Subway, Starbucks, Wendy’s, In-N-Out, Raising Cane’s, Panda Express, Five Guys, Burger King, Whataburger, Popeyes, Domino’s). Tap what you got and the macros are added.','Any other restaurant works too: search it online, describe your meal and let AI estimate it, or enter the numbers yourself.','Online food search now shows simple names, like “Chicken breast (roasted)” instead of “Chicken, broilers or fryers, breast, meat only, cooked, roasted”. The brand shows underneath.']});
 CHANGELOG.unshift({v:'25.11',d:'Dec 10, 2026',t:'Body scan fix',items:['Fixed: the body fat % you type on a scan now stays put. Before, filling in lean mass too replaced it with a different number worked out from lean mass.','Lean mass is still optional. Leave body fat blank and it’s worked out from lean mass.','Changing body fat or weight in Settings now updates today’s scan too, so the Body tab shows the same number.','Decimals like 18.4% no longer get rounded when you re-run Set up.']});
 CHANGELOG.unshift({v:'25.10',d:'Dec 5, 2026',t:'No knee-lift crits + steady pace',items:['Squats, lunges and wall sits: lifting one knee no longer counts (it used to score crits). A real rep needs your hips to drop, with both feet on the floor. Deep squats still crit.','Monthly boss pace is now counted in reps. Every rep moves “reps behind/ahead of pace” by exactly 1, whatever exercise you do and whether it crits.']});
@@ -6290,7 +6319,7 @@ async function joinPartyLink(p){const fs=FB.fs,me=user.uid,ref=fs.doc(FB.db,'mpa
   const pre=await fs.getDoc(ref).catch(()=>null);const already=pre&&pre.exists()&&(pre.data().members||[]).includes(me);
   if(!already){const base=mbBase(p.diff);
     try{await fs.updateDoc(ref,{members:fs.arrayUnion(me),['names.'+me]:(S.name||'Friend').slice(0,30),hp:fs.increment(Math.round(base*.8)),max:fs.increment(Math.round(base*.8)),joinCode:p.code})}
-    catch(er){toast(er.code==='permission-denied'?'Couldn’t join: this party is full (10 max), already beat the boss, or the link was replaced.':'Couldn’t join: '+(er.code||'error'));sfx('miss');return}}
+    catch(er){toast(er.code==='permission-denied'?'Couldn’t join: this party is full (10 max), already beat the boss, the link was replaced, or the leader removed you.':'Couldn’t join: '+(er.code||'error'));sfx('miss');return}}
   const d=await fs.getDoc(ref).catch(()=>null);const pd=d&&d.exists()?d.data():{};
   const rep=mine&&mine.won;S.mb={key:monthKey(),diff:pd.diff||p.diff,start:ymd(Date.now()),checked:ymd(dayOffset(1)),hp:0,max:1,reps:(mine||{}).reps||{},won:false,pid:p.id};if(rep){S.mb.replay=(mine.replay||0)+1;S.mb.best=mine.best||mine.diff}
   store.saveMeta();mbPartyWatch();goSub('level','bosses');const host=pd.names&&pd.owner?pd.names[pd.owner]:'your friend',b=eventBoss();

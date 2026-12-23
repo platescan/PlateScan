@@ -2,6 +2,21 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.13: Choose your notifications + party leader (Dec 23, 2026)
+- **Notification choices** (Settings → Reminders, `#remMore`):
+  - The master switch is now "Notifications" (the same `remOn`). Below it, one list with a switch for every type: streak reminder (with its time), meals, water, weigh-in, smart reminders (streak saves / logging / pet), monthly boss, party invites, boss rewards are back, friend requests, nudges, duels, friends working out live and friend streaks.
+  - Saved as `reminder.more.off = {key: true}`, so it applies on every device.
+  - Older settings carry over: if the "Boss battles" smart chip was off, the monthly boss and boss-rewards switches start off. Turning the monthly boss on or off also keeps `smart.cats.battle` in step.
+- **reminders/send.mjs:** a new `offOf(r)` check skips each type that's turned off. The monthly boss warning works even with smart reminders off, and smart reminders work with the boss turned off. Tested with a stand-in database: all on, boss off, boss only, older settings and friends off each got exactly the right pushes.
+- **Party leader** (`mparty.owner`, 👑 in the party list):
+  - The leader sees × next to each member. `mbPartyLeave(uid)` runs a transaction that removes them, takes 80% of base off `hp`/`max` (`hp` stays ≥ 1), deletes their name and adds them to `kicked`.
+  - **Leave party** (any member) does the same for yourself. If the leader leaves, `owner` passes to the next member.
+  - `mbGoSolo()` turns your boss back into a solo boss: base HP minus your own reps × damage per rep.
+  - The party watcher calls `mbGoSolo('removed')` when you're no longer a member (or the read is blocked) and shows a "Removed from the party" message.
+  - Someone who was removed can only rejoin with the leader's invite (the app explains this). The invite link no longer works for them.
+- **Rules (step 4):** only the leader can remove other people or change the leader. Members can fight, invite and leave (members after = members before, or minus themselves), and can't change `kicked`. The invite and link joins block removed people (except an invite from the leader).
+- **Tests:** leader sees × on others, kick (members, HP, `kicked`, names), the list updates, leader leaving hands over the leader role, solo HP keeps your reps, non-leaders get no ×, a removed member goes solo (on update and on a blocked read), and the notification switches save correctly, including older settings.
+
 ## v25.12: Eating out (Dec 23, 2026)
 - **New: Eating out:** New meal → 🍽️ Eating out (`#restSheet`).
   - **Near me:** asks for location (`navigator.geolocation`), then finds restaurants, fast food and cafes within about 1.5 miles using OpenStreetMap's free Overpass API (overpass-api.de, falling back to overpass.kumi.systems). No key needed. Results are sorted by distance, and duplicate locations of the same chain are merged.
