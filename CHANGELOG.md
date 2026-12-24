@@ -2,6 +2,17 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.22: Food & health (Dec 24, 2026)
+- **Foods I avoid** (`S.hh.avoid`, `S.hh.words`): 11 presets plus your own words. `avoidHits` checks label allergens, ingredients, the food's name and dishes that usually contain it ("Has" or "May have"). Shown in search, online results, menus, barcode scans, food details and the current meal. Left out of Fill your bars, swaps and meal ideas.
+- **Food & health card** (`renderHH`): fiber (goal 14 g per 1,000 kcal), sodium (2,300 mg) and sugar from label data or typical values for about 150 common foods (`MIC`), with a count of how many foods had data. Fruit and veggies (automatic, tap to adjust, 5 lifts your pet's mood). Caffeine from logged drinks plus quick add.
+- **Energy check-in:** 1 to 5 hours after a meal, saved on the meal as `en`. Patterns show after 5 check-ins.
+- **What can I make?** 26 built-in meals matched to your ingredients, plus AI ideas when Smart answers is on.
+- **Say your meal** (`sayParse`): speech where the browser supports it, otherwise the keyboard microphone. Matching happens on the phone.
+- **Swap ideas** in the meal you're building.
+- **Smarter calorie target** (off by default, adults 18+): average intake minus weight trend over 28 days. Needs 18 full days, 4 weigh-ins and 14 days between the first and last. Changes are 150 kcal at most, two weeks apart, 400 kcal in total, never below 1,200 kcal or resting needs. Saved as `profile.tadj`, with Reset.
+- **Rest reminder** in the app after 3 days in a row with 60+ good reps.
+- New saved fields: `hh`, `fv`, `caf`, `cafL`. No rules changes.
+
 ## v25.21: Cleaner food names (Dec 24, 2026)
 - Open Food Facts tags brands with a language code ("xx:kirkland", "xx:butcher-s-speciality"). `snBrand` strips the tag and turns the slug into a readable brand.
 - `simpleName`: removes tags, colons and trademark signs, repeated brands, repeated words after a comma, and label words that don't change the food (boneless & skinless, no antibiotics ever, family size...). Text after a dash is kept, so "Low Fat" isn't lost. Long names with commas keep the food word at the end.
