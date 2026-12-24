@@ -2,6 +2,12 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.20: Bug fixes (Dec 23, 2026)
+- **Account deletion:** the password is required and checked before anything is erased (before, a blank password could erase the data and then fail to delete the account). It now also deletes `users/<uid>/backups`, `private/ai`, friend requests, party invites, blocks, live cheers/viewers and your weekly group totals, leaves your boss party, and deletes groups where you're the only member. Waiting saves are stopped first so they can't put data back. If private data can't be deleted, it stops, says so and keeps the account. The screen lists what may stay: group messages, duel results, reports and suggestions.
+- **Boss parties:** an offline copy no longer counts as being removed. Leaving a replay party no longer counts reps from before the replay (`mb.rb`). Joining another party (by invite or link) leaves the old one (`partyDrop`).
+- **AI:** a cut-off menu keeps every complete item (`aiJSON`), menu answers can be longer (8000 tokens, also in `ai-proxy/worker.js`), and a busy or used-up model (429/500/503) moves on to the next.
+- **Tests:** a robot tapped through the app signed in (with a stand-in database) and as a guest, in light and dark, 1,168 taps with no page errors. Separate tests cover each fix above.
+
 ## v25.19: AI key saved to your account (Dec 23, 2026)
 - **Key sync:** the Gemini key is saved to `users/<uid>/private/ai` and copied to each device at sign-in. The existing owner-only rule covers it, so there's no rules change. It isn't part of backups, the public profile or the data download.
 - **Older keys** saved on one device aren't uploaded on their own; coach settings shows **Save to my account**.

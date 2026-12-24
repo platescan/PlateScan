@@ -50,7 +50,7 @@ export default {
     const search = b.search === true, long = b.long === true;
     const call = (m, withSearch) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: clip(b.system, 24000) }] }, contents, ...(withSearch ? { tools: [{ google_search: {} }] } : {}), generationConfig: { temperature: search ? .2 : .8, maxOutputTokens: long ? 4000 : 1400 } })
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: clip(b.system, 24000) }] }, contents, ...(withSearch ? { tools: [{ google_search: {} }] } : {}), generationConfig: { temperature: search ? .2 : .8, maxOutputTokens: long ? 8000 : 1400 } })
     });
     // best model first; if it's busy or out of free quota, fall back to the lighter ones
     const order = [model, ...MODELS.filter(m => m !== model)];
