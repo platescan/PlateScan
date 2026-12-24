@@ -2,6 +2,13 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.21: Cleaner food names (Dec 24, 2026)
+- Open Food Facts tags brands with a language code ("xx:kirkland", "xx:butcher-s-speciality"). `snBrand` strips the tag and turns the slug into a readable brand.
+- `simpleName`: removes tags, colons and trademark signs, repeated brands, repeated words after a comma, and label words that don't change the food (boneless & skinless, no antibiotics ever, family size...). Text after a dash is kept, so "Low Fat" isn't lost. Long names with commas keep the food word at the end.
+- Results with the same name, brand, serving and calories show once. Names with no Latin letters are skipped. Barcode scans use the same clean names.
+- **Fixed:** adding an online food threw an error after saving (it cleared `#offRes`, which was already gone), so the confirmation never showed.
+- `fixSavedNames` cleans "xx:" out of saved foods, favorites and logged meals when the app loads.
+
 ## v25.20: Bug fixes (Dec 23, 2026)
 - **Account deletion:** the password is required and checked before anything is erased (before, a blank password could erase the data and then fail to delete the account). It now also deletes `users/<uid>/backups`, `private/ai`, friend requests, party invites, blocks, live cheers/viewers and your weekly group totals, leaves your boss party, and deletes groups where you're the only member. Waiting saves are stopped first so they can't put data back. If private data can't be deleted, it stops, says so and keeps the account. The screen lists what may stay: group messages, duel results, reports and suggestions.
 - **Boss parties:** an offline copy no longer counts as being removed. Leaving a replay party no longer counts reps from before the replay (`mb.rb`). Joining another party (by invite or link) leaves the old one (`partyDrop`).

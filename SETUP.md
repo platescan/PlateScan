@@ -472,6 +472,9 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
 
+## Cleaner food names (v25.21)
+- Just upload the files. No database rule or Worker changes.
+
 ## Bug fixes (v25.20)
 - No database rule changes. If you use the Cloudflare AI proxy, paste in the new `ai-proxy/worker.js` so long restaurant menus don't get cut off. The app works without that step.
 

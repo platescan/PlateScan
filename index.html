@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.20">
+<meta name="ps-version" content="25.21">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -2672,6 +2672,9 @@ $('aForm').addEventListener('submit',async e=>{e.preventDefault();if(SBX){sandbo
   }catch(err){pendingMigrate=null;$('aErr').textContent=ERR[err.code]||('Something went wrong ('+(err.code||err.message)+').')}
   finally{$('aSubmit').disabled=!CLOUD_OK}});
 async function uploadAll(meals){for(let i=0;i<meals.length;i+=400){const b=FB.fs.writeBatch(FB.db);for(const m of meals.slice(i,i+400))b.set(FB.fs.doc(FB.db,'users',user.uid,'meals',m.id),m);await b.commit()}}
+// v25.21: tidy names saved earlier, like "Greek Yogurt (xx:Chobani)"
+const snFixSaved=n=>typeof n==='string'&&/\b[a-z]{2}:\S/.test(n)?n.replace(/\(([a-z]{2}:[^()]+)\)/g,(m,b)=>'('+snBrand(b)+')').replace(SN_TAG,''):n;
+function fixSavedNames(){for(const f of S.myFoods||[])if(Array.isArray(f))f[0]=snFixSaved(f[0]);for(const m of [...(S.meals||[]),...(S.favs||[])]){if(m.name)m.name=snFixSaved(m.name);for(const i of m.items||[])if(i)i.n=snFixSaved(i.n)}}
 function applyDoc(d){S.name=d.name||user.displayName||'';S.profile=Object.assign({act:'1.55'},d.profile||{});S.weights=d.weights||[];S.favs=d.favs||[];S.widgetCfg=d.widgetCfg||null;S.coach=d.coach||null;S.myFoods=d.myFoods||[];S.scans=d.scans||[];S.water=d.water||{};S.dayType=d.dayType||{};S.freeze=Object.assign({owned:0,spent:0,used:[]},d.freeze||{});S.reminder=d.reminder||null;S.widgetToken=d.widgetToken||null;S.gold=d.gold??undefined;S.potions=d.potions||[];S.bonus=d.bonus||[];S.inv=Object.assign({shield:0,gloves:0},d.inv||{});S.boss=d.boss||null;S.reps=d.reps||{};S.hero=d.hero||null;S.chest=d.chest||null;S.login=d.login||null;S.invite=d.invite||null;S.ex=d.ex||{};S.showcase=d.showcase||[];S.evWins=d.evWins||{};S.owned=d.owned||[];S.frame=d.frame||null;S.skin=d.skin||null;S.plan=d.plan||{};S.got=d.got||{};S.recipes=d.recipes||{};S.created=d.created||null;S.circ=d.circ||null;xkLoad(d)}
 async function loadCloud(){
   const fs=FB.fs;S=blank();DV++;
@@ -2935,7 +2938,7 @@ async function lookup(code){code=String(code||'').replace(/\D/g,'');if(code.leng
   try{let j=null;try{const r=await fetchT(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity,ingredients_text,ingredients_text_en,allergens_tags`,9000);j=await r.json()}catch(e){j=null}
     if(!j||j.status!==1||!j.product){const u=await usdaByCode(code);if(u)return showProduct(u,false);if(!j)throw new Error('net');return notFound(code,'')}
     const p=j.product,n=p.nutriments||{},num=k=>n[k]!=null&&n[k]!==''?+n[k]:null;
-    const name=([p.brands&&String(p.brands).split(',')[0].trim(),p.product_name].filter(Boolean).join(' ')||'Item '+code).slice(0,60);
+    const sn=simpleName(p.product_name,String(p.brands||'').split(',')[0]),name=(sn.n?sn.n+(sn.b?' ('+sn.b+')':''):sn.b||'Item '+code).slice(0,72);
     const k100=num('energy-kcal_100g')??(num('energy_100g')!=null?num('energy_100g')/4.184:null),sq=+p.serving_quantity||0;let per,k,pr,f,c;
     if(num('energy-kcal_serving')!=null){per=p.serving_size||'1 serving';k=num('energy-kcal_serving');pr=num('proteins_serving');f=num('fat_serving');c=num('carbohydrates_serving')}
     else if(k100!=null&&sq>0){const m=sq/100;per=p.serving_size||sq+' g';k=k100*m;pr=(num('proteins_100g')||0)*m;f=(num('fat_100g')||0)*m;c=(num('carbohydrates_100g')||0)*m}
@@ -4006,7 +4009,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.20'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.21'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -4612,7 +4615,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
 const USDA_KEY='DEMO_KEY',OFFC=new Map(),OFFT=[];
 const fetchT=(u,ms,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);return fetch(u,Object.assign({signal:c.signal},o||{})).finally(()=>clearTimeout(t))};
 function offRow(p,usOnly){const n=p.nutriments||{},srv=n['energy-kcal_serving']!=null&&+n['energy-kcal_serving']>0,g=k=>+(srv?n[k+'_serving']:n[k+'_100g'])||0;let k=srv?+n['energy-kcal_serving']:+(n['energy-kcal_100g']||0);if(!(k>0)&&n['energy_100g']&&!srv)k=n['energy_100g']/4.184;
-  const nm=p.product_name_en||p.product_name||'',br=Array.isArray(p.brands)?p.brands[0]:(p.brands||'').split(',')[0],sn=simpleName(nm,br),name=sn.n;
+  const nm=p.product_name_en||p.product_name||'',br=Array.isArray(p.brands)?p.brands[0]:(p.brands||'').split(',')[0],sn=simpleName(nm,br),name=/[a-z]/i.test(nm)?sn.n:'';
   return name&&nm&&k>0?[name,srv&&p.serving_size?String(p.serving_size).slice(0,30):'100 g',Math.round(k),Math.round(g('proteins')*10)/10,Math.round(g('fat')*10)/10,Math.round(g('carbohydrates')*10)/10,p.code?String(p.code):'',offExtras(p,k=>+(srv?n[k+'_serving']:n[k+'_100g']),1),sn.b]:null}
 const usOrder=a=>a.sort((x,y)=>((y.countries_tags||[]).includes('en:united-states')?1:0)-((x.countries_tags||[]).includes('en:united-states')?1:0));
 async function srcNew(q){const r=await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&langs=en&fields=code,product_name,product_name_en,brands,nutriments,serving_size,countries_tags,ingredients_text_en,ingredients_text,allergens_tags`,6000);if(!r.ok)throw 0;const j=await r.json(),hits=usOrder(j.hits||[]);
@@ -4633,7 +4636,7 @@ async function srcUsda(q){const r=await fetchT(`https://api.nal.usda.gov/fdc/v1/
 const OFFP=new Map();function offFind(q,onPart){const key=q.toLowerCase();if(OFFC.has(key))return Promise.resolve(OFFC.get(key));if(!OFFP.has(key))OFFP.set(key,offFind0(q,key,onPart).finally(()=>OFFP.delete(key)));return OFFP.get(key)}
 // v25.14: Open Food Facts and USDA run at the same time (was one after another, up to ~20 s). The first answer shows right away.
 async function offFind0(q,key,onPart){let ok=false;const got={off:null,usda:null};
-  const mix=()=>{const a=got.off||[],b=got.usda||[];const out=[...a.slice(0,9),...b.slice(0,6)];for(const x of [...a.slice(9),...b.slice(6)])if(out.length<15)out.push(x);
+  const mix=()=>{const a=got.off||[],b=got.usda||[];const seen=new Set(),uq=l=>l.filter(f=>{const k=snKey(f[0])+'|'+snKey(f[8]||'')+'|'+f[2]+'|'+f[1];if(seen.has(k))return false;seen.add(k);return true}),A=uq(a),B=uq(b),out=[...A.slice(0,9),...B.slice(0,6)];for(const x of [...A.slice(9),...B.slice(6)])if(out.length<15)out.push(x);
     return {ok,src:[a.length&&'Open Food Facts',b.length&&'USDA FoodData Central'].filter(Boolean).join(' and '),list:out}};
   const offJob=(async()=>{try{got.off=await srcNew(q);ok=true}catch(e){try{got.off=await srcOld(q);ok=true}catch(e2){}}if(onPart&&got.off&&got.off.length)onPart(mix())})();
   const usdaJob=(async()=>{try{got.usda=await srcUsda(q);ok=true}catch(e){}if(onPart&&got.usda&&got.usda.length)onPart(mix())})();
@@ -4645,7 +4648,7 @@ async function offSearch(q){const box=$('offRes');if(!box||!q)return;box.innerHT
   const res=await offFind(q,r=>paint(r,true));paint(res)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-offsearch]');if(b){offSearch($('search').value.trim());return}
-  const a=e.target.closest('[data-offadd]');if(a){let f=OFF_RES[+a.dataset.offadd];if(f){if(f[8])f=[f[0]+' ('+f[8]+')',...f.slice(1,8)];addFood(f);saveMyFood(f);$('search').value='';$('results').innerHTML='';$('offRes').innerHTML='';toast(f[0]+' added and saved to My foods')}}});
+  const a=e.target.closest('[data-offadd]');if(a){let f=OFF_RES[+a.dataset.offadd];if(f){if(f[8])f=[f[0]+' ('+f[8]+')',...f.slice(1,8)];addFood(f);saveMyFood(f);$('search').value='';$('results').innerHTML='';toast(f[0]+' added and saved to My foods')}}});
 
 // ================= v25.12: simple food names for online results =================
 // USDA names read like "Chicken, broilers or fryers, breast, meat only, cooked, roasted". This turns them into "Chicken breast (roasted)".
@@ -4656,7 +4659,16 @@ const snCaps=t=>{const L=(t.match(/[a-z]/g)||[]).length,U=(t.match(/[A-Z]/g)||[]
 const snTitle=t=>t.toLowerCase().replace(/(^|[\s(/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bMc([a-z])/g,(m,a)=>'Mc'+a.toUpperCase()).replace(/'S\b/g,"'s");
 const snCap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function snShort(t,n){t=t.replace(/\s+/g,' ').trim();if(t.length<=n)return t;const c=t.slice(0,n);return c.slice(0,c.lastIndexOf(' ')>n*.6?c.lastIndexOf(' '):n).replace(/[\s,&-]+$/,'')}
-function simpleName(raw,brand,usda){let s=String(raw||'').replace(/,?\s*(upc|gtin)\s*:.*$/i,'').trim(),b=String(brand||'').trim();
+// v25.21: Open Food Facts puts a language tag in front of some values ("xx:kirkland", "xx:butcher-s-speciality")
+const SN_TAG=/^\s*(?:[a-z]{2}:\s*)+/;
+function snBrand(b){b=String(b||'').trim();if(SN_TAG.test(b)){b=b.replace(SN_TAG,'').trim();if(/^[^\sA-Z]+$/.test(b)){b=/^\w(-\w)+$/.test(b)?b.toUpperCase():snTitle(b.replace(/-s(?=-|$)/g,"'s").replace(/-/g,' '))}}
+  b=b.replace(/\s*:\s*/g,' ').replace(/[™®©]/g,'').replace(/\s+/g,' ').trim();return snCap(b)}
+// words that don't change what the food is
+const SN_FLUFF=/\b(no antibiotics ever|boneless (?:&|and) skinless|boneless,? skinless|skinless (?:&|and) boneless|free[- ]range|with rib meat|all[- ]natural|reimagined|premium|value pack|family (?:size|pack))\b/gi;
+const snKey=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim();
+function snDropBrand(s,b){const k=snKey(b);if(!k)return s;const w=s.split(/\s+/),n=k.split(' ').length;for(let i=Math.min(w.length-1,n+1);i>0;i--)if(snKey(w.slice(0,i).join(' '))===k)return w.slice(i).join(' ').replace(/^[\s,–—-]+/,'')||s;return s}
+function snTidy(s){return s.replace(SN_TAG,'').replace(/[™®©]/g,'').replace(/(\D)\s*:\s*|\s*:\s*(?=\D)/g,'$1 ').replace(/\s+/g,' ').trim()}
+function simpleName(raw,brand,usda){let s=snTidy(String(raw||'').replace(/,?\s*(upc|gtin)\s*:.*$/i,'')),b=snBrand(brand);
   if(snCaps(s))s=snTitle(s);if(snCaps(b))b=snTitle(b);
   if(usda&&s.includes(',')){let parts=s.split(/\s*,\s*/).filter(Boolean);
     // restaurant entries look like "McDONALD'S, BIG MAC"
@@ -4665,10 +4677,13 @@ function simpleName(raw,brand,usda){let s=String(raw||'').replace(/,?\s*(upc|gti
     while(parts.length>1&&SN_NOISE.test(parts[0]))parts.shift();
     const noun=parts[0],pre=[],post=[];let state='',ratio='';
     for(const p of parts.slice(1)){const lr=p.match(/(\d+)% lean.*?(\d+)% fat/i);if(lr){ratio=lr[1]+'/'+lr[2];continue}
-      if(SN_STATE.test(p)){if(!state||state==='cooked')state=p.toLowerCase();continue}if(SN_NOISE.test(p)||p.split(' ').length>3||pre.length+post.length>=2)continue;(SN_AFTER.test(p)?post:pre).push(p.toLowerCase())}
+      if(SN_STATE.test(p)){if(!state||state==='cooked')state=p.toLowerCase();continue}if(SN_NOISE.test(p)||p.split(' ').length>3||pre.length+post.length>=2)continue;if(/^with(out)? /i.test(p)){post.push(p.toLowerCase());continue}(SN_AFTER.test(p)?post:pre).push(p.toLowerCase())}
     s=snCap([...pre,noun.toLowerCase(),...post].join(' '))+(ratio?' '+ratio:'')+(state?` (${state})`:'')}
-  else{if(b&&s.toLowerCase().startsWith(b.toLowerCase()+' '))s=s.slice(b.length+1);
-    s=s.split(/\s[-|–—]\s/)[0].replace(/\s*[,(]?\s*\d+(\.\d+)?\s?(oz|fl\.? ?oz|g|kg|ml|l|lb|lbs|ct|count|pack|pk)\b\.?\)?\s*$/i,'').trim();s=snCap(s)}
+  else{s=snDropBrand(s,b);const f0=s.replace(SN_FLUFF,' ').replace(/\s+/g,' ').replace(/^[\s,&-]+|[\s,&-]+$/g,'');if(f0)s=f0;
+    {const pt=s.split(/\s*,\s*/),w=new Set(snKey(pt[0]).split(' '));s=pt.filter((x,i)=>!i||!snKey(x).split(' ').every(y=>w.has(y))).join(', ')}
+    s=s.split(/\s[-|–—]\s/).filter((x,i)=>!i||!SN_NOISE.test(x.trim())).join(' ');
+    if(s.length>44&&s.includes(',')){const f=s.split(',')[0].trim(),l=s.split(/\s+/).pop();s=snKey(f).split(' ').includes(snKey(l))?f:f+' '+l}
+    s=s.replace(/\s*[,(]?\s*\d+(\.\d+)?\s?(oz|fl\.? ?oz|g|kg|ml|l|lb|lbs|ct|count|pack|pk)\b\.?\)?\s*$/i,'').trim();s=snCap(s)}
   return {n:snShort(s,44)||snShort(String(raw),44),b:snShort(b,24)}}
 
 // ================= v25.12: restaurants (nearby, chain menus, online lookup, AI estimate, manual) =================
@@ -6131,6 +6146,7 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.21',d:'Dec 24, 2026',t:'Cleaner food names',items:['Foods you search online now have simple names, with no more “xx:” or colons.','Brands read normally, like “Butcher’s Speciality” instead of “xx:butcher-s-speciality”.','Extra label words like “Boneless & Skinless” and exact repeats are left out of the results.','Foods you already saved with “xx:” in the name are cleaned up too.','Fixed: adding a food from online search now shows the “added and saved” message.']});
 CHANGELOG.unshift({v:'25.20',d:'Dec 23, 2026',t:'Bug fixes',items:['Fixed: deleting your account now also erases your daily backups, invites, blocks and other leftovers.','Fixed: account deletion checks your password before erasing anything, and tells you if something couldn’t be deleted.','Fixed: opening the app offline could wrongly say you were removed from your boss party.','Fixed: joining a party for a replay and then leaving left the boss with almost no health.','Fixed: joining a new boss party now takes you out of your old one.','Fixed: long restaurant menus that got cut off now show the items that came through instead of an error.','Fixed: if one AI model is busy, PlateScan tries the next one.']});
 CHANGELOG.unshift({v:'25.19',d:'Dec 23, 2026',t:'AI key saved to your account',items:['Your Gemini key now saves to your account, so you only add it once and it works on every device you sign in on.','Already have a key on this device? Open coach settings (⚙) and tap Save to my account.','Signing out removes the key from that device. Remove key deletes it from your account.','Removed the daily smart answer limits from the last update.']});
 CHANGELOG.unshift({v:'25.18',d:'Dec 23, 2026',t:'Daily smart answer limit',items:['Smart answers now have a daily limit per person, so one person can’t use up everyone’s free AI.','Coach settings (⚙) show how many you have left today.','If you use your own AI key, PlateScan stops at 40 requests a day on your phone.','When you hit a limit, the message says which one. Your coach still answers with its built-in brain.']});
@@ -7150,7 +7166,7 @@ let gSign=null;const gDirOf=()=>{if(gSign!=null)return gSign;const c=+S.profile.
 function gDirUI(){gSign=null;const d=gDirOf();gSign=d;const seg=$('gDir');if(!seg)return;seg.querySelectorAll('[data-gdir]').forEach(b=>b.classList.toggle('on',+b.dataset.gdir===d));
   const inp=$('gChange'),c=+S.profile.change||0;if(document.activeElement!==inp)inp.value=c?String(Math.abs(c)):'';
   $('gChangeL').textContent=d<0?'Pounds to lose':'Pounds to gain';$('gChangeRow').style.display=d===0?'none':'';requestAnimationFrame(()=>segInd(seg))}
-{const _ff=fillFields;fillFields=function(){_ff();gDirUI()}}
+{const _ff=fillFields;fillFields=function(){fixSavedNames();_ff();gDirUI()}}
 $('gChange').addEventListener('input',()=>{const raw=$('gChange').value,v=Math.abs(parseFloat(raw)||0);let d=gDirOf();if(raw.trim().startsWith('-'))d=-1;if(d===0)d=-1;
   gSign=d;S.profile.gdir=d;S.profile.change=v?String(d*v):'';$('gChange').value=v||raw.replace('-','')?String(raw).replace(/^[-+]/,''):'';store.saveMeta();renderGoal();render();gDirUI()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gdir]');if(!b)return;const d=+b.dataset.gdir,v=Math.abs(+S.profile.change||0)||Math.abs(parseFloat($('gChange').value)||0);
