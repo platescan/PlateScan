@@ -8,7 +8,7 @@
 const MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let jwks = null, jwksAt = 0;
-const hits = new Map(); // best-effort per-user limit (per Worker instance)
+const hits = new Map(); // best-effort per-user hourly limit (per Worker instance)
 
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function verify(token, project) {

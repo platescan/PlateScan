@@ -2,6 +2,20 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.19: AI key saved to your account (Dec 23, 2026)
+- **Key sync:** the Gemini key is saved to `users/<uid>/private/ai` and copied to each device at sign-in. The existing owner-only rule covers it, so there's no rules change. It isn't part of backups, the public profile or the data download.
+- **Older keys** saved on one device aren't uploaded on their own; coach settings shows **Save to my account**.
+- Signing out clears the copy on that device. **Remove key** deletes it from the account, and other devices drop it the next time they open the app. Deleting the account deletes the key.
+- A key that fails the test no longer replaces a working one.
+- **Removed v25.18:** the daily limits (`PER_DAY`, `TOTAL_DAY`, the `LIMITS` KV binding, 40 a day on your own key). `ai-proxy/worker.js` is back to the v25.17 version, with the hourly limit.
+
+## v25.18: Daily smart answer limit (Dec 23, 2026)
+- **ai-proxy/worker.js (redeploy it):**
+  - `PER_DAY` (default 20 per person) and `TOTAL_DAY` (default 200 for everyone), next to the existing `PER_HOUR`. The day changes at midnight Pacific.
+  - Counts are saved in a KV namespace bound as `LIMITS`. If KV can't be read or the person's count can't be saved, the request is refused. Without the binding, counts are only in memory.
+  - Each limit has its own message, `X-PS-Left` returns how many are left, and opening the Worker link shows `dailyLimit: on` when the binding works.
+- **App:** separate messages for the personal, app-wide and hourly limits and for Google's own limit. Coach settings show how many are left. Your own key stops at 40 requests a day per phone (coach, photo portions and restaurant lookups together).
+
 ## v25.17: 20-mile restaurant search (Dec 23, 2026)
 - `restSearchMap`:
   - The Photon search now sends a `bbox` of ±20 miles around you, so the 15 results it returns are all local.

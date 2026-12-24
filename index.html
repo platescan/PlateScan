@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="ps-version" content="25.17">
+<meta name="ps-version" content="25.19">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js" crossorigin>
@@ -1606,10 +1606,10 @@ h3.clH,b.clH{display:flex;align-items:center;gap:8px}
     <div class="card"><b>Smart answers (optional)</b>
       <p class="muted sm" style="margin:4px 0 8px">Your coach already answers common questions for free, privately, on your phone. Add a free Google AI key and it can answer almost anything about your data.</p>
       <label class="f"><span>Google AI (Gemini) API key</span><input id="aiKeyIn" type="password" autocomplete="off" placeholder="Paste your key"></label>
-      <div class="row"><button class="small" id="aiSave">Save and test</button><button class="small ghost" id="aiOff" style="display:none">Turn off</button></div>
+      <div class="row"><button class="small" id="aiSave">Save and test</button><button class="small ghost" id="aiToAcct" style="display:none">Save to my account</button><button class="small ghost" id="aiOff" style="display:none">Remove key</button></div>
       <p class="sm" id="aiState" style="margin:8px 0 4px"></p>
       <details><summary>How to get a free key</summary><ol class="steps"><li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b> and copy it.</li><li>Paste it above and tap <b>Save and test</b>.</li></ol>
-      <p class="muted sm">Your key is saved only on this phone. With smart answers on, your question and a summary of your PlateScan data go to Google’s Gemini API. On Google’s free tier, Google may use them to improve its products. Safety and crisis replies always come from the built-in coach.</p></details>
+      <p class="muted sm">If you’re signed in, your key is saved in the private part of your account and works on all your devices. Other users can’t see it, but whoever runs PlateScan’s database technically could. Without an account, it stays on this device. With smart answers on, your question and a summary of your PlateScan data go to Google’s Gemini API. On Google’s free tier, Google may use them to improve its products. Safety and crisis replies always come from the built-in coach.</p></details>
     </div>
     <button class="ghost small" id="chClear">Clear chat history</button>
   </div>
@@ -2719,8 +2719,8 @@ async function onUser(u){
   base=null;lastWidget='';
   if(u){user=u;mode='cloud';cloudOK=false;for(let i=0;i<3&&!cloudOK;i++){try{await loadCloud();cloudOK=true}catch(e){if(i<2)await new Promise(r=>setTimeout(r,1200*(i+1)));else{toast('Couldn’t load your data ('+(e.code||e.message)+'). Nothing will be saved until it loads; retrying…');setTimeout(retryCloud,8000)}}}closeSheet('auth');closeSheet('setSheet');
     const k='platescan.lvl.'+u.uid;if(!lsGet(k))lsSet(k,String(game().lv.L)); // no level-up popup for existing progress on a new device
-    fillFields();render();maybeOnboard();socStart();suggStart();refStart();maybeNews();if(RECOVER)setTimeout(offerRecover,1200);setTimeout(maybeLogin,2600);setTimeout(maybeGetApp,5000);grantStart();setTimeout(liveDeepLink,2500)}
-  else{socStop();user=null;mode='guest';loadGuest();fillFields();render();suggStart();if(refUnsub){refUnsub();refUnsub=null}maybeNews();setTimeout(maybeLogin,2600);if(lsGet('platescan.pending'))setTimeout(processInvites,900);if(lsGet('platescan.guest')!=='1')showAuth('welcome',true);else maybeOnboard()}
+    fillFields();render();aiKeySync();maybeOnboard();socStart();suggStart();refStart();maybeNews();if(RECOVER)setTimeout(offerRecover,1200);setTimeout(maybeLogin,2600);setTimeout(maybeGetApp,5000);grantStart();setTimeout(liveDeepLink,2500)}
+  else{socStop();user=null;mode='guest';if(aiKeyOwner())aiKeyLocal('');loadGuest();fillFields();render();suggStart();if(refUnsub){refUnsub();refUnsub=null}maybeNews();setTimeout(maybeLogin,2600);if(lsGet('platescan.pending'))setTimeout(processInvites,900);if(lsGet('platescan.guest')!=='1')showAuth('welcome',true);else maybeOnboard()}
 }
 function renderAccount(){
   renderInstall();renderHelp();
@@ -3203,7 +3203,16 @@ function insightText(c){const {g,t,td,hour}=c,P=ph(),nm=first();if(!t)return 'Se
 
 // ================= optional smart answers (Google Gemini, free tier) =================
 const AI_MODELS=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest'];
-const aiKey=()=>(lsGet('platescan.aikey')||'').trim();
+// v25.19: your Gemini key is saved to your account (users/<you>/private/ai, which only you can read) and copied to each device you sign in on.
+// platescan.aikey.u = the account the copy on this device belongs to. No .u = a key saved on this device only (guest, or from before v25.19).
+const aiKeyOwner=()=>lsGet('platescan.aikey.u')||'';
+const aiKey=()=>{const o=aiKeyOwner();return o&&(!user||user.uid!==o)?'':(lsGet('platescan.aikey')||'').trim()};
+const aiKeyDoc=uid=>FB.fs.doc(FB.db,'users',uid,'private','ai');
+function aiKeyLocal(k,uid){if(k){lsSet('platescan.aikey',k);uid?lsSet('platescan.aikey.u',uid):lsDel('platescan.aikey.u')}else{lsDel('platescan.aikey');lsDel('platescan.aikey.u')}}
+async function aiKeyPush(k){const uid=user.uid;await FB.fs.setDoc(aiKeyDoc(uid),{key:k,at:Date.now()});aiKeyLocal(k,uid)}
+async function aiKeySync(){if(mode!=='cloud'||!user||!FB)return;const uid=user.uid,o=aiKeyOwner();if(o&&o!==uid)aiKeyLocal('');
+  try{const d=await FB.fs.getDoc(aiKeyDoc(uid));if(!user||user.uid!==uid)return;const k=d.exists()?String(d.data().key||''):'';
+    if(k)aiKeyLocal(k,uid);else if(aiKeyOwner()===uid&&!(d.metadata&&d.metadata.fromCache))aiKeyLocal('');renderCoachUI();if($('coachCfg').classList.contains('on'))renderCoachCfg()}catch(e){console.warn('ai key',e.code||e)}}
 function aiData(){const c=cctx(),{g,t,td}=c,days=byDay(),last=[];for(let i=1;i<=14;i++){const k=ymd(dayOffset(i)),s=days[k];last.push(s&&s.n?{date:k,kcal:r0(s.k),protein_g:r0(s.p),meals:s.n}:{date:k,logged:false})}
   const cnt={};for(const m of S.meals)for(const i of m.items)cnt[i.n]=(cnt[i.n]||0)+1;const tr=wTrend();
   return JSON.stringify({name:first()||null,now:new Date().toLocaleString(),targets:t?{kcal:r0(t.kcal),protein_g:r0(t.pro),fat_g:r0(t.fat),carbs_g:r0(t.carbs),maintenance_kcal:r0(t.tdee),planned_lb_per_week:+t.rate.toFixed(2),goal_change_lb:+S.profile.change||0,goal_weeks:+S.profile.weeks||null,day_type:t.kind||null}:null,
@@ -3259,15 +3268,18 @@ $('coachFab').onclick=()=>openCoach();$('ccAsk').onclick=()=>openCoach();$('coac
 // customize
 function renderCoachCfg(){const cc=coachCfg();$('avGrid').innerHTML=Object.keys(AV).map(k=>`<button class="avopt${k===cc.av?' on':''}" data-av="${k}" aria-label="${AV[k].name}">${avHTML(k)}<span>${AV[k].name}</span></button>`).join('');
   $('chNameIn').value=cc.name;$('styleChips').innerHTML=Object.keys(STYLES).map(k=>`<button class="chip${k===cc.style?' on':''}" data-st="${k}">${STYLES[k].l}</button>`).join('');$('styleDesc').textContent=STYLES[cc.style].d;
-  $('aiKeyIn').value=aiKey()?'••••••••'+aiKey().slice(-4):'';$('aiState').textContent=aiKey()?'Smart answers are on with your own key.':aiBuiltIn()?'Smart answers are on (built in, free). You can still add your own key below.':'Off. Your coach uses the built-in brain (free, private, works offline).';$('aiOff').style.display=aiKey()?'':'none'}
+  $('aiKeyIn').value=aiKey()?'••••••••'+aiKey().slice(-4):'';$('aiState').textContent=aiKey()?(aiKeyOwner()?'Smart answers are on. Your key is saved to your account, so it works on every device you sign in on.':'Smart answers are on. Your key is saved on this device only.'):aiBuiltIn()?'Smart answers are on (built in, free). You can still add your own key below.':'Off. Your coach uses the built-in brain (free, private, works offline).';$('aiOff').style.display=aiKey()?'':'none';$('aiToAcct').style.display=aiKey()&&!aiKeyOwner()&&mode==='cloud'?'':'none'}
 $('chCustom').onclick=()=>{renderCoachCfg();openSheet('coachCfg')};
 $('avGrid').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;const k=b.dataset.av,cc=coachCfg(),wasDefaultName=cc.name===AV[cc.av].name;
   S.coach={av:k,name:wasDefaultName?AV[k].name:cc.name,style:AV[k].style};store.saveMeta();renderCoachCfg();renderCoachUI();sfx('coach');burstAt(b,{n:16,speed:3.5,shape:'star',colors:['#f2c230','#ffe58a','#ffffff']})});
 $('chNameIn').addEventListener('input',e=>{const cc=coachCfg();S.coach={...cc,name:e.target.value.trim()||AV[cc.av].name};store.saveMeta();renderCoachUI()});
 $('styleChips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.coach={...coachCfg(),style:b.dataset.st};store.saveMeta();renderCoachCfg();renderCoachUI()});
-$('aiSave').onclick=async()=>{const v=$('aiKeyIn').value.trim();if(!v||v.startsWith('••'))return toast('Paste your key first');lsSet('platescan.aikey',v);$('aiState').textContent='Testing your key…';
-  try{await askAI('Reply with exactly: ready',[]);$('aiState').textContent='Smart answers are on. Your key works!';sfx('quest');toast('Smart answers on')}catch(e){$('aiState').textContent=aiErr(e);if(e.code===400||e.code===401||e.code===403)lsDel('platescan.aikey')}renderCoachUI();$('aiOff').style.display=aiKey()?'':'none'};
-$('aiOff').onclick=()=>{lsDel('platescan.aikey');renderCoachCfg();renderCoachUI();toast('Smart answers off')};
+$('aiSave').onclick=async()=>{const v=$('aiKeyIn').value.trim();if(!v||v.startsWith('••'))return toast('Paste your key first');const was=aiKey(),wasU=aiKeyOwner();aiKeyLocal(v);$('aiState').textContent='Testing your key…';
+  let note='';try{await askAI('Reply with exactly: ready',[])}catch(e){if(e.code===400||e.code===401||e.code===403){aiKeyLocal(was,wasU);renderCoachCfg();$('aiState').textContent=aiErr(e);renderCoachUI();return}note=' '+aiErr(e)}
+  if(mode==='cloud'&&user){try{await aiKeyPush(v)}catch(e){note+=' Couldn’t save it to your account ('+(e.code||'error')+'), so it’s only on this device for now.'}}
+  renderCoachCfg();$('aiState').textContent+=note;renderCoachUI();sfx('quest');toast('Smart answers on')};
+$('aiToAcct').onclick=async()=>{try{await aiKeyPush(aiKey());renderCoachCfg();toast('Saved to your account')}catch(e){toast('Couldn’t save it: '+(e.code||'error'))}};
+$('aiOff').onclick=async()=>{if(aiKeyOwner()){try{await FB.fs.deleteDoc(aiKeyDoc(user.uid))}catch(e){return toast('Couldn’t remove it: '+(e.code||'error'))}}aiKeyLocal('');renderCoachCfg();renderCoachUI();toast('Smart answers off')};
 $('chClear').onclick=()=>{chat=[];saveChat();toast('Chat cleared');closeSheet('coachCfg');openCoach()};
 // sound & effects switches
 function renderFxSwitches(){$('sndOn').checked=sndOn();$('fxOn').checked=lsGet('platescan.fx')!=='0'}
@@ -3994,7 +4006,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!FT_IN[
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!/^(obIn|pIn)$/.test(el.id))return;const v=Math.round(parseFloat(el.value)||0);if(v<12)return;const ft=$(el.id==='obIn'?'obFt':'pFt');ft.value=(+ft.value||0)+Math.floor(v/12);el.value=v%12;ft.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 // ================= quality of life =================
-const APP_VERSION='25.17'; // bump with every upload so phones see the Refresh bar
+const APP_VERSION='25.19'; // bump with every upload so phones see the Refresh bar
 // quick actions on Today
 document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q)return;const k=q.dataset.qa;sfx('tap');
   if(k==='scan')openScan();else if(k==='barcode'){openScan();setTimeout(()=>$('bcBtn').click(),350)}
@@ -5139,6 +5151,7 @@ function mbSession(msg){if(!BT||BT.phase==='done')return;BT.phase='done';stopCam
 // ================= in-app guide =================
 const GUIDE=[['Logging food','Snap a photo, scan a barcode or search. The scanner suggests foods and a typical portion; with your free AI key it also estimates the actual amount on your plate. Adjust each item with S, M, L or XL, or type an exact amount in grams, ounces, cups or tablespoons. Can’t find something? Tap “Search millions of foods online”.'],
  ['Water','Tap + to add your chosen size (glass, can, bottle, tumbler). Change sizes under the water bar. Settings → Goal can set a recommended goal (about half your body weight in ounces, more on training days) and switch between oz and ml.'],
+ ['Your AI key','Coach settings (⚙) → Smart answers. Paste your Gemini key once while signed in and it works on every device you sign in on. If your key was saved before this update, tap Save to my account. Signing out takes it off that device, and Remove key deletes it from your account.'],
  ['Eating out','New meal → 🍽️ Eating out. Tap Find restaurants near me (allow location) or type any restaurant’s name to search the map within 20 miles; if it’s not on the map, tap Use “name”. Chains with a menu (McDonald’s, Chick-fil-A, Chipotle, In-N-Out and more) let you tap what you got to add its calories and macros. For any other restaurant, PlateScan looks up its menu and nutrition online (with Smart answers on): published numbers are marked Published, the rest are estimates, with links to the sources. You can also search it in the food databases, describe your meal for an AI estimate, or type the numbers in yourself. Tap Done to go back to your meal.'],
  ['Body scans','Body tab → Body composition → + Add scan. Enter your weight and body fat % from your InBody, DEXA or smart scale. Your body fat % is saved exactly as typed. Lean mass is optional and is only used to work out body fat if you leave that box blank. Changing body fat in Settings also updates today’s scan.'],
  ['Hearts','You have up to 5 hearts. You lose one when the monthly boss hits you. Get them back: 1 every 45 minutes, 1 for each daily quest you finish, or buy them in the Shop.'],
@@ -6007,7 +6020,7 @@ async function deleteAccount(){const pw=$('delPw').value,cf=$('delCf').value.tri
     const ev=await fs.getDocs(fs.collection(FB.db,'profiles',me,'events')).catch(()=>({docs:[]}));await Promise.all(ev.docs.map(d=>del(fs.doc(FB.db,'profiles',me,'events',d.id))));
     await del(fs.doc(FB.db,'profiles',me));await del(fs.doc(FB.db,'lives',me));
     for(const f of ['owner','by']){const q=await fs.getDocs(fs.query(fs.collection(FB.db,'gymLikes'),fs.where(f,'==',me))).catch(()=>({docs:[]}));await Promise.all(q.docs.map(d=>del(fs.doc(FB.db,'gymLikes',d.id))))}if(S.widgetToken)await del(fs.doc(FB.db,'widgets',S.widgetToken));if(S.tag)await del(fs.doc(FB.db,'tags',S.tag));
-    await del(fs.doc(FB.db,'users',me));
+    await del(fs.doc(FB.db,'users',me,'private','ai'));await del(fs.doc(FB.db,'users',me));
     try{socStop()}catch(e){}await FB.auth.currentUser.delete()}
   catch(e){btn.disabled=false;btn.textContent='Delete everything';err.textContent=e.code==='auth/requires-recent-login'?'For safety, enter your password and try again.':'Something went wrong ('+(e.code||e.message)+'). Some data may already be deleted. Try again.';return}
   try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('platescan.'))localStorage.removeItem(k)}indexedDB.deleteDatabase('platescan-photos')}catch(e){}
@@ -6098,6 +6111,8 @@ CHANGELOG.unshift({v:'22',d:'Nov 24, 2026',t:'Your own 3D gym, avatars everywher
 GUIDE.unshift(['Your gym','Menu → Gym. Tap Edit, then a glowing spot to place equipment or wall decor. Style changes the floor, walls and lighting, and Shop shows everything. Most items cost gold; some unlock from daily quests, levels or bosses, and each month’s boss gives a holiday decoration you can only get that month. Tap ✏️ to name your gym. Friends can visit from Friends’ gyms or your profile and leave a like; more and better items earn more stars.']);
 GUIDE.unshift(['Signing in','Forgot your password? Tap Forgot password? and we email a reset link (check spam). Forgot your email? Tap Forgot email? to see the one last used on this phone, plus tips to find it.']);
 GUIDE.unshift(['Camera, zoom and sound','In a workout with the back camera, tap .5× (top of the screen) to zoom out on phones with an ultra-wide lens. Planks only count on your elbows or hands with your hips off the floor. To capture sound in a screen recording, keep Settings → Alerts → Sound in screen recordings on.']);
+CHANGELOG.unshift({v:'25.19',d:'Dec 23, 2026',t:'AI key saved to your account',items:['Your Gemini key now saves to your account, so you only add it once and it works on every device you sign in on.','Already have a key on this device? Open coach settings (⚙) and tap Save to my account.','Signing out removes the key from that device. Remove key deletes it from your account.','Removed the daily smart answer limits from the last update.']});
+CHANGELOG.unshift({v:'25.18',d:'Dec 23, 2026',t:'Daily smart answer limit',items:['Smart answers now have a daily limit per person, so one person can’t use up everyone’s free AI.','Coach settings (⚙) show how many you have left today.','If you use your own AI key, PlateScan stops at 40 requests a day on your phone.','When you hit a limit, the message says which one. Your coach still answers with its built-in brain.']});
 CHANGELOG.unshift({v:'25.17',d:'Dec 23, 2026',t:'20-mile restaurant search',items:['Searching a restaurant by name now only shows places within 20 miles of you, closest first.','If your location isn’t on yet, it asks you to tap Find restaurants near me once.','Online menu lookups now show Google’s search suggestions, and are saved only on your own phone (not shared), following Google’s rules for web search results.']});
 CHANGELOG.unshift({v:'25.16',d:'Dec 23, 2026',t:'Restaurant menus with macros',items:['New: pick any restaurant and PlateScan looks up its menu and nutrition online for you. It checks the restaurant’s website, nutrition guides and nutrition sites.','Each item shows Published (the restaurant’s own numbers) or Estimate, with links to where the numbers came from.','Menus are saved and shared, so the next time you or anyone picks that place, it opens instantly.','Chains with a built-in menu now have a Look up the full menu button for anything that isn’t listed.','Describe-it estimates now look up the restaurant’s real nutrition too, when they can.']});
 CHANGELOG.unshift({v:'25.15',d:'Dec 23, 2026',t:'Find any restaurant',items:['Find restaurants near me now lists many more places (up to 120 within about 2 miles), including bars and pubs. Before, busy areas only showed the closest 50.','Type any restaurant name to search the map. The closest matches show first with their distance and city, so places farther away show up too.','If a place still isn’t on the map, tap Use “name” and add your meal anyway.','The bottom of Eating out shows your PlateScan version, so you can check you’re up to date.']});
