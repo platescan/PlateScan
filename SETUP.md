@@ -472,6 +472,9 @@ Live workouts now send 15 frames a second with finer positions and the real came
 - **Health grade** (A–F, on the scan result): starts at a neutral score, then whole foods add points by calories *and* by variety (so veggies count), protein adds up to +14 but isn't required, processed or sugary items subtract, a high-fat meal only loses points when the fat isn't from whole foods, and meal size is compared to your own daily calories (more room for muscle-gain goals). A plate that's mostly whole food with nothing processed is always an A; a meal that's mostly junk can't score above a D.
 
 
+## Sizes that fit the food (v25.23)
+- Just upload the files. No database rule or Worker changes. Foods you already logged keep their calories.
+
 ## Food & health (v25.22)
 - Just upload the files. No database rule, Worker or key changes. Everything works without AI; only the extra "More ideas with AI" button needs a Gemini key.
 

@@ -2,6 +2,12 @@
 
 The same notes are in the app under Settings → Help → Patch notes.
 
+## v25.23: Sizes that fit the food (Dec 25, 2026)
+- `servUnits(i)` works out each food's units from its serving text and name: count words (egg, slice, taco), containers (can, bottle, bag), volume for drinks, and weight. "1 bar (60 g)" gives bars and grams. Some foods listed by weight also get an everyday unit (Salmon: 1 fillet, Almonds: 23, Ham: slices); those are typical sizes.
+- Every item in a meal now has an amount box, not just oz and cup foods. Changing the unit converts the amount instead of changing how much food it is. Servings are kept to 4 decimals.
+- Custom foods: serving size and unit (17 choices), guessed from the name until you change it. Before, they were always saved as "1 serving".
+- `amtText` shows real amounts in the meal, the meal log, Say your meal and what the coach sees.
+
 ## v25.22: Food & health (Dec 24, 2026)
 - **Foods I avoid** (`S.hh.avoid`, `S.hh.words`): 11 presets plus your own words. `avoidHits` checks label allergens, ingredients, the food's name and dishes that usually contain it ("Has" or "May have"). Shown in search, online results, menus, barcode scans, food details and the current meal. Left out of Fill your bars, swaps and meal ideas.
 - **Food & health card** (`renderHH`): fiber (goal 14 g per 1,000 kcal), sodium (2,300 mg) and sugar from label data or typical values for about 150 common foods (`MIC`), with a count of how many foods had data. Fruit and veggies (automatic, tap to adjust, 5 lifts your pet's mood). Caffeine from logged drinks plus quick add.
